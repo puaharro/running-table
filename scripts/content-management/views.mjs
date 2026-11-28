@@ -1,3 +1,5 @@
+import { isLinkOnly } from "./registration-sources.mjs";
+import { registrationSoldOutSource } from "../../src/lib/registration-sold-out.mjs";
 import { registrationScript } from "./registration-view.mjs";
 import { renderResearchDashboard } from "./research-dashboard.mjs";
 import { draftBasisStatus } from "./research-state.mjs";
@@ -51,12 +53,83 @@ const safeLink = (value) => {
   }
 };
 
-export function renderRaces(content, token) {
+const day = 86400000;
+const hkDate = (time) => new Date(time + 8 * 3600000).toISOString().slice(0, 10);
+
+function raceOverview(r, now, today) {
+  const added = r.private && r.createdAt ? hkDate(Date.parse(r.createdAt)) : r.changes?.[0]?.date;
+  const age = Date.parse(today) - Date.parse(added);
+  const recent = age >= 0 && age < 14 * day;
+  const notes = new Map();
+  function note(label, group) {
+    if (!notes.has(label)) notes.set(label, new Set());
+    if (group) notes.get(label).add(group);
+  }
+  if (r.private)
+    note(r.content_status === "confirmed" ? "私人賽事已確認，待發布" : "私人賽事資料待確認");
+  if (!r.private && r.verification !== "verified") note("賽事資料待核實");
+  for (const group of r.groups) {
+    if (
+      ["completed", "cancelled"].includes(r.status) ||
+      (group.endDate ?? group.date ?? r.date) < today
+    )
+      continue;
+    const channels = (group.channels ?? []).filter((ch) => !isLinkOnly(ch));
+    for (const ch of channels) {
+      const label = channels.length > 1 ? group.name + "（" + ch.name + "）" : group.name;
+      const exact = ch.registrationClosesAt;
+      const end = exact
+        ? Date.parse(exact)
+        : ch.deadline
+          ? Date.parse(ch.deadline + "T23:59:59.999+08:00")
+          : Infinity;
+      if (end <= now || registrationSoldOutSource(r, ch, now)) continue;
+      const checked = Date.parse(ch.registrationVerifiedAt);
+      if (ch.status === "unknown") note("名額待核實", label);
+      else if (!(checked <= now && now - checked <= 3 * day)) note("報名狀態需重新核實", label);
+      if (end < now + 7 * day && !["full", "closed"].includes(ch.status)) {
+        const time = exact
+          ? " " +
+            new Intl.DateTimeFormat("en-GB", {
+              timeZone: "Asia/Hong_Kong",
+              hour: "2-digit",
+              minute: "2-digit",
+            }).format(end)
+          : "";
+        note(hkDate(end) + time + " 截止（香港時間）", label);
+      }
+    }
+  }
+  return { r, added, recent, notes };
+}
+
+export function renderRaces(content, token, view = "all", now = Date.now()) {
+  const today = hkDate(now);
+  const rows = content.catalog.map((r) => raceOverview(r, now, today));
+  const filters = [
+    ["all", "全部賽事", rows],
+    ["attention", "待跟進", rows.filter((row) => row.notes.size)],
+    ["new", "近 14 日新增", rows.filter((row) => row.recent)],
+  ];
+  const [active, , visible] = filters.find(([key]) => key === view) ?? filters[0];
+  const links = filters
+    .map(
+      ([key, label, items]) =>
+        `<a href="/races?view=${key}" ${key === active ? 'aria-current="page" class="button"' : ""}>${label}（${items.length}）</a>`,
+    )
+    .join("");
+  const cards = [...visible].sort(
+    (a, b) =>
+      Number(Boolean(b.notes.size)) - Number(Boolean(a.notes.size)) ||
+      Number(b.recent) - Number(a.recent) ||
+      (b.added ?? "").localeCompare(a.added ?? ""),
+  );
+
   return shell(
     "races",
     content.mode,
     token,
-    `<h1>賽事資料</h1><p class="meta">管理現有資料及私人新增賽事；保存草稿不會自動公開。</p><p><a class="button" href="/race-editor">新增賽事</a></p><div class="races">${content.catalog.map((r) => `<article class="race"><h2>${e(r.name)}</h2>${r.private ? `<p class="status">私人新增 · 第 ${r.revision} 版 · ${r.content_status === "confirmed" ? "資料已確認，未發布" : "待確認"}</p><p><a href="/race-editor?id=${e(r.id)}">編輯及確認賽事</a></p>` : ""}<p>${e(r.date || "日期未知")} · ${e(r.groups.map((g) => g.name).join("／"))}</p><details><summary>查看目前資料及來源</summary><p class="meta">資料核對：${e(r.verifiedAt ?? "未記錄")}</p><p>${e(r.summary)}</p><p>起點：${e(r.venue)}</p><ul>${r.groups.map((g) => `<li>${e(g.name)} · ${e(g.distanceKm)} 公里 · ${g.channels?.length ?? 0} 個報名渠道</li>`).join("")}</ul>${safeLink(r.sourceUrl) ? `<a href="${e(safeLink(r.sourceUrl))}" target="_blank" rel="noopener noreferrer">官方賽事資料 ↗</a>` : ""}</details><p><a class="button" href="/race-workspace?race=${encodeURIComponent(r.id)}&year=${r.year ?? Number(r.date.slice(0, 4))}">開啟賽事工作頁</a></p><details><summary>更多操作</summary><p><a href="/research-progress?race=${encodeURIComponent(r.id)}&year=${r.year ?? Number(r.date.slice(0, 4))}">逐來源研究進度／登入協作</a> · <a href="/website-copy?race=${encodeURIComponent(r.id)}&year=${r.year ?? Number(r.date.slice(0, 4))}">網站稿及預覽</a></p><p><a href="/materials?race=${encodeURIComponent(r.id)}">研究材料（${materials(content, r.id).length}）</a> · <a href="/drafts?race=${encodeURIComponent(r.id)}">相關草稿</a></p><p><a class="button" href="/drafts?kind=race-data&amp;race=${encodeURIComponent(r.id)}">建立更新建議稿</a></p></details></article>`).join("")}</div>`,
+    `<h1>賽事資料</h1><p class="meta">按組別查看報名覆核及未來 7 日截止事項。</p><p><a class="button" href="/race-editor">新增賽事</a></p><nav class="actions panel" aria-label="賽事篩選">${links}</nav>${cards.length ? "" : "<p>暫無符合條件的賽事。</p>"}<div class="races">${cards.map(({ r, added, recent, notes }) => `<article class="race"><h2>${e(r.name)}</h2>${recent ? `<p class="status">新增賽事 · ${e(added)} 加入</p>` : ""}${notes.size ? `<ul class="banner">${[...notes].map(([label, groups]) => `<li><strong>${e(label)}</strong> ${e([...groups].join("、"))}</li>`).join("")}</ul>` : ""}${r.private ? `<p class="status">私人新增 · 第 ${r.revision} 版 · ${r.content_status === "confirmed" ? "資料已確認，未發布" : "待確認"}</p><p><a href="/race-editor?id=${e(r.id)}">編輯及確認賽事</a></p>` : ""}<p>${e(r.date || "日期未知")} · ${e(r.groups.map((g) => g.name).join("／"))}</p><details><summary>查看目前資料及來源</summary><p class="meta">資料核對：${e(r.verifiedAt ?? "未記錄")}</p><p>${e(r.summary)}</p><p>起點：${e(r.venue)}</p><ul>${r.groups.map((g) => `<li>${e(g.name)} · ${e(g.distanceKm)} 公里 · ${g.channels?.length ?? 0} 個報名渠道</li>`).join("")}</ul>${safeLink(r.sourceUrl) ? `<a href="${e(safeLink(r.sourceUrl))}" target="_blank" rel="noopener noreferrer">官方賽事資料 ↗</a>` : ""}</details><p><a class="button" href="/race-workspace?race=${encodeURIComponent(r.id)}&year=${r.year ?? Number(r.date.slice(0, 4))}">開啟賽事工作頁</a></p><details><summary>更多操作</summary><p><a href="/research-progress?race=${encodeURIComponent(r.id)}&year=${r.year ?? Number(r.date.slice(0, 4))}">逐來源研究進度／登入協作</a> · <a href="/website-copy?race=${encodeURIComponent(r.id)}&year=${r.year ?? Number(r.date.slice(0, 4))}">網站稿及預覽</a></p><p><a href="/materials?race=${encodeURIComponent(r.id)}">研究材料（${materials(content, r.id).length}）</a> · <a href="/drafts?race=${encodeURIComponent(r.id)}">相關草稿</a></p><p><a class="button" href="/drafts?kind=race-data&amp;race=${encodeURIComponent(r.id)}">建立更新建議稿</a></p></details></article>`).join("")}</div>`,
   );
 }
 

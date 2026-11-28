@@ -222,7 +222,7 @@ export async function serveContent({
   }
   if (request.method !== "GET") return false;
   if (url.pathname === "/" || url.pathname === "/races") {
-    html(renderRaces(content, token));
+    html(renderRaces(content, token, url.searchParams.get("view")));
     return true;
   }
   if (url.pathname === "/drafts") {

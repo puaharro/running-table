@@ -399,7 +399,11 @@ export class Workflow {
   }
 }
 export function privateRaces(content) {
-  return new Workflow(content).list("race").map((r) => ({
+  const workflow = new Workflow(content);
+  const firstVersion = content.db.prepare(
+    "SELECT record_json FROM workflow_versions WHERE id=? AND revision=1",
+  );
+  return workflow.list("race").map((r) => ({
     id: r.id,
     name: r.data.name,
     date: r.data.date,
@@ -413,6 +417,7 @@ export function privateRaces(content) {
     summary: r.data.notes,
     sourceUrl: r.data.official_url,
     private: true,
+    createdAt: JSON.parse(firstVersion.get(r.id)?.record_json ?? "null")?.updated_at,
     revision: r.revision,
     content_status: r.status,
   }));
