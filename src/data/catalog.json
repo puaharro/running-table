@@ -3295,13 +3295,14 @@
             "price": 280,
             "currency": "HKD",
             "priceNote": "所列為已核對組別費用；優惠、其他組別及額外費用請另查官方。",
-            "status": "open",
+            "status": "unknown",
             "registrationUrl": "https://worldheartdayrun.hk/zh-hant/form/enrolment-form",
             "registrationNote": "官方報名表暫未列出3公里個人組，報名狀態有待確認。",
             "sourceIds": [
               "world-heart-day-run-2027-official",
               "world-heart-day-run-2027-registration-recheck-20261110",
-              "world-heart-day-run-2027-registration-browser-20261110"
+              "world-heart-day-run-2027-registration-browser-20261110",
+              "world-heart-day-run-2027-3k-availability-20261128"
             ],
             "registrationVerifiedAt": "2026-11-10T13:52:28+08:00"
           }
@@ -3347,6 +3348,14 @@
         "checkedAt": "2026-11-28T00:16:50+08:00",
         "fields": ["channels.registration"],
         "note": "官方報名表仍列相關組別為可選；名額以大會確認為準。"
+      },
+      {
+        "id": "world-heart-day-run-2027-3k-availability-20261128",
+        "title": "3公里個人跑官方報名表覆核",
+        "url": "https://worldheartdayrun.hk/zh-hant/form/enrolment-form",
+        "checkedAt": "2026-11-28T22:41:18+08:00",
+        "fields": ["channels.registration"],
+        "note": "官方報名表暫未列出3公里個人組，報名狀態有待確認。"
       }
     ],
     "changes": [
@@ -3361,6 +3370,10 @@
       {
         "date": "2026-11-10",
         "note": "深入報名頁覆核：瀏覽器直接打開大會報名表，10公里及3公里個人組均列為可選項，無截止或額滿提示；未填寫、提交或付款，不保證即時名額。未核實確實截止日期。"
+      },
+      {
+        "date": "2026-11-28",
+        "note": "重新核對選定組別的報名狀態。"
       },
       {
         "date": "2026-11-28",
@@ -4216,24 +4229,25 @@
             "id": "ocean-park-run-for-survival-2026-0-general",
             "type": "general",
             "name": "一般報名",
-            "registrationMethod": "按官方網上報名安排；名額待確認",
+            "registrationMethod": "按官方網上報名安排",
             "eligibility": "活動當天16–70歲；18歲以下須獲家長／監護人同意。",
             "price": 798,
             "currency": "HKD",
             "priceType": "entry-fee",
             "priceNote": "每人標準價HK$798；早鳥HK$698至11月22日香港時間23:59，包活動當日參加者本人入園。",
-            "status": "unknown",
+            "status": "open",
             "registrationUrl": "https://www.run2gather.com/new-events/生態保衛賽2026",
-            "registrationNote": "大會活動頁及四個組別頁列12月1日23:59（香港時間）截止。即時名額仍待核實。",
+            "registrationNote": "官方報名表仍列相關組別為可選；名額以大會確認為準。",
             "sourceIds": [
               "ocean-park-run-for-survival-2026-official",
               "ocean-park-run-for-survival-2026-registration-recheck-20261110",
               "ocean-park-run-for-survival-2026-registration-browser-20261110",
-              "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128"
+              "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128",
+              "ocean-park-run-for-survival-2026-0-availability-20261128"
             ],
             "deadline": "2026-12-01",
             "registrationClosesAt": "2026-12-01T23:59:00+08:00",
-            "registrationVerifiedAt": "2026-11-10T13:52:28+08:00"
+            "registrationVerifiedAt": "2026-11-28T22:41:18+08:00"
           }
         ]
       },
@@ -4250,24 +4264,25 @@
             "id": "ocean-park-run-for-survival-2026-1-general",
             "type": "general",
             "name": "一般報名",
-            "registrationMethod": "按官方網上報名安排；名額待確認",
+            "registrationMethod": "按官方網上報名安排",
             "eligibility": "活動當天12–70歲；18歲以下須獲家長／監護人同意。",
             "price": 798,
             "currency": "HKD",
             "priceType": "entry-fee",
             "priceNote": "每人標準價HK$798；早鳥HK$698至11月22日23:59。非計時體驗跑。",
-            "status": "unknown",
+            "status": "open",
             "registrationUrl": "https://www.run2gather.com/new-events/生態保衛賽2026",
-            "registrationNote": "大會活動頁及四個組別頁列12月1日23:59（香港時間）截止。即時名額仍待核實。",
+            "registrationNote": "官方報名表仍列相關組別為可選；名額以大會確認為準。",
             "sourceIds": [
               "ocean-park-run-for-survival-2026-official",
               "ocean-park-run-for-survival-2026-registration-recheck-20261110",
               "ocean-park-run-for-survival-2026-registration-browser-20261110",
-              "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128"
+              "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128",
+              "ocean-park-run-for-survival-2026-1-availability-20261128"
             ],
             "deadline": "2026-12-01",
             "registrationClosesAt": "2026-12-01T23:59:00+08:00",
-            "registrationVerifiedAt": "2026-11-10T13:52:28+08:00"
+            "registrationVerifiedAt": "2026-11-28T22:41:18+08:00"
           }
         ]
       },
@@ -4284,24 +4299,25 @@
             "id": "ocean-park-run-for-survival-2026-2-general",
             "type": "general",
             "name": "一般報名",
-            "registrationMethod": "按官方網上報名安排；名額待確認",
+            "registrationMethod": "按官方網上報名安排",
             "eligibility": "三人家庭須含一位18–70歲成人及一位11歲或以下小童，其餘成員3–70歲；詳見條款。",
             "price": 1950,
             "currency": "HKD",
             "priceType": "entry-fee",
             "priceNote": "每個三人家庭標準價HK$1,950；早鳥HK$1,800至11月22日23:59。不是每人費用。",
-            "status": "unknown",
+            "status": "open",
             "registrationUrl": "https://www.run2gather.com/new-events/生態保衛賽2026",
-            "registrationNote": "大會活動頁及四個組別頁列12月1日23:59（香港時間）截止。即時名額仍待核實。",
+            "registrationNote": "官方報名表仍列相關組別為可選；名額以大會確認為準。",
             "sourceIds": [
               "ocean-park-run-for-survival-2026-official",
               "ocean-park-run-for-survival-2026-registration-recheck-20261110",
               "ocean-park-run-for-survival-2026-registration-browser-20261110",
-              "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128"
+              "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128",
+              "ocean-park-run-for-survival-2026-2-availability-20261128"
             ],
             "deadline": "2026-12-01",
             "registrationClosesAt": "2026-12-01T23:59:00+08:00",
-            "registrationVerifiedAt": "2026-11-10T13:52:28+08:00"
+            "registrationVerifiedAt": "2026-11-28T22:41:18+08:00"
           }
         ]
       },
@@ -4318,24 +4334,25 @@
             "id": "ocean-park-run-for-survival-2026-3-general",
             "type": "general",
             "name": "一般報名",
-            "registrationMethod": "按官方網上報名安排；名額待確認",
+            "registrationMethod": "按官方網上報名安排",
             "eligibility": "三人家庭須含一位18–70歲成人及一位11歲或以下小童，其餘成員3–70歲；詳見條款。",
             "price": 1950,
             "currency": "HKD",
             "priceType": "entry-fee",
             "priceNote": "每個三人家庭標準價HK$1,950；早鳥HK$1,800至11月22日23:59，第四名家庭成員可按官方條款另加HK$600。",
-            "status": "unknown",
+            "status": "open",
             "registrationUrl": "https://www.run2gather.com/new-events/生態保衛賽2026",
-            "registrationNote": "大會活動頁及四個組別頁列12月1日23:59（香港時間）截止。即時名額仍待核實。",
+            "registrationNote": "官方報名表仍列相關組別為可選；名額以大會確認為準。",
             "sourceIds": [
               "ocean-park-run-for-survival-2026-official",
               "ocean-park-run-for-survival-2026-registration-recheck-20261110",
               "ocean-park-run-for-survival-2026-registration-browser-20261110",
-              "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128"
+              "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128",
+              "ocean-park-run-for-survival-2026-3-availability-20261128"
             ],
             "deadline": "2026-12-01",
             "registrationClosesAt": "2026-12-01T23:59:00+08:00",
-            "registrationVerifiedAt": "2026-11-10T13:52:28+08:00"
+            "registrationVerifiedAt": "2026-11-28T22:41:18+08:00"
           }
         ]
       }
@@ -4392,6 +4409,38 @@
         "checkedAt": "2026-11-28T00:17:46+08:00",
         "fields": ["channels.registration"],
         "note": "大會活動頁及四個組別頁列12月1日23:59（香港時間）截止。即時名額仍待核實。"
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-0-availability-20261128",
+        "title": "5公里個人計時賽官方報名表",
+        "url": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-5%E5%85%AC%E9%87%8C%E8%A8%88%E6%99%82%E8%B3%BD%EF%B9%99%E7%94%B7%E5%AD%90%E5%A5%B3%E5%AD%90%E5%80%8B%E4%BA%BA%E7%B5%84",
+        "checkedAt": "2026-11-28T22:41:18+08:00",
+        "fields": ["channels.registration"],
+        "note": "分組報名表的主要票種可選，平台顯示仍有名額。"
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-1-availability-20261128",
+        "title": "4公里體驗跑（個人）官方報名表",
+        "url": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-4%E5%85%AC%E9%87%8C%E9%AB%94%E9%A9%97%E8%B7%91%EF%B9%99%E5%80%8B%E4%BA%BA%EF%B9%9A",
+        "checkedAt": "2026-11-28T22:41:18+08:00",
+        "fields": ["channels.registration"],
+        "note": "分組報名表的主要票種可選，平台顯示仍有名額。"
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-2-availability-20261128",
+        "title": "4公里體驗跑（家庭3人）官方報名表",
+        "url": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-4%E5%85%AC%E9%87%8C%E9%AB%94%E9%A9%97%E7%B5%84%EF%B9%99%E5%AE%B6%E5%BA%AD3-4%E4%BA%BA%EF%B9%9A",
+        "checkedAt": "2026-11-28T22:41:18+08:00",
+        "fields": ["channels.registration"],
+        "note": "分組報名表的主要票種可選，平台顯示仍有名額。"
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-3-availability-20261128",
+        "title": "1公里小英雄跑（家庭3人）官方報名表",
+        "url": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-%E9%A6%99%E6%B8%AF%E5%BF%A0%E6%84%8F%E4%BF%9D%E9%9A%AA%E5%91%88%E7%8D%BB-1%E5%85%AC%E9%87%8C%E5%B0%8F%E8%8B%B1%E9%9B%84%E8%B7%91",
+        "checkedAt": "2026-11-28T22:41:18+08:00",
+        "fields": ["channels.registration"],
+        "note": "分組報名表的主要票種可選，平台顯示仍有名額。"
       }
     ],
     "changes": [
@@ -4410,6 +4459,10 @@
       {
         "date": "2026-11-28",
         "note": "大會活動頁及四個組別頁列12月1日23:59（香港時間）截止。即時名額仍待核實。"
+      },
+      {
+        "date": "2026-11-28",
+        "note": "重新核對選定組別的報名狀態。"
       }
     ]
   },
