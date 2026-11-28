@@ -4655,9 +4655,12 @@
             "status": "open",
             "deadline": "2026-12-15",
             "registrationUrl": "https://in.eventeticket.com/g6k2027",
-            "registrationVerifiedAt": "2026-11-21T05:16:26.844Z",
+            "registrationVerifiedAt": "2026-11-28T23:00:00+08:00",
             "registrationNote": "大會活動頁列明已開放，12月15日截止，未列截止時刻。即時名額以大會確認為準。",
-            "sourceIds": ["world-vision-global-6k-2027-official"]
+            "sourceIds": [
+              "world-vision-global-6k-2027-official",
+              "world-vision-global-6k-2027-registration-20261128"
+            ]
           }
         ]
       },
@@ -4680,9 +4683,12 @@
             "status": "open",
             "deadline": "2026-12-15",
             "registrationUrl": "https://in.eventeticket.com/g6k2027",
-            "registrationVerifiedAt": "2026-11-21T05:16:26.844Z",
+            "registrationVerifiedAt": "2026-11-28T23:00:00+08:00",
             "registrationNote": "大會活動頁列明已開放，12月15日截止，未列截止時刻。即時名額以大會確認為準。",
-            "sourceIds": ["world-vision-global-6k-2027-official"]
+            "sourceIds": [
+              "world-vision-global-6k-2027-official",
+              "world-vision-global-6k-2027-registration-20261128"
+            ]
           }
         ]
       },
@@ -4704,9 +4710,12 @@
             "status": "open",
             "deadline": "2026-12-15",
             "registrationUrl": "https://in.eventeticket.com/g6k2027",
-            "registrationVerifiedAt": "2026-11-21T05:16:26.844Z",
+            "registrationVerifiedAt": "2026-11-28T23:00:00+08:00",
             "registrationNote": "大會活動頁列明已開放，12月15日截止，未列截止時刻。即時名額以大會確認為準。",
-            "sourceIds": ["world-vision-global-6k-2027-official"]
+            "sourceIds": [
+              "world-vision-global-6k-2027-official",
+              "world-vision-global-6k-2027-registration-20261128"
+            ]
           }
         ]
       },
@@ -4729,15 +4738,18 @@
             "status": "open",
             "deadline": "2026-12-15",
             "registrationUrl": "https://in.eventeticket.com/g6k2027",
-            "registrationVerifiedAt": "2026-11-21T05:16:26.844Z",
+            "registrationVerifiedAt": "2026-11-28T23:00:00+08:00",
             "registrationNote": "大會活動頁列明已開放，12月15日截止，未列截止時刻。即時名額以大會確認為準。",
-            "sourceIds": ["world-vision-global-6k-2027-official"]
+            "sourceIds": [
+              "world-vision-global-6k-2027-official",
+              "world-vision-global-6k-2027-registration-20261128"
+            ]
           }
         ]
       }
     ],
     "sourceUrl": "https://www.worldvision.org.hk/global6k",
-    "updatedAt": "2026-11-21",
+    "updatedAt": "2026-11-28",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-21T05:16:26.844Z",
@@ -4755,12 +4767,24 @@
           "groups.limit",
           "channels.registration"
         ]
+      },
+      {
+        "id": "world-vision-global-6k-2027-registration-20261128",
+        "title": "2026年11月28日官方報名表覆核",
+        "url": "https://in.eventeticket.com/g6k2027?currentPage=select-competition",
+        "checkedAt": "2026-11-28T23:00:00+08:00",
+        "fields": ["channels.registration"],
+        "note": "營運者在指定報名表確認6公里個人跑、6公里Jerrycan隊際賽（非企業組）、3公里個人開心跑及3公里親子／組合開心跑均可按 Register。"
       }
     ],
     "changes": [
       {
         "date": "2026-11-21",
         "note": "按本屆官方資料新增賽事。"
+      },
+      {
+        "date": "2026-11-28",
+        "note": "重新核對選定組別的報名狀態。"
       }
     ]
   },
