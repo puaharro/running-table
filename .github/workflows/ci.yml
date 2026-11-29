@@ -38,6 +38,7 @@ jobs:
       - name: Measure mobile performance with Lighthouse
         timeout-minutes: 6
         run: |
+          set -o pipefail
           npx --yes --package=@lhci/cli@0.16.1 lhci collect \
             --staticDistDir=out --numberOfRuns=3 --settings.onlyCategories=performance \
             --settings.hostname=127.0.0.1 \
@@ -45,7 +46,7 @@ jobs:
             --url=http://127.0.0.1/races/ \
             --url=http://127.0.0.1/races/2027/schkm-youth-2027/ \
             --url=http://127.0.0.1/ratings/
-          node --input-type=module <<'JS' >> "$GITHUB_STEP_SUMMARY"
+          node --input-type=module <<'JS' | tee -a "$GITHUB_STEP_SUMMARY"
           import { readdirSync, readFileSync } from "node:fs";
           const routes = new Map(
             ["/", "/races/", "/races/2027/schkm-youth-2027/", "/ratings/"].map((path) => [path, []]),
@@ -73,7 +74,9 @@ jobs:
             );
             console.log(`| ${path} | ${Math.round(score * 100)} | ${Math.round(lcp)} ms | ${cls.toFixed(3)} | ${Math.round(tbt)} ms |`);
             if (lcp > 2500 || cls > 0.1)
-              console.error(`::warning::Mobile Lighthouse median exceeds the LCP or CLS target for ${path}`);
+              console.error(
+                `::warning::${path} mobile median: LCP ${Math.round(lcp)} ms (target 2500 ms), CLS ${cls.toFixed(3)} (target 0.100)`,
+              );
           }
           JS
   security:
