@@ -17,6 +17,7 @@ export function Header({
 }) {
   const menu = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const isRatingsIndex = /^\/(?:en\/)?ratings\/?$/.test(pathname);
   const alternate = missingPage
     ? "/en/"
     : english
@@ -42,6 +43,7 @@ export function Header({
           <Link
             className="brand"
             href={english ? "/en/" : "/"}
+            prefetch={isRatingsIndex ? false : undefined}
             aria-label={english ? "NXTGO home" : `${siteName} 首頁`}
           >
             <span className="brand-mark" aria-hidden="true">

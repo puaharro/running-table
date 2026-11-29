@@ -18,6 +18,11 @@ body:lang(zh):has(main.ratings-page) {
   --font-body:
     "Inter Variable", "PingFang HK", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, sans-serif;
 }
+@media (max-width: 639px) {
+  body:lang(zh):has(main.ratings-page) {
+    --font-body: "PingFang HK", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, sans-serif;
+  }
+}
 .ratings-page .breadcrumbs {
   margin: 0 0 var(--space-6);
   font-size: 13px;
@@ -152,6 +157,10 @@ body:lang(zh):has(main.ratings-page) {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+}
+.ratings-account-cover picture {
+  display: block;
+  block-size: 100%;
 }
 .ratings-account-content {
   padding: clamp(var(--space-4), 2vw, var(--space-5));

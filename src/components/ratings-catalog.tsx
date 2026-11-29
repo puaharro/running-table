@@ -133,6 +133,8 @@ export function RunnerAccountsCatalog({
                       width={960}
                       height={photo.height}
                       priority={index === 0}
+                      decoding={index === 0 ? "sync" : undefined}
+                      mobileAvif={photo.ratingsMobileAvif}
                       intermediateWidth={photo.intermediateWidth}
                       sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 50vw, 36vw"
                     />
