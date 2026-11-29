@@ -145,7 +145,13 @@ test("simple navigation, escaped drafts and workflow status render without a pub
         '<html><head><title>test</title><style></style></head><body><div class="top">研究</div><a href="/">返回手動匯入</a></body></html>',
       ),
     ])
-      for (const label of ["內容管理", "賽事資料", "賽事研究", "評論草稿"])
+      for (const label of [
+        "內容管理",
+        "賽事詳細資料",
+        "往年跑手評價",
+        "五項分析及評分",
+        "網頁更新稿審核",
+      ])
         assert.ok(page.includes(label));
     const original = decorateResearch(
       '<html><head><style></style></head><body><div class="top">研究</div><a href="/">返回手動匯入</a><blockquote>原文提到返回手動匯入，應原樣保留。</blockquote></body></html>',

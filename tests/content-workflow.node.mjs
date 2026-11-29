@@ -337,3 +337,142 @@ test("workflow pages safely render source links and complete previews with synta
     content.close();
   }
 });
+
+test("editorial jobs reuse scope and review only sourced changes once", async () => {
+  const { EditorialJobs } = await import("../scripts/content-management/editorial-jobs.mjs");
+  const content = new ContentStore(":memory:", "demo");
+  try {
+    const jobs = new EditorialJobs(content);
+    const race = content.catalog[0];
+    const scan = jobs.start({ step: "scan" });
+    assert.deepEqual(jobs.start({ step: "scan" }), scan);
+    const details = jobs.start({ step: "details", race_id: race.id });
+    const item = {
+      race: race.id,
+      group: race.groups[0].id,
+      field: "registrationClosesAt",
+      before: "日期待核實",
+      after: "2026-12-15",
+      url: "https://example.com/official",
+      checked_at: new Date().toISOString(),
+    };
+    const update = { state: "review", note: "已核對官方欄位", items: [item] };
+    const proposal = jobs.update({ ...update, id: scan.id, expected_revision: 1 });
+    assert.throws(
+      () => jobs.update({ ...update, id: details.id, expected_revision: 1 }),
+      /已有待覆核/,
+    );
+    assert.throws(
+      () => jobs.decide({ id: scan.id, expected_revision: 1, index: 0, decision: "accepted" }),
+      /已更新/,
+    );
+    const complete = jobs.decide({
+      id: scan.id,
+      expected_revision: proposal.revision,
+      index: 0,
+      decision: "accepted",
+    });
+    assert.equal(complete.state, "complete");
+    assert.equal(jobs.start({ step: "scan" }).revision, complete.revision + 1);
+    const same = jobs.update({
+      id: details.id,
+      expected_revision: 1,
+      state: "complete",
+      note: "同一值已重核",
+      items: [{ ...item, before: item.after }],
+    });
+    assert.equal(same.items[0].decision, undefined);
+  } finally {
+    content.close();
+  }
+});
+
+test("five scores stay with their evidence, group and edition throughout human review and handoff", async () => {
+  const { createScoredCopy } = await import("../scripts/content-management/editorial-jobs.mjs");
+  const { renderEditorial } = await import("../scripts/content-management/editorial-view.mjs");
+  const { Releases } = await import("../scripts/content-management/releases.mjs");
+  const content = new ContentStore(":memory:", "demo");
+  try {
+    const w = new Workflow(content);
+    const race = content.catalog[0];
+    const scope = { race_id: race.id, year: 2025, group: race.groups[0].name };
+    const sample = {
+      ...scope,
+      platform: "blog",
+      url: "https://example.com/course",
+      text: "私人原文測試",
+      scope: "本屆本組",
+      topic: "course",
+    };
+    importMaterials(content, [sample, { ...sample, year: 2024 }, { ...sample, group: "另一組" }]);
+    const material = materials(content, race.id).find(
+      (row) => row.year === 2025 && row.group === scope.group,
+    );
+    const items = TOPICS.map((topic, i) => ({
+      topic,
+      score: i === 0 ? 4 : null,
+      body: "示範摘要",
+      reason: "示範評語",
+      limitations: "示範限制",
+      material_ids: i === 0 ? [material.id] : [],
+    }));
+    const input = {
+      id: newWorkflowId("assessment"),
+      kind: "assessment",
+      expected_revision: 0,
+      data: { ...scope, items },
+    };
+    const invalid = structuredClone(input);
+    invalid.data.items[0].material_ids = [
+      materials(content, race.id).find((row) => row.year === 2024).id,
+    ];
+    assert.throws(() => w.save(invalid), /同屆同組/);
+    const analysis = w.save(input);
+    const copy = createScoredCopy(content, { id: analysis.id, expected_revision: 1 });
+    assert.equal(createScoredCopy(content, { id: analysis.id, expected_revision: 1 }).id, copy.id);
+    const rendered = renderWebsite(content, "token", { id: copy.id });
+    for (const [, script] of rendered.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(script);
+    assert.match(rendered, /現行版與候選版/);
+    assert.match(rendered, /4 \/ 5/);
+    const homepage = renderEditorial(content, "token", new URLSearchParams());
+    assert.match(homepage, /需要我處理/);
+    for (const [, script] of homepage.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(script);
+    assert.throws(() => confirmedHandoff(content, copy.id, 1), /先人工確認/);
+    w.confirm({
+      id: copy.id,
+      expected_revision: 1,
+      content_hash: w.hash(copy),
+      acknowledge: true,
+      allow_incomplete: true,
+      note: "虛構測試確認",
+    });
+    const bundle = confirmedHandoff(content, copy.id, 1);
+    assert.deepEqual(
+      bundle.assessment.items.map(({ score }) => score),
+      [4, null, null, null, null],
+    );
+    assert.equal(bundle.assessment.group, scope.group);
+    assert.doesNotMatch(JSON.stringify(bundle), /私人原文測試/);
+    const release = new Releases(content).prepare({ id: copy.id, expected_revision: 1 });
+    assert.deepEqual(release.payload.assessment, bundle.assessment);
+    w.save({
+      ...input,
+      expected_revision: 1,
+      data: {
+        ...input.data,
+        items: items.map((item, i) => (i === 0 ? { ...item, score: 5 } : item)),
+      },
+    });
+    assert.throws(() => confirmedHandoff(content, copy.id, 1), /版本已變/);
+    const refreshed = createScoredCopy(content, { id: analysis.id, expected_revision: 2 });
+    assert.equal(refreshed.revision, 2);
+    assert.equal(refreshed.status, "draft");
+    importMaterials(content, [{ ...sample, url: "https://example.com/new", text: "新增證據" }]);
+    assert.throws(
+      () => createScoredCopy(content, { id: analysis.id, expected_revision: 2 }),
+      /材料版本已變/,
+    );
+  } finally {
+    content.close();
+  }
+});

@@ -17,8 +17,8 @@ test("three content areas preserve private drafts, pending versions and existing
     store.close();
   });
   const home = await (await fetch(url)).text();
-  assert.ok(home.includes("賽事資料"));
-  assert.ok(home.includes(raceCatalog[0].name));
+  assert.ok(home.includes("新賽事及狀態巡查"));
+  assert.ok((await (await fetch(url + "/races")).text()).includes(raceCatalog[0].name));
   assert.ok(!home.includes('id="import-form"'));
   const token = home.match(/name="import-token" content="([^"]+)"/)[1];
   for (const path of ["/races", "/research", "/drafts", "/compare", "/verification"]) {
@@ -40,6 +40,25 @@ test("three content areas preserve private drafts, pending versions and existing
       },
       body: JSON.stringify(body),
     });
+  for (const step of ["scan", "details", "research", "assessment", "review"]) {
+    const response = await fetch(url + "/editorial?step=" + step);
+    assert.equal(response.status, 200);
+    assert.ok((await response.text()).includes('aria-current="page"'));
+  }
+  const jobScope = { step: "research", race_id: raceCatalog[0].id, year: 2025, group: "半馬" };
+  assert.equal(
+    (await post("/api/content/editorial/start", jobScope, { "X-Import-Token": "wrong" })).status,
+    403,
+  );
+  const opened = await post("/api/content/editorial/start", jobScope);
+  assert.equal(opened.status, 200);
+  const job = await opened.json();
+  const retry = await (await post("/api/content/editorial/start", jobScope)).json();
+  assert.equal(retry.id, job.id);
+  assert.equal(retry.revision, job.revision);
+  const jobPage = await (await fetch(url + "/editorial?step=research&job=" + job.id)).text();
+  assert.match(jobPage, /2025 · 半馬/);
+  assert.match(jobPage, /開啟五項分析/);
   const input = {
     id: null,
     expected_revision: 0,

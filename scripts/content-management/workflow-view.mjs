@@ -1,3 +1,6 @@
+import { selectedScoredCopies } from "./scored-release.mjs";
+import { readFileSync } from "node:fs";
+import { publicAssessment } from "./editorial-data.mjs";
 import { shell } from "./views.mjs";
 import { Workflow, TOPICS, COVERAGE, newWorkflowId } from "./workflow.mjs";
 import { SOURCES } from "../research/sources.mjs";
@@ -42,9 +45,9 @@ function confirmation(w, r) {
   }
   if (r.kind === "website" && titleWarning(r.data.title))
     return `<section class="panel"><h2>公開標題檢查</h2><p class="banner">${e(titleWarning(r.data.title))}</p><p>既有版本與確認紀錄保留；新版本需重新確認，唔會自動套用舊批准。</p></section>`;
-  return `<section class="panel"><h2>完整版本確認及匯出</h2><p>第 ${r.revision} 版 · ${r.status === "confirmed" ? "文字已確認" : "待人工確認"}。修改後須重新確認。確認文字不等於批准發布。</p>${r.status === "confirmed" ? `<button id="export-confirmed" data-id="${e(r.id)}" data-revision="${r.revision}">匯出已確認版本</button>${r.kind === "website" ? `<p><a href="/handoff-preview?id=${e(r.id)}&revision=${r.revision}" target="_blank" rel="noopener noreferrer">預覽已確認交接版本 ↗</a></p><button id="export-handoff" data-id="${e(r.id)}" data-revision="${r.revision}">下載網站交接包（正文＋來源＋版本清單）</button>` : ""}` : `<form id="confirm-form">${hidden(r)}<input type="hidden" name="hash" value="${w.hash(r)}"><label><input type="checkbox" name="acknowledge" required>我已閱讀本頁完整第 ${r.revision} 版，確認此版本文字及來源；公開文字已按去名要求覆核</label>${r.kind === "website" ? '<label><input type="checkbox" name="allow_incomplete">如有來源未完成，我明確知悉並保留全部未知及限制；不宣稱已查齊</label>' : ""}<label>確認備註<textarea name="note" maxlength="2000" required></textarea></label><button>確認指定版本文字</button></form>`}<p class="meta">匯出係私人待發布交接檔，唔會修改網站目錄、評分或觸發部署。發布仍須另行批准。</p></section>`;
+  return `<section class="panel"><h2>完整版本確認及匯出</h2><p>第 ${r.revision} 版 · ${r.status === "confirmed" ? "文字已確認" : "待人工確認"}。修改後須重新確認。確認文字不等於批准發布。</p>${r.status === "confirmed" ? `<button id="export-confirmed" data-id="${e(r.id)}" data-revision="${r.revision}">匯出已確認版本</button>${r.kind === "website" ? `<p><a href="/handoff-preview?id=${e(r.id)}&revision=${r.revision}" target="_blank" rel="noopener noreferrer">預覽已確認交接版本 ↗</a></p><button id="export-handoff" data-id="${e(r.id)}" data-revision="${r.revision}">下載網站交接包（正文＋來源＋版本清單）</button>` : ""}` : `<form id="confirm-form">${hidden(r)}<input type="hidden" name="hash" value="${w.hash(r)}"><label><input type="checkbox" name="acknowledge" required>我已閱讀本頁完整第 ${r.revision} 版，確認此版本文字、來源${r.data.assessment_id ? "及五項評分" : ""}，並已覆核公開文字嘅去名要求</label>${r.kind === "website" ? '<label><input type="checkbox" name="allow_incomplete">如有來源未完成，我明確知悉並保留全部未知及限制；不宣稱已查齊</label>' : ""}<label>確認備註<textarea name="note" maxlength="2000" required></textarea></label><button>${r.data.assessment_id ? "確認指定版本文字及評分" : "確認指定版本文字"}</button></form>`}<p class="meta">匯出係私人待發布交接檔，唔會修改網站目錄、評分或觸發部署。發布仍須另行批准。</p></section>`;
 }
-export function renderRaceEditor(content, token, id) {
+export function renderRaceEditor(content, token, id, discovery) {
   const w = new Workflow(content),
     r = id
       ? w.get(id)
@@ -54,12 +57,16 @@ export function renderRaceEditor(content, token, id) {
           revision: 0,
           status: "draft",
           data: {
-            name: "",
-            year: new Date().getFullYear(),
+            name: discovery?.race ?? "",
+            year: Number(
+              new Intl.DateTimeFormat("en", { timeZone: "Asia/Hong_Kong", year: "numeric" }).format(
+                new Date(),
+              ),
+            ),
             date: "",
             groups: "",
-            official_url: "",
-            notes: "",
+            official_url: discovery?.url ?? "",
+            notes: discovery?.after ?? "",
           },
         };
   if (r.kind !== "race") throw Error("不是賽事草稿");
@@ -114,9 +121,9 @@ export function renderProgress(content, token, raceId, year) {
       `const raceId=${JSON.stringify(raceId).replaceAll("<", "\\u003c")},year=${year};async function saveCoverage(form,state){const f=data(form);await post('/api/content/workflow/save',{id:f.id,expected_revision:Number(f.revision),kind:'coverage',data:{race_id:raceId,year,platform:f.platform,state:state||f.state,query:f.query,checked_at:f.checked_at,links:f.links.split(/\\n/).map(v=>v.trim()).filter(Boolean),notes:f.notes}});location.reload();}for(const form of document.querySelectorAll('.coverage-form')){form.addEventListener('submit',e=>{e.preventDefault();submit(form.querySelector('button'),()=>saveCoverage(form));});for(const b of form.querySelectorAll('[data-login]'))b.addEventListener('click',()=>{if(b.dataset.login==='awaiting_login'&&!form.elements.notes.value.trim())form.elements.notes.value='需要營運者協助登入來源網站，登入後續查。';submit(b,()=>saveCoverage(form,b.dataset.login));});}`,
   );
 }
-function neutralPreview(d) {
+function neutralPreview(d, assessment) {
   const urls = [...new Set(d.sections.flatMap((s) => s.urls))];
-  return `<article class="panel"><h2>${e(d.title)}</h2><p class="meta">跑手分享 · 無評分。個人自述不代表所有參賽者，未經逐項獨立核實。</p>${d.sections.map((s) => `<section><h3>${e(s.topic)}</h3><p style="white-space:pre-wrap">${e(s.body)}</p><p style="white-space:pre-wrap"><strong>觀察限制：</strong>${e(s.limitations)}</p><p>${s.urls.map((u) => `<a href="${e(u)}" target="_blank" rel="noopener noreferrer">來源${urls.indexOf(u) + 1} ↗</a>`).join(" · ") || "來源：未知／未有足夠材料"}</p></section>`).join("")}</article>`;
+  return `<article class="panel"><h2>${e(d.title)}</h2><p class="meta">跑手分享 · ${assessment ? e(assessment.group) : "無評分"}。個人自述不代表所有參賽者，未經逐項獨立核實。</p>${d.sections.map((s, i) => `<section><h3>${e(s.topic)}</h3>${assessment ? `<p><strong>${assessment.items[i].score ?? "未評"}${assessment.items[i].score ? " / 5" : ""}</strong> · ${e(assessment.items[i].reason)}</p><p>${e(assessment.items[i].limitations)}</p><p>${assessment.items[i].urls.map((u) => `<a href="${e(u)}" rel="noopener noreferrer">評分來源</a>`).join(" · ")}</p>` : ""}<p style="white-space:pre-wrap">${e(s.body)}</p><p style="white-space:pre-wrap"><strong>觀察限制：</strong>${e(s.limitations)}</p><p>${s.urls.map((u) => `<a href="${e(u)}" target="_blank" rel="noopener noreferrer">來源${urls.indexOf(u) + 1} ↗</a>`).join(" · ") || "來源：未知／未有足夠材料"}</p></section>`).join("")}</article>`;
 }
 function publicationPreview(content, row, groupId) {
   if (row.status !== "confirmed") return "";
@@ -145,6 +152,55 @@ npm run check:content -- --race ${e(raceId)} --year ${year} --group ${e(record.g
   } catch (error) {
     return result(`<p class="banner">${e(error.message)}</p>`);
   }
+}
+function scoredComparison(content, row, assessment) {
+  const { race_id, year, group } = row.data;
+  const race = content.catalog.find((item) => item.id === race_id);
+  const groupRecord = race?.groups.find((item) => item.id === group || item.name === group);
+  const legacy = ["hzmb-half-2025.json", "hk-marathon-2025.json"]
+    .map((file) =>
+      JSON.parse(
+        readFileSync(new URL("../../content/race-experiences/" + file, import.meta.url), "utf8"),
+      ),
+    )
+    .find(
+      (item) =>
+        item.raceId === race_id &&
+        item.year === year &&
+        groupRecord &&
+        (item.groupId === groupRecord.id || item.group === groupRecord.name),
+    );
+  const selectedScore = selectedScoredCopies().find(
+    (item) => item.raceId === race_id && item.year === year && item.groupId === groupRecord?.id,
+  );
+  const current =
+    selectedScore ??
+    runtimeTargets().find(
+      (item) => item.raceId === race_id && item.year === year && item.groupId === groupRecord?.id,
+    )?.copy ??
+    legacy;
+  const legacyKeys = ["course", "aid", "", "", "organization"];
+  const before = current
+    ? neutralPreview(
+        current,
+        selectedScore?.assessment ??
+          (legacy?.assessments
+            ? {
+                group,
+                items: TOPICS.map((topic, i) => {
+                  const value = legacy.assessments[legacyKeys[i]];
+                  return {
+                    score: value?.score,
+                    reason: value?.comment,
+                    limitations: value?.basis,
+                    urls: [],
+                  };
+                }),
+              }
+            : null),
+      )
+    : "<p>未有同屆同組的已接入稿件。</p>";
+  return `<section class="panel"><h2>現行版與候選版</h2><div class="grid"><div><h3>現行版</h3>${before}</div><div><h3>候選版</h3>${neutralPreview(row.data, assessment)}</div></div></section>`;
 }
 export function renderWebsite(
   content,
@@ -178,6 +234,10 @@ export function renderWebsite(
     };
   }
   const d = r.data;
+  const analysis = d.assessment_id
+    ? w.history(d.assessment_id).find((v) => v.revision === d.assessment_revision)
+    : null;
+  const assessment = analysis ? publicAssessment(analysis) : null;
   const draft = d.draft_id ? content.get(d.draft_id) : null;
   const coverage = w.coverage(d.race_id, d.year);
   let basisMessage = "";
@@ -189,13 +249,21 @@ export function renderWebsite(
     }
   }
   const panel = workspace ? workspacePanel(content, d.race_id, d.year) : { body: "", script: "" };
+  const publicSelection =
+    assessment && r.status === "confirmed"
+      ? `<p><a class="button" href="/public-selection?kind=score&amp;id=${e(r.id)}">接入公開網站</a></p>`
+      : "";
   return shell(
     "website",
     content.mode,
     token,
-    `${panel.body}${basisMessage}<h${workspace ? "2" : "1"}>網站稿版本及預覽</h${workspace ? "2" : "1"}><p>工作狀態：${r.status === "confirmed" ? "文字已確認" : "草稿／待覆核"}；公開標題請勿填入工作狀態。</p><p>五個主題固定保留。正文請用中性稱呼，不顯示人名、帳號名及機構／傳媒名；來源自動用編號顯示，原連結仍可識別作者。呢個介面唔會自動匿名化你輸入嘅正文。</p><p>${e(w.race(d.race_id).name)} · ${d.year} 年 · ${r.revision ? `第 ${r.revision} 版` : "未保存"}</p><p class="banner">研究覆蓋：${coverage.filter((c) => ["reviewed", "no_results"].includes(c.data.state)).length}/7 類完成。<a href="/research-progress?race=${e(d.race_id)}&year=${d.year}">查看未完成來源／登入需要</a></p>${draft ? `<details class="panel"><summary>參考草稿：${e(draft.title)} · 第 ${draft.revision} 版</summary><pre>${e(draft.body)}</pre><p>${e(draft.sources)}</p><p>${e(draft.scope)}</p></details>` : ""}${websiteChanges(w, r)}${publicationPreview(content, r, groupId)}<details class="panel" id="website-saved-preview"><summary>預覽完整稿件</summary>${neutralPreview(d)}</details><form id="website-form" class="panel">${hidden(r)}<label>公開標題（不填候選／待覆核等內部狀態）<input name="title" maxlength="160" required value="${e(d.title)}"></label>${d.sections.map((s, i) => `<fieldset><legend>${e(s.topic)}</legend><label>正文（不足請標明未知）<textarea name="body${i}" maxlength="4000" rows="4" required>${e(s.body)}</textarea></label><label>觀察限制<textarea name="limitations${i}" maxlength="2000" rows="2" required>${e(s.limitations)}</textarea></label><label>原文來源連結（每行一條）<textarea name="urls${i}" rows="2">${e(s.urls.join("\n"))}</textarea></label></fieldset>`).join("")}<button>保存新版本並預覽</button><p class="meta">下方確認及匯出針對已保存版本。有未保存修改時會鎖定確認及匯出。</p></form>${confirmation(w, r)}<p id="workflow-status" role="status"></p>${history(w, r)}`,
+    `${panel.body}${publicSelection}${basisMessage}<h${workspace ? "2" : "1"}>網站稿版本及預覽</h${workspace ? "2" : "1"}><p>工作狀態：${r.status === "confirmed" ? "文字已確認" : "草稿／待覆核"}；公開標題請勿填入工作狀態。</p><p>五個主題固定保留。正文請用中性稱呼，不顯示人名、帳號名及機構／傳媒名；來源自動用編號顯示，原連結仍可識別作者。呢個介面唔會自動匿名化你輸入嘅正文。</p><p>${e(w.race(d.race_id).name)} · ${d.year} 年 · ${r.revision ? `第 ${r.revision} 版` : "未保存"}</p><p class="banner">研究覆蓋：${coverage.filter((c) => ["reviewed", "no_results"].includes(c.data.state)).length}/7 類完成。<a href="/research-progress?race=${e(d.race_id)}&year=${d.year}">查看未完成來源／登入需要</a></p>${draft ? `<details class="panel"><summary>參考草稿：${e(draft.title)} · 第 ${draft.revision} 版</summary><pre>${e(draft.body)}</pre><p>${e(draft.sources)}</p><p>${e(draft.scope)}</p></details>` : ""}${websiteChanges(w, r)}${
+      assessment
+        ? scoredComparison(content, r, assessment)
+        : `${publicationPreview(content, r, groupId)}<details class="panel" id="website-saved-preview"><summary>預覽完整稿件</summary>${neutralPreview(d)}</details>`
+    }<form id="website-form" class="panel">${hidden(r)}<label>公開標題（不填候選／待覆核等內部狀態）<input name="title" maxlength="160" required value="${e(d.title)}"></label>${d.sections.map((s, i) => `<fieldset><legend>${e(s.topic)}</legend><label>正文（不足請標明未知）<textarea name="body${i}" maxlength="4000" rows="4" required>${e(s.body)}</textarea></label><label>觀察限制<textarea name="limitations${i}" maxlength="2000" rows="2" required>${e(s.limitations)}</textarea></label><label>原文來源連結（每行一條）<textarea name="urls${i}" rows="2">${e(s.urls.join("\n"))}</textarea></label></fieldset>`).join("")}<button>保存新版本並預覽</button><p class="meta">下方確認及匯出針對已保存版本。有未保存修改時會鎖定確認及匯出。</p></form>${confirmation(w, r)}<p id="workflow-status" role="status"></p>${history(w, r)}`,
     baseScript +
-      `const form=document.querySelector('#website-form');const basis=${JSON.stringify({ race_id: d.race_id, year: d.year, draft_id: d.draft_id }).replaceAll("<", "\\u003c")},topics=${JSON.stringify(TOPICS)};form.addEventListener('submit',e=>{e.preventDefault();submit(form.querySelector('button'),async()=>{const f=data(form);const r=await post('/api/content/workflow/save',{id:f.id,expected_revision:Number(f.revision),kind:'website',data:{...basis,title:f.title,sections:topics.map((topic,i)=>({topic,body:f['body'+i],limitations:f['limitations'+i],urls:f['urls'+i].split(/\\n/).map(v=>v.trim()).filter(Boolean)}))}});dirty=false;location.href='/website-copy?id='+encodeURIComponent(r.id);});});` +
+      `const form=document.querySelector('#website-form');const basis=${JSON.stringify({ race_id: d.race_id, year: d.year, draft_id: d.draft_id, ...(d.assessment_id ? { assessment_id: d.assessment_id, assessment_revision: d.assessment_revision, group: d.group } : {}) }).replaceAll("<", "\\u003c")},topics=${JSON.stringify(TOPICS)};form.addEventListener('submit',e=>{e.preventDefault();submit(form.querySelector('button'),async()=>{const f=data(form);const r=await post('/api/content/workflow/save',{id:f.id,expected_revision:Number(f.revision),kind:'website',data:{...basis,title:f.title,sections:topics.map((topic,i)=>({topic,body:f['body'+i],limitations:f['limitations'+i],urls:f['urls'+i].split(/\\n/).map(v=>v.trim()).filter(Boolean)}))}});dirty=false;location.href='/website-copy?id='+encodeURIComponent(r.id);});});` +
       confirmScript +
       panel.script +
       handoffScript,
@@ -207,7 +275,7 @@ export function renderWebsiteIndex(content, token) {
     "website",
     content.mode,
     token,
-    `<h1>網站稿</h1><p>完整版本確認、預覽及匯出。無評分，發布須另行批准。</p><p><a href="/races">選擇賽事建立網站稿 →</a></p>${
+    `<h1>網站稿</h1><p>完整版本確認、預覽及匯出。發布須另行批准。</p><p><a href="/races">選擇賽事建立網站稿 →</a></p>${
       w
         .list("website")
         .map(

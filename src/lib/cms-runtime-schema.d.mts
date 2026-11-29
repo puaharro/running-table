@@ -8,3 +8,4 @@ export function validateRuntimeRecord(
   raceId: string,
   editionYear: number,
 ): import("./runner-copy").RunnerCopy;
+export function validateScoredSelection(value: unknown): import("./runner-copy").ScoredRunnerCopy;

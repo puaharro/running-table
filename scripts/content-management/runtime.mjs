@@ -2,6 +2,7 @@ import { confirmedHandoff } from "./handoff.mjs";
 import { publicHash, validatePublicCopy } from "../../src/lib/cms-runtime-schema.mjs";
 export function prepareRuntimeRecord(content, id, revision, groupId) {
   const b = confirmedHandoff(content, id, revision);
+  if (b.assessment) throw Error("五項評分請使用完整網站接入包。");
   validatePublicCopy(b.public_copy);
   const race = content.catalog.find((v) => v.id === b.public_copy.race_id && !v.private);
   if (!race) throw Error("Race must already exist in public catalog");

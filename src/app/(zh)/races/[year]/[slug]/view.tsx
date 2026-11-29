@@ -97,7 +97,9 @@ export default async function RacePage({ params, english = false }: Props & { en
             race={race}
             initialNow={now}
             runnerAccountsHref={
-              experience.runnerCopy || confirmedExperience ? experience.overviewHref : undefined
+              experience.scored.length || experience.runnerCopy || confirmedExperience
+                ? experience.overviewHref
+                : undefined
             }
             hasRaceDayInformation={hasRaceDayInformation}
           />

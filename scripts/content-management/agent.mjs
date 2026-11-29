@@ -1,3 +1,4 @@
+import { EditorialJobs } from "./editorial-jobs.mjs";
 import { Workflow } from "./workflow.mjs";
 import { draftBasisStatus } from "./research-state.mjs";
 import { ResearchBridge } from "./research-bridge.mjs";
@@ -16,6 +17,10 @@ export const agentPermissions = {
     "research_context",
     "research_review",
     "coverage_save",
+    "editorial_queue",
+    "editorial_context",
+    "editorial_update",
+    "assessment_save",
   ],
 };
 function fail(code, message, status = 400) {
@@ -63,6 +68,16 @@ export class AgentService {
       )
     )
       fail("INVALID_INPUT", "請填理由、操作識別及模型資料。");
+    if (request.action === "editorial_queue") {
+      exact(request.input, []);
+      return new EditorialJobs(this.content)
+        .list()
+        .filter((job) => ["queued", "running", "awaiting_login"].includes(job.state));
+    }
+    if (request.action === "editorial_context") {
+      exact(request.input, ["id"]);
+      return new EditorialJobs(this.content).context(request.input.id);
+    }
     if (request.action === "research_context") return this.research.context(request.input);
     if (request.action === "context") {
       exact(request.input, ["race_id", "year"]);
@@ -106,7 +121,16 @@ export class AgentService {
       let result;
       if (request.action === "import_materials")
         result = importMaterials(this.content, request.input, { nested: true });
-      else if (request.action === "coverage_save") {
+      else if (request.action === "editorial_update")
+        result = new EditorialJobs(this.content).update(request.input, { nested: true });
+      else if (request.action === "assessment_save") {
+        if (request.input?.kind !== "assessment" || request.input.expected_revision !== 0)
+          fail("FORBIDDEN", "研究助手只可建立新分析草稿。", 403);
+        result = new Workflow(this.content).save(request.input, {
+          nested: true,
+          actor: { type: "agent", ...request.agent },
+        });
+      } else if (request.action === "coverage_save") {
         if (request.input?.kind !== "coverage") fail("FORBIDDEN", "AI只可更新來源進度。", 403);
         if (typeof request.input.id !== "string") fail("INVALID_INPUT", "請指定來源進度版本。");
         const old = this.content.db

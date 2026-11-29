@@ -1,3 +1,8 @@
+import { catalogSelection } from "./catalog-release.mjs";
+import { scoredSelection } from "./scored-release.mjs";
+import { renderPublicSelection } from "./public-selection-view.mjs";
+import { EditorialJobs, createScoredCopy } from "./editorial-jobs.mjs";
+import { renderEditorial } from "./editorial-view.mjs";
 import { RegistrationReview } from "./registration-review.mjs";
 import { Releases, releasePage } from "./releases.mjs";
 import { Workflow } from "./workflow.mjs";
@@ -36,6 +41,88 @@ export async function serveContent({
     response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(body);
   if (request.method === "POST" && url.pathname === "/api/content/registration/decide") {
     json(new RegistrationReview(content).decide(await readBody(request)));
+    return true;
+  }
+  if (request.method === "GET" && ["/", "/editorial"].includes(url.pathname)) {
+    html(renderEditorial(content, token, url.searchParams));
+    return true;
+  }
+  if (
+    request.method === "POST" &&
+    [
+      "/api/content/editorial/start",
+      "/api/content/editorial/decide",
+      "/api/content/editorial/copy",
+    ].includes(url.pathname)
+  ) {
+    const input = await readBody(request);
+    const jobs = new EditorialJobs(content);
+    const command = url.pathname.split("/").at(-1);
+    json(
+      command === "start"
+        ? jobs.start(input)
+        : command === "decide"
+          ? jobs.decide(input)
+          : createScoredCopy(content, input),
+    );
+    return true;
+  }
+  if (
+    request.method === "POST" &&
+    ["/api/content/public-selection/catalog", "/api/content/public-selection/score"].includes(
+      url.pathname,
+    )
+  ) {
+    const input = await readBody(request, 262144);
+    json(
+      url.pathname.endsWith("/score")
+        ? scoredSelection(content, input)
+        : await catalogSelection(content, input),
+    );
+    return true;
+  }
+  if (request.method === "GET" && url.pathname === "/public-selection") {
+    const id = url.searchParams.get("id");
+    if (url.searchParams.get("kind") === "score") {
+      const row = new Workflow(content).get(id);
+      if (row.status !== "confirmed" || !row.data.assessment_id)
+        throw new ReviewError(409, "請先確認指定評分稿。");
+      html(
+        renderPublicSelection(content, token, {
+          kind: "score",
+          id,
+          revision: row.revision,
+          title: row.data.title,
+        }),
+      );
+    } else {
+      const job = new EditorialJobs(content).get(id);
+      const index = Number(url.searchParams.get("index") ?? -1);
+      const item = job.items[index];
+      if (!item || item.decision !== "accepted") throw new ReviewError(409, "請先接納資料變更。");
+      html(
+        renderPublicSelection(content, token, {
+          kind: "catalog",
+          id,
+          index,
+          revision: job.revision,
+          title: [item.race, item.group, item.field].filter(Boolean).join(" · "),
+          newRace: item.field === "new_race",
+          related:
+            item.field === "new_race"
+              ? []
+              : job.items
+                  .map((entry, i) => ({ ...entry, index: i }))
+                  .filter(
+                    (entry) =>
+                      entry.index !== index &&
+                      entry.field !== "new_race" &&
+                      entry.decision === "accepted" &&
+                      (entry.race_id ?? entry.race) === (item.race_id ?? item.race),
+                  ),
+        }),
+      );
+    }
     return true;
   }
   const workflow = new Workflow(content);
@@ -129,7 +216,14 @@ export async function serveContent({
     return true;
   }
   if (request.method === "GET" && url.pathname === "/race-editor") {
-    html(renderRaceEditor(content, token, url.searchParams.get("id")));
+    const discoveryId = url.searchParams.get("discovery");
+    const index = url.searchParams.get("index");
+    const item =
+      discoveryId && /^\d+$/.test(index ?? "")
+        ? new EditorialJobs(content).get(discoveryId).items[Number(index)]
+        : null;
+    const discovery = item?.field === "new_race" && item.decision === "accepted" ? item : null;
+    html(renderRaceEditor(content, token, url.searchParams.get("id"), discovery));
     return true;
   }
   if (request.method === "GET" && url.pathname === "/website-copies") {
@@ -208,6 +302,7 @@ export async function serveContent({
         links: agent.research.links(),
         audit: agent.audit(),
         year,
+        group: url.searchParams.get("group")?.slice(0, 120) ?? "",
       }),
     );
     return true;
@@ -221,7 +316,7 @@ export async function serveContent({
     return true;
   }
   if (request.method !== "GET") return false;
-  if (url.pathname === "/" || url.pathname === "/races") {
+  if (url.pathname === "/races") {
     html(renderRaces(content, token, url.searchParams.get("view")));
     return true;
   }

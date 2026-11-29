@@ -128,3 +128,60 @@ export function validateRuntimeRecord(record, pin, raceId, editionYear) {
     sha256: createHash("sha256").update(markdown).digest("hex"),
   };
 }
+
+export function validateScoredSelection(selection) {
+  const { hash, record } = selection ?? {};
+  if (
+    !record ||
+    publicHash(record) !== hash ||
+    Object.keys(record).sort().join() !== "assessment,group_id,manifest,public_copy"
+  )
+    throw Error("Invalid selected five-score record");
+  const copy = validatePublicCopy(record.public_copy);
+  const { assessment } = record;
+  if (
+    !assessment ||
+    !Number.isSafeInteger(assessment.revision) ||
+    assessment.revision < 1 ||
+    typeof assessment.group !== "string" ||
+    !assessment.group.trim() ||
+    assessment.group.length > 120 ||
+    Object.keys(assessment).sort().join() !== "group,items,revision" ||
+    !Array.isArray(assessment.items) ||
+    assessment.items.length !== runnerAccountTopics.length
+  )
+    throw Error("Invalid selected five-score assessment");
+  for (const [index, item] of assessment.items.entries()) {
+    if (
+      !item ||
+      Object.keys(item).sort().join() !== "limitations,reason,score,topic,urls" ||
+      item.topic !== runnerAccountTopics[index] ||
+      (item.score !== null &&
+        (!Number.isInteger(item.score) || item.score < 1 || item.score > 5)) ||
+      ![item.reason, item.limitations].every(
+        (value) => typeof value === "string" && value.trim() && value.length <= 2000,
+      ) ||
+      !Array.isArray(item.urls) ||
+      item.urls.length > 30 ||
+      (item.score !== null && !item.urls.length)
+    )
+      throw Error("Invalid score or evidence");
+    for (const url of item.urls) {
+      const link = new URL(url);
+      if (link.protocol !== "https:" || link.username || link.password)
+        throw Error("Unsafe score citation");
+    }
+  }
+  const { assessment: _assessment, ...base } = record;
+  const validated = validateRuntimeRecord(
+    base,
+    {
+      hash: publicHash(base),
+      format: "five-topic-v1",
+      groupId: record.group_id,
+    },
+    copy.race_id,
+    copy.year,
+  );
+  return { ...validated, year: copy.year, title: copy.title, assessment, selectionHash: hash };
+}

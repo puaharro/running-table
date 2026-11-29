@@ -1,3 +1,4 @@
+import { scopedMaterials, validateAssessment } from "./editorial-data.mjs";
 import { researchBasis, draftBasisStatus } from "./research-state.mjs";
 import { materials } from "./materials.mjs";
 import { isIP } from "node:net";
@@ -156,14 +157,22 @@ export class Workflow {
     if (draft && (draft.race_id !== data.race_id || draft.year !== data.year))
       fail("草稿與網站稿賽事／年份不符。");
     return {
+      ...(data.assessment_id ? { assessment_hash: digest(this.websiteAssessment(data).data) } : {}),
       research: researchBasis(
         this.content,
         draft?.material_ids ??
-          materials(this.content, data.race_id)
-            .filter((m) => m.year === data.year)
-            .map((m) => m.id),
+          (data.assessment_id
+            ? scopedMaterials(this.content, data)
+            : materials(this.content, data.race_id).filter((m) => m.year === data.year)
+          ).map((m) => m.id),
       ),
-      race_digest: digest(race),
+      race_digest: data.assessment_id
+        ? digest({
+            id: race.id,
+            year: race.date?.slice(0, 4),
+            group: race.groups.find(({ id, name }) => [id, name].includes(data.group))?.id ?? null,
+          })
+        : digest(race),
       draft_id: draft?.id ?? null,
       draft_revision: draft?.revision ?? null,
       coverage: this.coverage(data.race_id, data.year).map((r) => ({
@@ -172,10 +181,30 @@ export class Workflow {
       })),
     };
   }
+  assessmentBasis(data) {
+    return digest(
+      scopedMaterials(this.content, data)
+        .map((item) => item.id)
+        .sort(),
+    );
+  }
+  websiteAssessment(data) {
+    const assessment = this.get(data.assessment_id);
+    if (
+      assessment.kind !== "assessment" ||
+      assessment.revision !== data.assessment_revision ||
+      assessment.data.race_id !== data.race_id ||
+      assessment.data.year !== data.year ||
+      assessment.data.group !== data.group ||
+      assessment.basis.materials !== this.assessmentBasis(assessment.data)
+    )
+      fail("分析或材料版本已變，請更新分析再建立網站稿。", 409);
+    return assessment;
+  }
   save(input, { nested = false, actor = { type: "human" } } = {}) {
     exact(input, ["id", "expected_revision", "kind", "data"]);
     if (
-      !["race", "coverage", "website"].includes(input.kind) ||
+      !["race", "coverage", "website", "assessment"].includes(input.kind) ||
       !Number.isSafeInteger(input.expected_revision) ||
       input.expected_revision < 0 ||
       typeof input.id !== "string"
@@ -232,8 +261,22 @@ export class Workflow {
       if (d.state === "reviewed" && !d.links.length) fail("已讀原文需要至少一個原文連結。");
       if (["no_results", "inaccessible", "awaiting_login"].includes(d.state) && !d.notes.trim())
         fail("請說明搜尋結果、登入需要或存取限制。");
+    } else if (input.kind === "assessment") {
+      this.race(d.race_id);
+      if (!/^assessment-[a-f0-9-]{36}$/.test(input.id)) fail("分析識別無效。");
+      const items = validateAssessment(this.content, d, TOPICS, exact, url);
+      basis = { materials: this.assessmentBasis(d), urls: items.map((item) => item.urls) };
     } else {
-      exact(d, ["race_id", "year", "title", "draft_id", "sections"]);
+      const scored = Object.hasOwn(d, "assessment_id");
+      exact(d, [
+        "race_id",
+        "year",
+        "title",
+        "draft_id",
+        "sections",
+        ...(scored ? ["assessment_id", "assessment_revision", "group"] : []),
+      ]);
+      if (scored) this.websiteAssessment(d);
       this.race(d.race_id);
       if (
         !/^website-[a-f0-9-]{36}$/.test(input.id) ||
@@ -268,6 +311,19 @@ export class Workflow {
       const raw = this.db.prepare("SELECT * FROM workflow_docs WHERE id=?").get(input.id);
       if ((raw?.revision ?? 0) !== input.expected_revision || (raw && raw.kind !== input.kind))
         fail("已有新版本，請重新載入。", 409);
+      if (raw && input.kind === "website") {
+        const prior = JSON.parse(raw.data_json);
+        if (
+          prior.assessment_id &&
+          ["race_id", "year", "group", "assessment_id"].some((key) => prior[key] !== d[key])
+        )
+          fail("網頁更新稿須沿用同一賽事、屆次、組別及分析。");
+      }
+      if (raw && input.kind === "assessment") {
+        const prior = JSON.parse(raw.data_json);
+        if (["race_id", "year", "group"].some((key) => prior[key] !== d[key]))
+          fail("分析版本須屬同一賽事、屆次及組別。");
+      }
       const revision = input.expected_revision + 1,
         at = new Date().toISOString();
       this.db
@@ -314,7 +370,7 @@ export class Workflow {
     try {
       const r = this.get(input.id);
       if (
-        r.kind === "coverage" ||
+        ["coverage", "assessment"].includes(r.kind) ||
         r.revision !== input.expected_revision ||
         r.status !== "draft" ||
         digest(r.data) !== input.content_hash
@@ -422,4 +478,5 @@ export function privateRaces(content) {
     content_status: r.status,
   }));
 }
-export const newWorkflowId = (kind) => `${kind === "race" ? "private" : "website"}-${randomUUID()}`;
+export const newWorkflowId = (kind) =>
+  `${kind === "race" ? "private" : kind === "assessment" ? "assessment" : "website"}-${randomUUID()}`;

@@ -1,3 +1,4 @@
+import { editorialSteps, scopedMaterials } from "./editorial-data.mjs";
 import { isLinkOnly } from "./registration-sources.mjs";
 import { registrationSoldOutSource } from "../../src/lib/registration-sold-out.mjs";
 import { registrationScript } from "./registration-view.mjs";
@@ -14,16 +15,21 @@ const e = (value) =>
 const names = { review: "評論草稿", "race-data": "賽事資料更新" };
 const sharedStyles = `.content-manager-nav{background:#172f2b;color:white;padding:14px max(20px,5vw);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.content-manager-nav strong{font-size:16px}.content-manager-nav nav{display:flex;gap:8px;flex-wrap:wrap}.content-manager-nav a{color:#fff;text-decoration:none;padding:10px 14px;min-height:44px;border-radius:6px;display:inline-flex;align-items:center}.content-manager-nav a[aria-current=page]{background:#e9eee6;color:#172f2b;font-weight:700}.content-manager-nav a:focus-visible{outline:2px solid #f8c66d;outline-offset:2px}`;
 function nav(active) {
-  return `<header class="content-manager-nav"><strong>NXTGO / 內容管理</strong><nav aria-label="內容管理">${[
-    ["races", "賽事資料"],
-    ["research", "賽事研究"],
-    ["drafts", "評論草稿"],
-    ["proposals", "AI 建議覆核"],
-    ["website-copies", "網站稿"],
-  ]
+  const activeStep =
+    {
+      races: "details",
+      research: "research",
+      drafts: "research",
+      proposals: "review",
+      website: "review",
+      "website-copies": "review",
+    }[active] ?? active;
+  return `<header class="content-manager-nav"><a href="/">NXTGO / 內容管理</a><nav aria-label="內容管理">${Object.entries(
+    editorialSteps,
+  )
     .map(
       ([key, label]) =>
-        `<a href="/${key === "research" ? "materials" : key}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`,
+        `<a href="/editorial?step=${key}"${activeStep === key ? ' aria-current="page"' : ""}>${e(label)}</a>`,
     )
     .join("")}</nav></header>`;
 }
@@ -215,7 +221,10 @@ export function renderMaterials(content, token, race, batches = [], research = {
   };
   const researchPanel = `<section class="panel"><h2>研究批次及逐條覆核</h2><p>已連接 ${links.length} 則材料 · ${datasets.length} 個批次。清理、去重、逐條覆核及私人草稿共用同一套流程；稿件確認及發布由營運者執行。</p>${datasets.length ? `<ul>${datasets.map((l) => `<li>${e(content.catalog.find((r) => r.id === l.race_id)?.name ?? l.race_id)} · 研究年份 ${l.year} · <a href="/clean/${e(l.dataset_id)}">清理及去重</a> · <a href="/review/${e(l.dataset_id)}">逐條覆核</a> · <a href="/drafts?race=${encodeURIComponent(l.race_id)}">私人草稿</a></li>`).join("")}</ul>` : '<p class="meta">暫時未有已連接批次。</p>'}<details><summary>研究操作紀錄（全部賽事最近100項）</summary><p class="meta">保留執行者及理由，方便追查材料與草稿版本；AI 研究決定不等於人手稿件確認。</p><ul>${(research.audit ?? []).map((a) => `<li>${e(a.created_at)} · AI · ${e(actions[a.action] ?? a.action)}<p class="meta">${e(a.reason)}</p></li>`).join("") || "<li>暫時未有操作紀錄。</li>"}</ul></details></section>`;
 
-  const rows = materials(content, race).filter((m) => !research.year || m.year === research.year);
+  const rows =
+    race && research.year && research.group
+      ? scopedMaterials(content, { race_id: race, year: research.year, group: research.group })
+      : materials(content, race).filter((m) => !research.year || m.year === research.year);
   const example = [
     {
       race_id: race || content.catalog[0]?.id,
@@ -226,7 +235,7 @@ export function renderMaterials(content, token, race, batches = [], research = {
             content.catalog.find((r) => r.id === race)?.date.slice(0, 4) ??
             new Date().getFullYear(),
         ),
-      group: "",
+      group: research.group ?? "",
       platform: "blog",
       url: "https://example.com/article",
       text: "請替換成實際原文；不要匯入示例",
@@ -239,7 +248,7 @@ export function renderMaterials(content, token, race, batches = [], research = {
     "research",
     content.mode,
     token,
-    `<h1>賽事研究材料庫</h1>${race ? `<div class="actions"><a href="/research-progress?race=${e(race)}&year=${example[0].year}">逐來源研究進度／登入協作 →</a><a href="/website-copy?race=${e(race)}&year=${example[0].year}">網站稿及預覽 →</a></div>` : ""}<p class="meta">原文只作研究材料；未覆核、未批准發布。修改過的材料另存一項，舊草稿保留原有材料。</p><div class="actions"><a href="/research">原有多平台搜尋及逐條覆核 →</a><button id="backup">建立私人備份</button></div><details><summary>備份內容及位置</summary><p>材料、草稿及研究覆核資料庫會存入本機 .editorial-private/backups。</p></details><form method="get" action="/materials"><label>對應賽事<select name="race"><option value="">全部賽事</option>${content.catalog.map((r) => `<option value="${e(r.id)}"${r.id === race ? " selected" : ""}>${e(r.name)}</option>`).join("")}</select></label><label>研究年份（留空顯示全部）<input name="year" type="number" min="1900" max="2200" value="${research.year ?? ""}"></label><button type="submit">查看賽事材料</button></form>${renderResearchDashboard(content, { race, year: research.year ?? null })}${researchPanel}<details class="panel"><summary>新增一則研究材料</summary><form id="single-material-form"><label>對應賽事<select name="race_id">${content.catalog.map((r) => `<option value="${e(r.id)}"${r.id === race ? " selected" : ""}>${e(r.name)}</option>`).join("")}</select></label><div class="grid"><label>材料屆次／年份<input name="year" type="number" min="1900" max="2200" required value="${example[0].year}"></label><label>組別／範圍<input name="group" maxlength="120"></label><label>來源平台<select name="platform">${[
+    `<h1>賽事研究材料庫</h1>${race ? `<div class="actions"><a href="/research-progress?race=${e(race)}&year=${example[0].year}">逐來源研究進度／登入協作 →</a><a href="/website-copy?race=${e(race)}&year=${example[0].year}">網站稿及預覽 →</a></div>` : ""}<p class="meta">原文只作研究材料；未覆核、未批准發布。修改過的材料另存一項，舊草稿保留原有材料。</p><div class="actions"><a href="/research">原有多平台搜尋及逐條覆核 →</a><button id="backup">建立私人備份</button></div><details><summary>備份內容及位置</summary><p>材料、草稿及研究覆核資料庫會存入本機 .editorial-private/backups。</p></details><form method="get" action="/materials"><label>對應賽事<select name="race"><option value="">全部賽事</option>${content.catalog.map((r) => `<option value="${e(r.id)}"${r.id === race ? " selected" : ""}>${e(r.name)}</option>`).join("")}</select></label><label>研究年份（留空顯示全部）<input name="year" type="number" min="1900" max="2200" value="${research.year ?? ""}"></label><button type="submit">查看賽事材料</button></form>${renderResearchDashboard(content, { race, year: research.year ?? null })}${researchPanel}<details class="panel"><summary>新增一則研究材料</summary><form id="single-material-form"><label>對應賽事<select name="race_id">${content.catalog.map((r) => `<option value="${e(r.id)}"${r.id === race ? " selected" : ""}>${e(r.name)}</option>`).join("")}</select></label><div class="grid"><label>材料屆次／年份<input name="year" type="number" min="1900" max="2200" required value="${example[0].year}"></label><label>組別／範圍<input name="group" maxlength="120" value="${e(research.group ?? "")}"></label><label>來源平台<select name="platform">${[
       ["threads", "Threads"],
       ["marathonsworld", "Marathon’s World"],
       ["facebook", "Facebook"],
