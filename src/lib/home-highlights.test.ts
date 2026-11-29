@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { HomeView } from "@/app/(zh)/home-view";
 import { HomeHighlights } from "@/components/home-highlights";
 import { publicRaces as races } from "@/data/races";
-import { homeRaceNews } from "@/lib/home-race-news";
+import { homeNewsCandidates, homeRaceNews } from "@/lib/home-race-news";
 
 const initialNow = "2026-11-16T12:00:00+08:00";
 
@@ -59,6 +59,22 @@ it("shows an explicitly verified course map and removes expired news", () => {
     checkedAt: initialNow,
     fields: ["courseMap"],
   });
+  const fullCatalog = [race, ...races.filter((entry) => entry.id !== race.id)];
+  const candidates = homeNewsCandidates(fullCatalog);
+  expect(candidates.length).toBeLessThan(fullCatalog.length);
+  for (const clock of [
+    "2026-11-16T11:59:00+08:00",
+    initialNow,
+    "2026-11-18T16:00:00Z",
+    "2026-11-27T23:59:00+08:00",
+    "2026-12-17T12:00:00+08:00",
+  ]) {
+    for (const english of [false, true]) {
+      expect(homeRaceNews(candidates, clock, english)).toEqual(
+        homeRaceNews(fullCatalog, clock, english),
+      );
+    }
+  }
   expect(
     homeRaceNews([race], "2026-11-16T11:59:00+08:00").some((item) =>
       item.href.includes("test-course-map"),

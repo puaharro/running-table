@@ -1,4 +1,12 @@
-import { clockTime, hongKongToday, selectRaces, validDate, type Clock } from "./races";
+import {
+  clockTime,
+  distanceMatches,
+  groupRegion,
+  hongKongToday,
+  selectRaces,
+  validDate,
+  type Clock,
+} from "./races";
 import { listDeadline } from "./list-registration";
 import { raceHref } from "./site";
 import { distanceOptions, regions, type Filters, type Race, type RaceGroup } from "./types";
@@ -63,13 +71,25 @@ export function calendarResults(races: Race[], filters: Filters, now: Clock, sav
 }
 
 export function calendarOptionCounts(races: Race[], filters: Filters, now: Clock) {
+  const locationResults = selectRaces(
+    races,
+    { ...filters, countries: [], regions: [], sort: "date" },
+    now,
+  );
+  const distanceResults = selectRaces(races, { ...filters, distances: [], sort: "date" }, now);
   return {
     regions: regions.map(
-      (region) => selectRaces(races, { ...filters, countries: [], regions: [region] }, now).length,
+      (region) =>
+        locationResults.filter(({ race, groups }) =>
+          groups.some((group) => groupRegion(race, group) === region),
+        ).length,
     ),
-    distances: distanceOptions.map(
-      (distance) => selectRaces(races, { ...filters, distances: [distance] }, now).length,
-    ),
+    distances: distanceOptions.map((distance) => {
+      const selection = [distance];
+      return distanceResults.filter(({ groups }) =>
+        groups.some((group) => distanceMatches(group.distanceKm, selection)),
+      ).length;
+    }),
   };
 }
 

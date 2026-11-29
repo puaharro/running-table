@@ -2,7 +2,7 @@ import { englishDate, englishTimestamp, language, localPath } from "./english-ra
 import { listDeadline } from "./list-registration";
 import { hongKongToday } from "./races";
 import { raceHref } from "./site";
-import type { Race } from "./types";
+import type { Race, RegistrationChannel } from "./types";
 
 const dayMs = 86_400_000;
 const deadlineWindow = 14;
@@ -19,6 +19,36 @@ type NewsItem = {
   order: number;
 };
 
+function eligibleNewsRace(race: Race) {
+  return (
+    race.verification === "verified" &&
+    race.publication === "published" &&
+    race.status === "scheduled"
+  );
+}
+
+function hasPossibleDeadline(channel: RegistrationChannel) {
+  return channel.status === "open" && !!(channel.deadline || channel.registrationClosesAt);
+}
+
+export function homeNewsCandidates(races: readonly Race[]): Race[] {
+  return races.filter(eligibleNewsRace).flatMap((race) => {
+    const groups = race.groups.flatMap((group) => {
+      const channels = group.channels.filter(hasPossibleDeadline);
+      return channels.length ? [{ ...group, channels }] : [];
+    });
+    const sourceIds = new Set(
+      groups.flatMap(({ channels }) => channels.flatMap((channel) => channel.sourceIds)),
+    );
+    const sources = race.sources?.filter(
+      (source) =>
+        source.fields.includes("courseMap") ||
+        (sourceIds.has(source.id) && source.fields.includes("channels.registration")),
+    );
+    return groups.length || sources?.length ? [{ ...race, groups, sources }] : [];
+  });
+}
+
 export function homeRaceNews(races: Race[], now: string, english = false) {
   const current = Date.parse(now);
   const today = hongKongToday(new Date(now));
@@ -27,13 +57,7 @@ export function homeRaceNews(races: Race[], now: string, english = false) {
   const courseMaps: NewsItem[] = [];
 
   for (const race of races) {
-    if (
-      race.verification !== "verified" ||
-      race.publication !== "published" ||
-      race.status !== "scheduled" ||
-      race.endDate < today
-    )
-      continue;
+    if (!eligibleNewsRace(race) || race.endDate < today) continue;
 
     const name = english ? race.englishName : race.name;
     const href = localPath(raceHref(race), english);
@@ -42,7 +66,7 @@ export function homeRaceNews(races: Race[], now: string, english = false) {
       // A verified date may remain usable after the last check of live availability.
       channels: group.channels.filter(
         (channel) =>
-          channel.status === "open" &&
+          hasPossibleDeadline(channel) &&
           (!channel.registrationStart || channel.registrationStart <= today) &&
           (!channel.registrationOpensAt || Date.parse(channel.registrationOpensAt) <= current),
       ),

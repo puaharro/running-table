@@ -1,4 +1,4 @@
-import { distanceLabel } from "./races";
+import { distanceLabel, groupRegion } from "./races";
 import type { Race, RaceGroup, Region } from "./types";
 
 // Only callers' matching groups contribute locations; an unknown or different
@@ -6,7 +6,7 @@ import type { Race, RaceGroup, Region } from "./types";
 export function groupLocations(race: Race, groups: RaceGroup[]) {
   const locations: { venue: string | null; region: Region | null; distances: string[] }[] = [];
   for (const group of groups) {
-    const region = group.region === undefined ? race.region : group.region;
+    const region = groupRegion(race, group);
     const canUseEventVenue = race.region !== null && region === race.region;
     const venue = group.venue?.trim() || (canUseEventVenue ? race.venue : null);
     let entry = locations.find(

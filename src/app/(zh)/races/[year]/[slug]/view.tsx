@@ -3,6 +3,7 @@ import { englishRaceTerm } from "@/lib/race-terms.en";
 import { englishDate, englishTimestamp, language, localPath } from "@/lib/english-races";
 import "./race-detail.css";
 import { raceExperience, RaceExperienceSections } from "@/components/race-experience";
+import { GroupRatings } from "@/components/group-ratings";
 import { RaceRecommendation } from "@/components/race-recommendation";
 import { RaceSaveActions } from "@/components/race-save";
 import { notFound } from "next/navigation";
@@ -205,15 +206,22 @@ export default async function RacePage({ params, english = false }: Props & { en
                   english={english}
                   race={race}
                   initialNow={now}
-                  previewEdition={
-                    confirmedExperience
-                      ? {
-                          groupId: confirmedExperience.groupId,
-                          year: confirmedExperience.year,
-                          relocatedReviewId: experience.laterReview?.id,
-                        }
-                      : undefined
-                  }
+                  groupExperience={Object.fromEntries(
+                    race.groups.map((group) => {
+                      const confirmed = confirmedExperience?.groupId === group.id;
+                      return [
+                        group.id,
+                        <GroupRatings
+                          key={group.id}
+                          english={english}
+                          race={race}
+                          group={group}
+                          relocatedReviewId={confirmed ? experience.laterReview?.id : undefined}
+                          excludedEditionYear={confirmed ? confirmedExperience.year : undefined}
+                        />,
+                      ];
+                    }),
+                  )}
                 />
               </div>
             </section>

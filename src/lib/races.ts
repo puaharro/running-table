@@ -32,13 +32,14 @@ export const defaultFilters: Filters = {
   view: "upcoming",
   sort: "date",
 };
+const hongKongDayFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Hong_Kong",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 export function hongKongToday(now = new Date()) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Hong_Kong",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now);
+  return hongKongDayFormatter.format(now);
 }
 export function validDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -201,13 +202,16 @@ export function statusSummary(
           : registrationLabels[key],
   };
 }
-function distanceMatches(km: number, selection: string[]) {
+export function distanceMatches(km: number, selection: string[]) {
   if (!selection.length) return true;
   const label = distanceLabel(km);
   return (
     selection.includes(label) ||
     (selection.includes("其他") && !["5K", "10K", "半馬", "全馬"].includes(label))
   );
+}
+export function groupRegion(race: Race, group: RaceGroup) {
+  return group.region === undefined ? race.region : group.region;
 }
 export function filterError(f: Filters) {
   if ((f.from && !validDate(f.from)) || (f.to && !validDate(f.to))) return "請輸入有效的日期。";
@@ -233,7 +237,7 @@ export function selectRaces(races: Race[], f: Filters, now: Clock) {
     const groups = race.groups.flatMap((g) => {
       if (f.family && !race.tags.includes("親子") && !/親子|少年/.test(g.name)) return [];
       if (!raceMatchesQuery && !normalizeRaceSearch(g.venue ?? "").includes(q)) return [];
-      const region = g.region === undefined ? race.region : g.region;
+      const region = groupRegion(race, g);
       if (f.regions.length && (!region || !f.regions.includes(region))) return [];
       if (f.month && Number(g.date.slice(5, 7)) !== Number(f.month)) return [];
       if (f.from && (g.endDate ?? g.date) < f.from) return [];

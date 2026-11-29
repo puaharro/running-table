@@ -14,7 +14,7 @@ import {
   orderSavedResults,
   paginateResults,
 } from "./list-view";
-import { distanceOptions, regions } from "./types";
+import { distanceOptions, regions, type Filters } from "./types";
 import { resultsEntry, resultsHref, safeResultsHref } from "./results-location";
 const now = "2026-11-07T02:00:00Z";
 
@@ -36,13 +36,13 @@ it("marks newly added races for 14 Hong Kong dates without resetting on edits", 
   expect(isNewRaceListing({ ...race, endDate: "2026-11-25" }, "2026-11-26")).toBe(false);
 });
 
-it("counts replacement location and distance options with the remaining filters applied", () => {
-  const filters = {
-    ...defaultFilters,
-    view: "all" as const,
-    countries: ["澳門"],
-    distances: ["半馬"],
-  };
+it.each<Partial<Filters>>([
+  {},
+  { view: "all", countries: ["澳門"], distances: ["半馬"] },
+  { view: "all", regions: ["九龍"], q: "渣馬", distances: ["10K"], sort: "deadline" },
+  { view: "all", statuses: ["open"], channels: ["charity"], min: "5", max: "30" },
+])("counts replacement location and distance options with filters %j", (patch) => {
+  const filters = { ...defaultFilters, ...patch };
   const counts = calendarOptionCounts(races, filters, now);
   expect(counts.regions).toEqual(
     regions.map(

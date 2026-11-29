@@ -7,7 +7,7 @@ import { raceHref } from "./site";
 
 const selected = (id: string) => publicRaces.find((race) => race.id === id)!;
 
-it("includes CMS and editorial accounts in the same group, with one link per year", () => {
+it("shows one card per race with the latest link visible and past links collapsed", () => {
   const hzmb = selected("hzmb-half-marathon-2026");
   const schkm = selected("standard-chartered-hk-marathon-2027");
   const rmac = selected("rmac-gold-coast-15k-2026");
@@ -15,19 +15,26 @@ it("includes CMS and editorial accounts in the same group, with one link per yea
     createElement(RunnerAccountsCatalog, { races: [hzmb, schkm, rmac] }),
   );
   const [published, empty] = html.split('<details class="ratings-coverage"');
+  const cards = published.split('<li class="ratings-account-card">').slice(1);
+  expect(cards).toHaveLength(3);
   for (const [race, latest] of [
     [hzmb, "runner-copy"],
     [schkm, "review-schkm-marathon-2026-participant-notes"],
   ] as const) {
     const pastHref = raceHref(race) + "#race-confirmed-experience";
     const latestHref = raceHref(race) + "#" + latest;
-    expect(published.split(pastHref)).toHaveLength(2);
-    expect(published.split(latestHref)).toHaveLength(2);
-    expect(published.indexOf(latestHref)).toBeLessThan(published.indexOf(pastHref));
+    const card = cards.find((item) => item.includes(latestHref))!;
+    const [visible, history] = card.split('<details class="ratings-account-history">');
+    expect(visible.split(latestHref)).toHaveLength(2);
+    expect(visible).not.toContain(pastHref);
+    expect(history).toContain("往屆分享");
+    expect(history.split(pastHref)).toHaveLength(2);
   }
   expect(published).toContain("index-hzmb-half-2025-participant-notes");
   expect(published).toContain("index-schkm-marathon-2026-participant-notes");
-  expect(published).toContain(raceHref(rmac) + "#runner-copy");
+  const rmacCard = cards.find((item) => item.includes(raceHref(rmac) + "#runner-copy"));
+  expect(rmacCard).toBeDefined();
+  expect(rmacCard).not.toContain("ratings-account-history");
   expect(published).not.toContain("十公里");
   expect(empty).toContain('id="edition-coverage"');
   expect(empty).toContain(raceHref(hzmb) + "#ratings-hzmb-2026-10k");

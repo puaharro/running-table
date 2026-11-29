@@ -4,33 +4,16 @@ import { englishGuides } from "@/data/guides.en";
 import { HomeFocusBanner } from "@/components/home-focus-banner";
 import { homeFocusSlides } from "@/data/home-focus";
 import { HomeHighlights } from "@/components/home-highlights";
-import { HomePhoto } from "@/components/home-photo";
+import { HomePhoto, runnerAccountPhotos } from "@/components/home-photo";
 import { LegacySearchRedirect } from "@/components/legacy-search-redirect";
 import { Icon } from "@/components/ui";
 import { publicRaces as races } from "@/data/races";
 import { guides } from "@/data/guides";
 import { editorialReviews } from "@/data/editorial-reviews";
+import { homeNewsCandidates } from "@/lib/home-race-news";
 import { reviewTargets } from "@/lib/rating-policy";
 import { raceHref } from "@/lib/site";
 import "../homepage.css";
-
-const reviewPhotos: Record<
-  string,
-  { file: string; height: number; alt: string; englishAlt: string }
-> = {
-  "hzmb-half-2025-participant-notes": {
-    file: "hzmb-sha-lo-wan.webp",
-    height: 640,
-    alt: "2018 年環境照：從沙螺灣望向港珠澳大橋香港連接路",
-    englishAlt: "2018 location photo of the Hong Kong Link Road from Sha Lo Wan",
-  },
-  "schkm-marathon-2026-participant-notes": {
-    file: "schkm-2026.webp",
-    height: 720,
-    alt: "2026 年渣馬跑手經過市區路段的補給站",
-    englishAlt: "2026 Hong Kong Marathon runners passing an urban aid station",
-  },
-};
 
 const guidePhotos: Record<
   string,
@@ -101,7 +84,7 @@ export function HomeView({ english = false }: { english?: boolean }) {
         </nav>
       </header>
       <HomeFocusBanner english={english} slides={slides} initialNow={initialNow} />
-      <HomeHighlights english={english} races={races} initialNow={initialNow} />
+      <HomeHighlights english={english} races={homeNewsCandidates(races)} initialNow={initialNow} />
       <section className="home-reviews" aria-labelledby="home-review-heading">
         <div className="shell home-block">
           <div className="home-section-head">
@@ -123,7 +106,7 @@ export function HomeView({ english = false }: { english?: boolean }) {
               const target = reviewTargets.find((entry) => entry.id === review.targetId);
               const race = races.find((entry) => entry.id === target?.raceId);
               if (!target || !race) return null;
-              const photo = reviewPhotos[review.id];
+              const photo = runnerAccountPhotos[race.id];
               return (
                 <article className="home-review-card" key={review.id}>
                   <h3>

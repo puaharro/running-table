@@ -2,7 +2,7 @@
 
 import { englishDate, englishDistance, language } from "@/lib/english-races";
 import { englishRaceTerm } from "@/lib/race-terms.en";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useClock } from "@/lib/use-clock";
 import {
   displayDate,
@@ -14,7 +14,6 @@ import {
 import { groupLocations } from "@/lib/group-locations";
 import type { Race } from "@/lib/types";
 import { StatusBadge } from "./status-badge";
-import { GroupRatings } from "./group-ratings";
 import { Icon } from "./ui";
 import { CharityEntry } from "./charity-entry";
 import { RegistrationChannelCard } from "./registration-channel-card";
@@ -98,12 +97,12 @@ export function RegistrationGroups({
   race,
   initialNow,
   english = false,
-  previewEdition,
+  groupExperience,
 }: {
   race: Race;
   initialNow: string;
   english?: boolean;
-  previewEdition?: { groupId: string; year: number; relocatedReviewId?: string };
+  groupExperience?: Record<string, ReactNode>;
 }) {
   const t = language(english);
   const now = useClock(initialNow);
@@ -187,17 +186,7 @@ export function RegistrationGroups({
               </dd>
             </div>
           </dl>
-          <GroupRatings
-            english={english}
-            race={race}
-            group={group}
-            relocatedReviewId={
-              previewEdition?.groupId === group.id ? previewEdition.relocatedReviewId : undefined
-            }
-            excludedEditionYear={
-              previewEdition?.groupId === group.id ? previewEdition.year : undefined
-            }
-          />
+          {groupExperience?.[group.id]}
           <h4 className="channels-heading" id={`entry-options-${group.id}`} tabIndex={-1}>
             {t("報名渠道 ·", "Entry options ·")}{" "}
             {group.channels.length + Number(!!group.charityEntry)}
