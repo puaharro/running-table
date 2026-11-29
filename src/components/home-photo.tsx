@@ -6,7 +6,7 @@ interface HomePhotoProps {
   width: number;
   height: number;
   sizes: string;
-  priority?: boolean;
+  fetchPriority?: "high" | "low";
   intermediateWidth?: number;
   decoding?: "async" | "sync";
   mobileAvif?: string;
@@ -48,7 +48,7 @@ export function HomePhoto({
   width,
   height,
   sizes,
-  priority = false,
+  fetchPriority,
   intermediateWidth,
   decoding = "async",
   mobileAvif,
@@ -70,15 +70,15 @@ export function HomePhoto({
       alt={alt}
       width={width}
       height={height}
-      loading={priority ? "eager" : "lazy"}
-      fetchPriority={priority ? "high" : undefined}
+      loading={fetchPriority === "high" ? "eager" : "lazy"}
+      fetchPriority={fetchPriority}
       decoding={decoding}
     />
   );
   if (!mobileAvif) return image;
 
   const mobileMedia = "(width < 480px)";
-  if (priority) {
+  if (fetchPriority === "high") {
     preload(mobileAvif, {
       as: "image",
       type: "image/avif",

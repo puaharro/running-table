@@ -1,5 +1,10 @@
+@import "./wordmark-years.css";
+
 /* Hallmark · built: NXTGO · redesign: polish */
 /* Editorial index uses NXTGO's shared palette; scope excludes process/forms. */
+body:has(main.ratings-page) {
+  --font-brand: "NXTGO Wordmark and Years", sans-serif;
+}
 .ratings-page {
   --text-primary: var(--home-ink);
   --text-secondary: var(--home-muted);

@@ -132,7 +132,7 @@ export function RunnerAccountsCatalog({
                       alt={english ? photo.englishAlt : photo.alt}
                       width={960}
                       height={photo.height}
-                      priority={index === 0}
+                      fetchPriority={index === 0 ? "high" : "low"}
                       decoding={index === 0 ? "sync" : undefined}
                       mobileAvif={photo.ratingsMobileAvif}
                       intermediateWidth={photo.intermediateWidth}
