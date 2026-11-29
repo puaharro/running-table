@@ -49,6 +49,13 @@ export default async function RacePage({ params, english = false }: Props & { en
   const relatedGuides = guides.filter((guide) => guideMatchesRace(guide, race));
   const experience = raceExperience(race, english);
   const confirmedExperience = experience.confirmed;
+  const hasChineseSourceText =
+    english &&
+    race.sources?.some((source) =>
+      [source.title, source.note].some((value) =>
+        /\p{Script=Han}/u.test(englishRaceTerm(value, true) ?? ""),
+      ),
+    );
   const hasRaceDayInformation =
     verifiedStarts(race).length > 0 ||
     race.sources?.some((source) => source.fields.includes("transport")) === true;
@@ -269,7 +276,9 @@ export default async function RacePage({ params, english = false }: Props & { en
                   </small>
                 </p>
               )}
-              {english && <p>Some source names and notes are shown in the original Chinese.</p>}
+              {hasChineseSourceText && (
+                <p>Some source names and notes are shown in the original Chinese.</p>
+              )}
               <p>
                 {t(
                   "「已核對」只適用下列列明欄位。尚待核對的費用、資格及報名狀態，不會以其他組別的資料代填。",
@@ -288,7 +297,7 @@ export default async function RacePage({ params, english = false }: Props & { en
                         : `${formatTimestamp(source.checkedAt)} HKT`}
                     </time>
                     <p>
-                      {t("核實欄位：", "Verified fields:")}
+                      {t("核實欄位：", "Verified fields: ")}
                       {source.fields
                         .map(
                           (field) =>

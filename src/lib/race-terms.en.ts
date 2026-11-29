@@ -20,6 +20,48 @@ const terms: Readonly<Record<string, string>> = {
   官方報名表: "Official entry form",
   官方賽事資料: "Official race information",
   官方最新消息: "Official news",
+  全部: "All",
+  水站: "Aid stations",
+  賽事組織: "Event organisation",
+  "官方主賽事資料（已核對全馬頁籤）": "Official race information (marathon tab verified)",
+  官方重要日期: "Official key dates",
+  "明確分開公眾抽籤同其他報名渠道。":
+    "The schedule lists the public ballot separately from other entry channels.",
+  "官方主賽事資料（半馬頁籤）": "Official race information (half marathon tab)",
+  "官方主賽事資料（10K頁籤）": "Official race information (10K tab)",
+  "實際切換相應頁籤核對，不以全馬欄位代填。":
+    "We checked the relevant category tab directly and used its own details.",
+  "官方重要日期：各渠道期限": "Official key dates: deadlines by entry channel",
+  "優先報名、慈善跑手登記與住宿套票分開記錄；公眾抽籤期限不適用於其他渠道。":
+    "Priority entry, charity runner registration and accommodation packages have separate deadlines. The public ballot deadline applies only to the ballot.",
+  官方慈善名額計劃: "Official Charity Programme",
+  官方住宿連全馬名額套票: "Official accommodation package with marathon entry",
+  "本地套票 HK$2,942，非本地 HK$3,044；一人一晚連一個全馬名額及晚餐，須確認房間及名額。":
+    "The package costs HK$2,942 for local entrants and HK$3,044 for non-local entrants. It includes one night for one person, one marathon place and dinner. Confirm room and race-place availability.",
+  "官方FAQ：優先資格與挑戰組": "Official FAQ: priority entry and Challenge category eligibility",
+  "實際開啟Entries頁籤及優先報名問題：須以2025-01-01至2026-08-31獲認可賽事成績申請，只適用所選距離挑戰組。":
+    "We checked the Entries tab and the priority entry FAQ. The result must come from a recognised race between 1 January 2025 and 31 August 2026. Priority entry applies only to the Challenge category for the chosen distance.",
+  "官方指定平台：本地全馬住宿套票登記":
+    "Official registration platform: local accommodation package with marathon entry",
+  "已打開參賽者表格，三個全馬場次選項可用；只讀，無填資料或提交，未查庫存或完成付款，不保證房間／名額。":
+    "The entry form listed three selectable marathon waves. We viewed the form without entering or submitting details. Room inventory, race-place availability and payment were unverified.",
+  "官方重要日期確認優先9月7日19:00、公眾抽籤9月20日19:00、住宿套票11月6日23:59截止；分渠道記錄，全部非慈善渠道已截止。":
+    "The official schedule confirmed three separate deadlines: 7 September at 19:00 for priority entry, 20 September at 19:00 for the public ballot and 6 November at 23:59 for the accommodation package. All non-charity channels had closed.",
+  當屆官方報名覆核: "Official registration recheck for this edition",
+  "條款第 2 節列資格途徑、分齡分性別門檻、成績期及證明豁免。":
+    "Section 2 of the terms lists the eligibility routes, qualifying times by age and sex, the qualifying period and exemptions from providing proof.",
+  "只限所選距離挑戰組。渣馬 2026 對應挑戰組年齡組首三名，或以 2025-01-01 至 2026-08-31 大會／世界田聯／AIMS 舉辦或認可賽事的個人完成時間達到當屆性別及年齡組門檻。報名時提交成績證明（條款所列大會舉辦或認可本地賽事除外），由大會核實。門檻及認可賽事見第 2 節。":
+    "Entry is limited to the Challenge category for the chosen distance. Applicants must have placed in the top three of the corresponding Challenge age group at the 2026 Hong Kong Marathon, or met this edition’s qualifying time for their sex and age group at a race held or recognised by the organiser, World Athletics or AIMS between 1 January 2025 and 31 August 2026. Submit proof of your result for the organiser to verify unless the result is from an eligible local race listed in the terms. See Section 2 for qualifying times and recognised races.",
+  "只限所選距離挑戰組。渣馬 2026 對應挑戰組年齡組首三名，或以 2025-01-01 至 2026-08-31 大會／世界田聯／AIMS 舉辦或認可賽事的個人完成時間達到當屆性別及年齡組門檻。報名時提交成績證明（條款所列大會舉辦或認可本地賽事除外），由大會核實。門檻及認可賽事見第 2 節。 半馬另須符合 2:15:00 時限及換算上限（10K 1:04:58、半馬 2:15:00、全馬 5:25:46）。":
+    "Entry is limited to the Challenge category for the chosen distance. Applicants must have placed in the top three of the corresponding Challenge age group at the 2026 Hong Kong Marathon, or met this edition’s qualifying time for their sex and age group at a race held or recognised by the organiser, World Athletics or AIMS between 1 January 2025 and 31 August 2026. Submit proof of your result for the organiser to verify unless the result is from an eligible local race listed in the terms. See Section 2 for qualifying times and recognised races. Half marathon entrants must also meet the 2:15:00 time limit and the maximum equivalent qualifying times: 1:04:58 for 10K, 2:15:00 for the half marathon and 5:25:46 for the marathon.",
+  "建立主賽事紀錄，只填已核實欄位，其他費用及起點留空。":
+    "Created the main race record with verified fields. Fees and start locations awaiting verification were left blank.",
+  "逐一核對全馬、半馬及 10K 官方頁籤，補齊半馬／10K 本地費用、起點、年齡及時限；公眾抽籤仍已截止。":
+    "Checked the marathon, half marathon and 10K official tabs one by one. Added local fees, start locations, age requirements and time limits for the half marathon and 10K. The public ballot remained closed.",
+  "加入按組別編輯評級：時限／資格、距離及集合／接駁分開列依據，不設總分。只重用已存來源，未重核即時資料；資料不足保留未評。":
+    "Added category assessments with separate evidence for time limits and eligibility, distance, and assembly and transport. No overall score is given. We used existing sources without rechecking live information and left categories unrated where evidence was insufficient.",
+  "接入已批准的官方報名覆核（3 項）。":
+    "Applied three approved updates from the official registration recheck.",
   "設全馬、半馬及十公里。一般、優先報名及住宿套票資料按渠道列出；設有慈善名額，詳情請查閱大會網站。":
     "Compare marathon, half marathon and 10K entries for the 2027 Standard Chartered Hong Kong Marathon, including general, priority, accommodation and charity options.",
   "2027 年 1 月 3 日於香港迪士尼樂園度假區舉行，設半馬、10K、5K 及 3K 少年賽。設有慈善名額，詳情請查閱大會網站。":

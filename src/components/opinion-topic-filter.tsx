@@ -73,7 +73,7 @@ export function OpinionTopicFilter({
           {selected === null
             ? t("選擇主題查看原文及來源。", "Choose a topic to see original comments and sources.")
             : english
-              ? `${englishRaceTerm(selected, true)}: ${visible.length} comments`
+              ? `${englishRaceTerm(selected, true)}: ${visible.length} ${visible.length === 1 ? "comment" : "comments"}`
               : `${selected}：${visible.length} 則留言${visible.length ? "" : "，暫未收錄相關原文"}。`}
         </p>
         {selected !== null && (
@@ -99,7 +99,7 @@ export function OpinionTopicFilter({
                   {t("主題：", "Topics: ")}
                   {topics
                     .map((topic) => englishRaceTerm(topic, english))
-                    .join(english ? ", " : "、") || "其他／未分類"}{" "}
+                    .join(english ? ", " : "、") || t("其他／未分類", "Other / uncategorised")}{" "}
                   {t("· 出帖日期：", "· Posted: ")}
                   {source.postedOn ??
                     t("未顯示（非賽事日期）", "Not shown (separate from race date)")}

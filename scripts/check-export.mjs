@@ -98,6 +98,15 @@ for (const file of files) {
     !html.includes(english ? "Sources and scope of verification" : "資料來源及核實範圍")
   )
     errors.push(`${file}: missing race provenance`);
+  if (path === "en/races/2027/standard-chartered-hk-marathon-2027/index.html") {
+    for (const id of ["race-sources", "race-changes"]) {
+      const section = new RegExp(`<section[^>]*id="${id}"[^>]*>([\\s\\S]*?)</section>`).exec(
+        html,
+      )?.[1];
+      if (!section || /\p{Script=Han}/u.test(section.replace(/<[^>]*>/g, "")))
+        errors.push(`${file}: ${id} must be present and translated into English`);
+    }
+  }
   for (const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
     const href = match[1].replaceAll("&amp;", "&");
     if (!href.startsWith("/") || href.startsWith("//")) continue;
