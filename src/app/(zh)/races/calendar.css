@@ -702,7 +702,7 @@
 .calendar-race-deadline[data-empty="true"] {
   display: none;
 }
-.race-list[data-highlight-deadlines] .calendar-race-deadline[data-empty="false"] {
+.race-list[data-highlight-deadlines] .calendar-race-deadline:has(.calendar-deadline-heading) {
   padding: var(--space-2);
   border-inline-start: 2px solid var(--urgent-border);
   border-radius: 6px;

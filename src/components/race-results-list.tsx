@@ -246,7 +246,7 @@ export function RaceResultsList({
                     )}
                     {registration.secondary && <span>{registration.secondary}</span>}
                   </p>
-                  <div className="calendar-race-deadline" data-empty={!deadline}>
+                  <div className="calendar-race-deadline" data-empty={!deadline && !untilFull}>
                     {deadline ? (
                       <>
                         <div className="calendar-deadline-heading">

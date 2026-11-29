@@ -411,6 +411,7 @@ const terms: Readonly<Record<string, string>> = {
   適中: "Moderate",
   容易: "Easy",
   每位: "per person",
+  每隊: "per team",
   "每位／一晚": "per person / one night",
   啟德: "Kai Tak",
   地區待核實: "District unverified",
