@@ -2870,6 +2870,7 @@
             "type": "general",
             "name": "一般報名",
             "registrationMethod": "以官方本屆安排為準",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "參賽資格及年齡限制待核實，請向大會確認。",
             "price": 350,
             "currency": "HKD",
@@ -2906,6 +2907,7 @@
             "type": "general",
             "name": "一般報名",
             "registrationMethod": "以官方本屆安排為準",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "參賽資格及年齡限制待核實，請向大會確認。",
             "price": 250,
             "currency": "HKD",
@@ -2939,6 +2941,7 @@
             "type": "general",
             "name": "一般報名",
             "registrationMethod": "以官方本屆安排為準",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "參賽資格及年齡限制待核實，請向大會確認。",
             "price": 200,
             "currency": "HKD",
@@ -2972,6 +2975,7 @@
             "type": "general",
             "name": "一般報名",
             "registrationMethod": "以官方本屆安排為準",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "參賽資格及年齡限制待核實，請向大會確認。",
             "price": 280,
             "currency": "HKD",
@@ -2995,7 +2999,7 @@
       }
     ],
     "sourceUrl": "https://tphm.sportsoho.com/",
-    "updatedAt": "2026-11-28",
+    "updatedAt": "2026-11-29",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-06T16:43:15Z",
@@ -3090,7 +3094,8 @@
       {
         "date": "2026-11-28",
         "note": "重新核對選定組別的報名狀態。"
-      }
+      },
+      { "date": "2026-11-29", "note": "補登一般報名的額滿即止條件。" }
     ]
   },
   {
@@ -3844,6 +3849,7 @@
             "type": "general",
             "name": "一般報名",
             "registrationMethod": "按官方網上報名安排；名額待確認",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "按大會本屆組別及出生年份表核對，未核實細節不代填。",
             "price": 428,
             "currency": "HKD",
@@ -3880,6 +3886,7 @@
             "type": "general",
             "name": "一般報名",
             "registrationMethod": "按官方網上報名安排；名額待確認",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "按大會本屆組別及出生年份表核對，未核實細節不代填。",
             "price": 328,
             "currency": "HKD",
@@ -3916,6 +3923,7 @@
             "type": "general",
             "name": "一般報名",
             "registrationMethod": "按官方網上報名安排；名額待確認",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "按大會本屆組別及出生年份表核對，未核實細節不代填。",
             "price": 228,
             "currency": "HKD",
@@ -3952,6 +3960,7 @@
             "type": "general",
             "name": "一般報名",
             "registrationMethod": "按官方網上報名安排；名額待確認",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "按大會本屆組別及出生年份表核對，未核實細節不代填。",
             "price": 198,
             "currency": "HKD",
@@ -3988,6 +3997,7 @@
             "type": "general",
             "name": "一般報名",
             "registrationMethod": "按官方網上報名安排；名額待確認",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "按大會本屆組別及出生年份表核對，未核實細節不代填。",
             "price": 398,
             "currency": "HKD",
@@ -4006,7 +4016,7 @@
       }
     ],
     "sourceUrl": "https://www.acthk.org/event/p/3963",
-    "updatedAt": "2026-11-28",
+    "updatedAt": "2026-11-29",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-06T16:57:08.805Z",
@@ -4062,7 +4072,8 @@
         "date": "2026-11-10",
         "note": "深入報名頁覆核：瀏覽器成功閱讀當屆活動頁並點入網上報名，系統要求會員登入／註冊才能報名。未登入、註冊或提交，無法核實五組當前餘額，全部保持待核實。10月26日是早鳥優惠、12月1日是更改項目期限，不當作報名截止。"
       },
-      { "date": "2026-11-28", "note": "重新核對選定組別的報名狀態。" }
+      { "date": "2026-11-28", "note": "重新核對選定組別的報名狀態。" },
+      { "date": "2026-11-29", "note": "將現有官方賽事資料已記錄的額滿即止條件補入各一般報名渠道。" }
     ]
   },
   {
@@ -4496,7 +4507,8 @@
             "id": "hkayd-run-with-us-2026-10k-public",
             "type": "general",
             "name": "一般報名（公開組）",
-            "registrationMethod": "先到先得，額滿即止",
+            "registrationMethod": "網上報名",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "參賽資格及集合安排請參閱大會最新資料。",
             "price": 300,
             "currency": "HKD",
@@ -4514,7 +4526,8 @@
             "id": "hkayd-run-with-us-2026-10k-student",
             "type": "general",
             "name": "一般報名（學生組）",
-            "registrationMethod": "先到先得，額滿即止",
+            "registrationMethod": "網上報名",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "領取號碼布時須出示有效香港全日制學生證。",
             "price": 100,
             "currency": "HKD",
@@ -4541,7 +4554,8 @@
             "id": "hkayd-run-with-us-2026-5k-public",
             "type": "general",
             "name": "一般報名（公開組）",
-            "registrationMethod": "先到先得，額滿即止",
+            "registrationMethod": "網上報名",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "參賽資格及集合安排請參閱大會最新資料。",
             "price": 300,
             "currency": "HKD",
@@ -4559,7 +4573,8 @@
             "id": "hkayd-run-with-us-2026-5k-student",
             "type": "general",
             "name": "一般報名（學生組）",
-            "registrationMethod": "先到先得，額滿即止",
+            "registrationMethod": "網上報名",
+            "registrationDeadlineCondition": "until-full",
             "eligibility": "領取號碼布時須出示有效香港全日制學生證。",
             "price": 100,
             "currency": "HKD",
@@ -4577,7 +4592,7 @@
       }
     ],
     "sourceUrl": "https://hkaydrunwithus.sportsoho.com/zh-hant/event-information",
-    "updatedAt": "2026-11-26",
+    "updatedAt": "2026-11-29",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-21T05:16:26.844Z",
@@ -4615,7 +4630,8 @@
     ],
     "changes": [
       { "date": "2026-11-21", "note": "按本屆官方資料新增賽事。" },
-      { "date": "2026-11-26", "note": "接入已批准的官方報名覆核（8 項）。" }
+      { "date": "2026-11-26", "note": "接入已批准的官方報名覆核（8 項）。" },
+      { "date": "2026-11-29", "note": "依官方活動名額說明補登10公里及5公里公開、學生組的額滿即止條件。" }
     ]
   },
   {
@@ -4818,7 +4834,7 @@
             "id": "kai-tak-run-2027-10k-challenge-general",
             "type": "general",
             "name": "一般報名",
-            "registrationMethod": "參賽資格及集合安排請參閱大會最新資料。",
+            "registrationMethod": "先到先得，額滿即止",
             "eligibility": "參賽資格及集合安排請參閱大會最新資料。",
             "price": 260,
             "currency": "HKD",
@@ -4847,7 +4863,7 @@
             "id": "kai-tak-run-2027-3k-youth-general",
             "type": "general",
             "name": "一般報名",
-            "registrationMethod": "參賽資格及集合安排請參閱大會最新資料。",
+            "registrationMethod": "先到先得，額滿即止",
             "eligibility": "參賽資格及集合安排請參閱大會最新資料。",
             "price": 160,
             "currency": "HKD",
@@ -4878,7 +4894,7 @@
             "id": "kai-tak-run-2027-10k-fun-general",
             "type": "general",
             "name": "一般報名",
-            "registrationMethod": "參賽資格及集合安排請參閱大會最新資料。",
+            "registrationMethod": "先到先得，額滿即止",
             "eligibility": "參賽資格及集合安排請參閱大會最新資料。",
             "price": 260,
             "currency": "HKD",
@@ -4909,7 +4925,7 @@
             "id": "kai-tak-run-2027-3k-fun-general",
             "type": "general",
             "name": "一般報名",
-            "registrationMethod": "參賽資格及集合安排請參閱大會最新資料。",
+            "registrationMethod": "先到先得，額滿即止",
             "eligibility": "參賽資格及集合安排請參閱大會最新資料。",
             "price": 160,
             "currency": "HKD",
@@ -4931,7 +4947,7 @@
       }
     ],
     "sourceUrl": "https://kaitaksportspark.com.hk/tc/community-programmes/124",
-    "updatedAt": "2026-11-26",
+    "updatedAt": "2026-11-29",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-21T05:16:26.844Z",
@@ -4970,7 +4986,8 @@
     ],
     "changes": [
       { "date": "2026-11-21", "note": "按本屆官方資料新增賽事。" },
-      { "date": "2026-11-26", "note": "接入已批准的官方報名覆核（3 項）。" }
+      { "date": "2026-11-26", "note": "接入已批准的官方報名覆核（3 項）。" },
+      { "date": "2026-11-29", "note": "依已核對的官方公開組截止條件補充報名方式。" }
     ]
   }
 ]

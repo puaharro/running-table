@@ -45,22 +45,22 @@ export function listDeadline(race: Race, groups: RaceGroup[], now: Clock, englis
   );
   const time = next.timed ? formatTimestamp(next.date).slice(-5) : null;
   const label = time ? `${dateLabel} ${time} 截止（香港時間）` : `${dateLabel}截止（時刻待核實）`;
-  const matchingGroups = new Set(
-    candidates
-      .filter(
-        (item) =>
-          item.date === next.date &&
-          item.timed === next.timed &&
-          item.channel.name === next.channel.name &&
-          item.channel.type === next.channel.type,
-      )
-      .map((item) => item.group.id),
+  const matchingChannels = candidates.filter(
+    (item) =>
+      item.date === next.date &&
+      item.timed === next.timed &&
+      item.channel.name === next.channel.name &&
+      item.channel.type === next.channel.type,
   );
+  const matchingGroups = new Set(matchingChannels.map((item) => item.group.id));
   return {
     date: next.date,
     day,
     time,
     label,
+    firstComeUntilFull: matchingChannels.every(
+      (item) => item.channel.registrationMethod === "先到先得，額滿即止",
+    ),
     scope: english
       ? `${englishChannels[next.channel.type]} · ${matchingGroups.size > 1 ? `${matchingGroups.size} categories` : englishDistance(next.group.distanceKm)}`
       : `${next.channel.name} · ${matchingGroups.size > 1 ? `${matchingGroups.size} 個組別` : next.group.name}`,

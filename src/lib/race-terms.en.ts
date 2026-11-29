@@ -183,6 +183,7 @@ const terms: Readonly<Record<string, string>> = {
   最低籌款額: "Minimum fundraising amount",
   以官方本屆安排為準: "See the organiser’s current arrangements",
   "按官方網上報名安排；名額待確認": "Online entry via the organiser; availability unverified",
+  網上報名: "Online entry",
   個人報名: "Individual entry",
   先到先得: "First come, first served",
   先到先得套票登記: "Packages available on a first-come, first-served basis",

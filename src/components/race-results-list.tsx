@@ -2,8 +2,7 @@ import { Fragment, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { englishDate, englishDistanceTag, language, localPath } from "@/lib/english-races";
-import { englishRaceTerm } from "@/lib/race-terms.en";
-import { groupLocations } from "@/lib/group-locations";
+import { calendarDistrictLabel } from "@/lib/calendar-district";
 import { listDeadline, listRegistration } from "@/lib/list-registration";
 import {
   filteredRaceHref,
@@ -12,6 +11,7 @@ import {
   type paginateResults,
   type RaceResult,
 } from "@/lib/list-view";
+import { englishRaceTerm } from "@/lib/race-terms.en";
 import { clockTime, distanceLabel, hongKongToday } from "@/lib/races";
 import type { Filters, Race } from "@/lib/types";
 import { RaceRecommendation } from "./race-recommendation";
@@ -86,6 +86,7 @@ export function RaceResultsList({
   onChangePage,
 }: RaceResultsListProps) {
   const t = language(english);
+  const deadlineLabel = t("報名截止日期", "Entry deadline");
   const today = hongKongToday(clockTime(now));
   const dateLabel = (day: string) => (english ? englishDate(day) : day.replaceAll("-", "/"));
   const visibleResults = pagination.items;
@@ -104,7 +105,7 @@ export function RaceResultsList({
               role="group"
               aria-label={t("賽事列表欄位", "Race list columns")}
             >
-              <span>{t("賽事／起點", "Race / Start")}</span>
+              <span>{t("賽事／行政區", "Race / District")}</span>
               <button
                 type="button"
                 aria-pressed={filters.sort === "date"}
@@ -120,9 +121,7 @@ export function RaceResultsList({
                 aria-pressed={filters.sort === "deadline"}
                 onClick={() => onSort("deadline")}
               >
-                {highlightDeadlines
-                  ? t("已核實報名截止", "Verified entry deadline")
-                  : t("最近截止", "Next deadline")}{" "}
+                {deadlineLabel}{" "}
                 {filters.sort === "deadline" && <span aria-hidden="true">↑</span>}
               </button>
               <span>{t("收藏", "Save")}</span>
@@ -131,9 +130,13 @@ export function RaceResultsList({
           {visibleResults.map(({ race, groups }, index) => {
             const detailHref = localPath(filteredRaceHref(race, groups, filters), english);
             const deadline = listDeadline(race, groups, now, english);
+            const registration = listRegistration(race, groups, now, english);
             const channels = groups.flatMap((group) => group.channels);
             const untilFull =
               race.status === "scheduled" &&
+              race.endDate >= today &&
+              registration.status !== "full" &&
+              registration.status !== "closed" &&
               channels.length > 0 &&
               channels.every(
                 (channel) =>
@@ -141,7 +144,7 @@ export function RaceResultsList({
                   !channel.deadline &&
                   !channel.registrationClosesAt,
               );
-            const registration = listRegistration(race, groups, now, english);
+            const quotaLabel = englishRaceTerm("先到先得，額滿即止", english);
             const distances = [
               ...new Set(
                 race.groups
@@ -196,18 +199,7 @@ export function RaceResultsList({
                     <p className="calendar-race-venue">
                       <Icon name="pin" size={18} />
                       <span>
-                        {highlightMatch(
-                          [
-                            ...new Set(
-                              groupLocations(race, groups).map(
-                                (location) =>
-                                  englishRaceTerm(location.venue, english) ??
-                                  t("起點待核實", "Start location not verified"),
-                              ),
-                            ),
-                          ].join(" ／ "),
-                          filters.q,
-                        )}
+                        {highlightMatch(calendarDistrictLabel(race.district, english), filters.q)}
                       </span>
                     </p>
                   </div>
@@ -258,9 +250,7 @@ export function RaceResultsList({
                     {deadline ? (
                       <>
                         <div className="calendar-deadline-heading">
-                          <span className="calendar-verified-deadline">
-                            {t("已核實報名截止", "Verified entry deadline")}
-                          </span>
+                          <span className="calendar-verified-deadline">{deadlineLabel}</span>
                           <strong>
                             <time dateTime={deadline.day}>{dateLabel(deadline.day)}</time>
                           </strong>
@@ -275,9 +265,16 @@ export function RaceResultsList({
                           )}
                         </span>
                         <span>{deadline.scope}</span>
+                        {deadline.firstComeUntilFull && <span>{quotaLabel}</span>}
                       </>
                     ) : untilFull ? (
-                      <strong>{t("額滿即止", "Until full")}</strong>
+                      <strong>
+                        {channels.every(
+                          (channel) => channel.registrationMethod === "先到先得，額滿即止",
+                        )
+                          ? quotaLabel
+                          : t("額滿即止", "Until full")}
+                      </strong>
                     ) : (
                       <span aria-label={t("暫無已核實截止日期", "No verified entry deadline")}>
                         {highlightDeadlines ? t("暫無已核實截止", "No verified deadline") : "—"}
