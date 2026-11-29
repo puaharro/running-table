@@ -10,7 +10,7 @@
     "check:content": "node scripts/check-site-content.mjs",
     "check:editorial": "node scripts/check-editorial.mjs",
     "start": "node scripts/serve.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "collect:threads": "node --use-system-ca scripts/collect-threads.mjs",
     "inspect:threads": "node scripts/inspect-threads.mjs",
