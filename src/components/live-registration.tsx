@@ -11,13 +11,14 @@ import {
   registrationCountdown,
   statusSummary,
 } from "@/lib/races";
+import { isHttpsUrl } from "@/lib/catalog";
 import { groupLocations } from "@/lib/group-locations";
 import type { Race } from "@/lib/types";
 import { StatusBadge } from "./status-badge";
 import { Icon } from "./ui";
 import { CharityEntry } from "./charity-entry";
 import { RegistrationChannelCard } from "./registration-channel-card";
-import { RegistrationTimestamp } from "./registration-timestamp";
+import { RegistrationDeadline } from "./registration-timestamp";
 
 export function PublicRegistrationCountdown({
   race,
@@ -30,48 +31,96 @@ export function PublicRegistrationCountdown({
 }) {
   const t = language(english);
   const now = useClock(initialNow);
+  const [selectedGroup, setSelectedGroup] = useState("");
   const groups = race.groups.map((group) => ({
     ...group,
     channels: group.channels.filter((channel) => channel.type === "general"),
   }));
-  const countdown = registrationCountdown(race, groups, now);
-  const status = groups.some((group) => group.channels.length)
-    ? englishRaceTerm(statusSummary(race, groups, now).label, english)
-    : t("未有一般公眾報名資料", "No general public entry information");
+  const firstDeadline = registrationCountdown(race, groups, now);
+  const group =
+    groups.find(({ id }) => id === selectedGroup) ??
+    groups.find(({ channels }) => channels.some(({ id }) => id === firstDeadline?.channelId)) ??
+    groups.find((item) =>
+      item.channels.some((channel) => channelStatus(race, item, channel, now) === "open"),
+    ) ??
+    groups.find(({ channels }) => channels.length) ??
+    groups[0];
+  const countdown = group ? registrationCountdown(race, [group], now) : null;
 
   return (
-    <section
-      className="public-registration-countdown"
-      aria-label={t("一般公眾報名", "General public entry")}
-    >
-      <h2>
+    <section className="public-registration-card" aria-labelledby="public-registration-heading">
+      <h2 id="public-registration-heading">
         <Icon name="clock" size={18} /> {t("一般公眾報名", "General public entry")}
       </h2>
-      {countdown ? (
-        <>
-          <p
-            className="public-registration-state"
-            data-timed={countdown.deadline.includes("T")}
-            data-urgent={countdown.urgent}
+      {groups.length > 1 ? (
+        <label className="public-registration-group">
+          {t("組別", "Category")}
+          <select
+            value={group?.id ?? ""}
+            onChange={(event) => setSelectedGroup(event.target.value)}
           >
-            {countdown.deadline.includes("T")
-              ? englishRaceTerm(countdown.label, english)
-              : t("接受申請", "Accepting entries")}
-          </p>
-          <dl className="public-registration-deadline">
-            <dt>{t("報名截止", "Entry deadline")}</dt>
-            <dd>
-              <RegistrationTimestamp english={english} value={countdown.deadline} />
-            </dd>
-          </dl>
-          <a href={`#channel-${countdown.channelId}`}>
-            {englishRaceTerm(countdown.groupName, english)} ·{" "}
-            {englishRaceTerm(countdown.channelName, english)} <Icon name="arrow" size={16} />
-          </a>
-        </>
+            {groups.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {englishRaceTerm(name, english)}
+              </option>
+            ))}
+          </select>
+        </label>
       ) : (
-        <p className="public-registration-state">{status}</p>
+        group && <p className="public-registration-group">{englishRaceTerm(group.name, english)}</p>
       )}
+      {group?.channels.length ? (
+        <ul className="public-registration-options" role="list">
+          {group.channels.map((channel) => {
+            const status = channelStatus(race, group, channel, now);
+            const timed = countdown?.channelId === channel.id && countdown.deadline.includes("T");
+            return (
+              <li key={channel.id}>
+                <div className="public-registration-option-heading">
+                  <strong>{englishRaceTerm(channel.name, english)}</strong>
+                  <StatusBadge status={status} english={english} />
+                </div>
+                {timed && (
+                  <p className="public-registration-remaining" data-urgent={countdown.urgent}>
+                    {englishRaceTerm(countdown.label, english)}
+                  </p>
+                )}
+                <dl className="public-registration-deadline">
+                  <dt>{t("報名截止", "Entry deadline")}</dt>
+                  <dd>
+                    <RegistrationDeadline
+                      channel={channel}
+                      english={english}
+                      fallback={t("待核實", "Unverified")}
+                    />
+                  </dd>
+                </dl>
+                {status === "open" && isHttpsUrl(channel.registrationUrl) && (
+                  <a
+                    className="public-registration-official"
+                    href={channel.registrationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("前往官方報名", "Enter on the official site")} ↗
+                  </a>
+                )}
+                <a className="public-registration-details" href={`#channel-${channel.id}`}>
+                  {t("查看渠道詳情", "View entry details")} <span aria-hidden="true">↓</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p>
+          {t("此組未有一般公眾報名資料", "No general public entry information for this category")}
+        </p>
+      )}
+      <a className="public-registration-details" href="#registration-groups">
+        {t("查看所有組別及渠道", "See all categories and entry options")}{" "}
+        <span aria-hidden="true">↓</span>
+      </a>
     </section>
   );
 }
@@ -224,12 +273,14 @@ export function RaceOverview({
   english = false,
   experienceHref,
   experienceLabel,
+  recommendation,
 }: {
   race: Race;
   initialNow: string;
   english?: boolean;
   experienceHref: string;
   experienceLabel: string;
+  recommendation?: ReactNode;
 }) {
   const t = language(english);
   const now = useClock(initialNow);
@@ -239,16 +290,24 @@ export function RaceOverview({
   return (
     <section className="race-overview" aria-label={t("賽事重點", "Race at a glance")}>
       <dl>
-        <div>
+        <div className="race-overview-feature">
           <dt>{t("比賽日期", "Race date")}</dt>
           <dd>
-            {english ? englishDate(race.date) : displayDate(race.date, { year: "numeric" })}
-            {race.date !== race.endDate &&
-              (english ? " – " + englishDate(race.endDate) : " 至 " + displayDate(race.endDate))}
+            <time dateTime={race.date}>
+              {english ? englishDate(race.date) : displayDate(race.date, { year: "numeric" })}
+            </time>
+            {race.date !== race.endDate && (
+              <>
+                {t(" 至 ", " – ")}
+                <time dateTime={race.endDate}>
+                  {english ? englishDate(race.endDate) : displayDate(race.endDate)}
+                </time>
+              </>
+            )}
           </dd>
         </div>
-        <div>
-          <dt>{t("參賽組別", "Race categories")}</dt>
+        <div className="race-overview-feature">
+          <dt>{t("距離", "Distances")}</dt>
           <dd>
             {[
               ...new Set(
@@ -286,12 +345,17 @@ export function RaceOverview({
         )}
       </p>
       <nav aria-label={t("賽事重點入口", "Race quick links")}>
-        <a href="#race-about">{t("賽事概覽 ↓", "Race overview ↓")}</a>
-        <a href="#registration-groups">{t("報名渠道 ↓", "Entry options ↓")}</a>
-        <a href={experienceHref}>{experienceLabel} ↓</a>
-        <a href="#race-transport">{t("交通安排 ↓", "Transport ↓")}</a>
-        <a href="#race-sources">{t("資料來源 ↓", "Sources ↓")}</a>
+        <a href="#registration-groups">
+          {t("組別及報名", "Race entry")} <span aria-hidden="true">↓</span>
+        </a>
+        <a href="#race-transport">
+          {t("交通安排", "Transport")} <span aria-hidden="true">↓</span>
+        </a>
+        <a href={experienceHref}>
+          {experienceLabel} <span aria-hidden="true">↓</span>
+        </a>
       </nav>
+      {recommendation}
     </section>
   );
 }

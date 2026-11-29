@@ -42,11 +42,7 @@ export function RacePrimaryAction({
       href: runnerAccountsHref,
     };
   } else if (statusSummary(race, race.groups, now).key === "open") {
-    action = {
-      heading: t("報名與組別", "Race entry and categories"),
-      label: t("查看官方報名", "View official entry options"),
-      href: "#registration-groups",
-    };
+    return null;
   } else if (!completed && hasRaceDayInformation) {
     action = {
       heading: t("比賽日準備", "Race day preparation"),

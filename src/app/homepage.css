@@ -142,27 +142,30 @@
   align-items: start;
 }
 .home-news-sheet {
-  background: var(--home-card);
-  border: 1px solid var(--home-line);
-  border-radius: 12px;
-  padding-inline: var(--space-6);
   min-width: 0;
 }
 .home-news-list {
+  display: grid;
+  gap: var(--space-3);
   list-style: none;
   margin: 0;
   padding: 0;
-}
-.home-news-list li + li {
-  border-top: 1px solid var(--home-line);
 }
 .home-news-list a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-5);
-  padding-block: var(--space-5);
+  padding: var(--space-4);
   min-height: 44px;
+  border: 1px solid var(--home-line);
+  border-radius: var(--radius-card);
+  background: var(--surface-brand);
+  box-shadow: var(--elevation-raised);
+}
+.home-news-list [data-news-kind="deadline"] > a {
+  border-inline-start: 3px solid var(--urgent-border);
+  background: color-mix(in srgb, var(--urgent-surface) 65%, var(--home-paper));
 }
 .home-news-list a:is(:hover, :focus-visible) h3 {
   text-decoration: underline;
@@ -223,7 +226,8 @@
   padding: var(--space-7);
   background: var(--home-tint);
   color: var(--home-ink);
-  border-radius: 8px;
+  border: 1px solid var(--home-line);
+  border-radius: var(--radius-card);
 }
 .home-calendar-focus h2 {
   margin: 0 0 var(--space-5);
@@ -561,9 +565,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-5);
   }
-  .home-news-sheet {
-    padding-inline: var(--space-4);
-  }
   .home-news-list a {
     gap: var(--space-3);
   }
@@ -717,17 +718,8 @@
   font-size: 16px;
 }
 .home-intro-links .home-primary {
-  border: 1px solid #389f98;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: #77f2e9;
-  color: #111;
-}
-.homepage .home-intro-links .home-primary:is(:hover, :active) {
-  background: #61e2d8;
-  color: #111;
-}
-.homepage .home-intro-links .home-primary:active {
-  background: #4bd1c8;
 }
 @media (min-width: 1024px) {
   .home-intro-links {
@@ -750,6 +742,7 @@
   border-radius: clamp(16px, 2vw, 22px);
   overflow: hidden;
   background: var(--home-card);
+  box-shadow: var(--elevation-feature);
 }
 .focus-banner-track {
   display: flex;
@@ -800,6 +793,41 @@
   position: relative;
   z-index: 1;
   width: 65%;
+}
+.focus-banner-slide[data-photo] .focus-banner-copy {
+  width: 59%;
+}
+.focus-banner-photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 55%;
+  margin: 0;
+  background: var(--banner-surface);
+}
+.focus-banner-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.focus-banner-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--banner-surface) 27%, transparent 65%);
+  pointer-events: none;
+}
+.focus-banner-photo figcaption {
+  position: absolute;
+  z-index: 1;
+  inset: auto var(--space-3) var(--space-3) auto;
+  max-width: calc(100% - 24px);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-badge);
+  background: var(--banner-surface);
+  color: var(--banner-ink);
+  font-size: var(--text-xs);
+  line-height: 1.4;
 }
 .focus-banner-category {
   font-size: 13px;
@@ -980,6 +1008,24 @@
     padding: var(--space-5) var(--space-4);
     min-height: 0;
     align-items: flex-start;
+  }
+  .focus-banner-slide[data-photo] {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: 0;
+  }
+  .focus-banner-photo {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: clamp(112px, 30vw, 184px);
+  }
+  .focus-banner-photo::after {
+    background: linear-gradient(0deg, var(--banner-surface), transparent 30%);
+  }
+  .focus-banner-slide[data-photo] .focus-banner-copy {
+    width: 100%;
+    padding: var(--space-4);
   }
   .focus-banner-copy {
     width: 100%;

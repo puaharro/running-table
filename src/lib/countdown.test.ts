@@ -57,6 +57,24 @@ it("counts down only a confirmed public channel and keeps date-only deadlines da
   expect(render()).not.toContain("尚餘");
 });
 
+it("shows the earliest available category and offers only its verified official entry link", () => {
+  const race = event({ type: "general", registrationUrl: "https://example.com/late" });
+  const earlier = event({
+    id: "earlier-public",
+    type: "general",
+    registrationClosesAt: "2026-10-25T12:00:00+08:00",
+    registrationUrl: "https://example.com/early",
+  }).groups[0];
+  race.groups.push({ ...earlier, id: "earlier-category", name: "較早截止組別" });
+  const render = () =>
+    renderToStaticMarkup(createElement(PublicRegistrationCountdown, { race, initialNow: now }));
+  expect(render()).toContain('href="https://example.com/early"');
+  expect(render()).toContain('href="#channel-earlier-public"');
+  expect(render()).not.toContain('href="https://example.com/late"');
+  earlier.channels[0].registrationUrl = "javascript:alert(1)";
+  expect(render()).not.toContain("javascript:");
+});
+
 describe("registration deadline countdown", () => {
   it("counts complete remaining days, not calendar-day boundaries", () => {
     expect(countdown(event())?.label).toBe("尚餘 3 日截止");

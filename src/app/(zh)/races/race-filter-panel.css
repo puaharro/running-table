@@ -9,7 +9,6 @@
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--home-line);
   border-radius: 10px;
-  box-shadow: none;
 }
 .calendar-filter-heading {
   display: flex;
@@ -196,6 +195,7 @@
     border-radius: 16px 16px 0 0;
     background: var(--home-card);
     color: var(--home-ink);
+    box-shadow: var(--elevation-overlay);
     overscroll-behavior: contain;
   }
   dialog.calendar-filter-panel::backdrop {
@@ -355,6 +355,8 @@
   .search-page aside .search-engine.filter-card {
     position: relative;
     overflow: visible;
+    background: var(--home-tint);
+    box-shadow: var(--elevation-raised);
   }
   .search-page aside #calendar-category-options:not([hidden]) {
     position: absolute;
@@ -369,7 +371,7 @@
     padding: var(--space-3);
     border-radius: 12px;
     background: var(--home-card);
-    box-shadow: 0 6px 24px rgb(22 40 33 / 0.2);
+    box-shadow: var(--elevation-overlay);
   }
   .search-page aside #calendar-category-options[data-category="date"] {
     width: min(27rem, 100%);

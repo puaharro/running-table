@@ -21,6 +21,9 @@
   --border-subtle: #d7e1d9;
   --border-control: #77887d;
   --border-hover: var(--action-primary);
+  --elevation-raised: 0 2px 4px rgb(22 40 33 / 0.06), 0 6px 16px rgb(22 40 33 / 0.06);
+  --elevation-feature: 0 3px 6px rgb(22 40 33 / 0.09), 0 14px 30px rgb(22 40 33 / 0.14);
+  --elevation-overlay: 0 0 0 1px rgb(22 40 33 / 0.12), 0 8px 32px rgb(22 40 33 / 0.24);
   --state-selected: #d4ebdd;
   --state-selected-hover: #c5e2d1;
   --focus-ring: var(--action-primary);

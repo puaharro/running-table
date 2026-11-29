@@ -96,29 +96,33 @@ export default async function RacePage({ params, english = false }: Props & { en
               <p className="english-title" lang={english ? "zh-HK" : "en"}>
                 {english ? race.name : race.englishName}
               </p>
-              <RaceRecommendation race={race} groups={race.groups} english={english} />
             </div>
           </div>
-          <PublicRegistrationCountdown english={english} race={race} initialNow={now} />
-          <RacePrimaryAction
-            english={english}
-            race={race}
-            initialNow={now}
-            runnerAccountsHref={
-              experience.scored.length || experience.runnerCopy || confirmedExperience
-                ? experience.overviewHref
-                : undefined
-            }
-            hasRaceDayInformation={hasRaceDayInformation}
-          />
-          <RaceSaveActions english={english} race={race} initialNow={now} />
           <RaceOverview
             english={english}
             race={race}
             initialNow={now}
             experienceHref={experience.overviewHref}
             experienceLabel={experience.overviewLabel}
+            recommendation={
+              <RaceRecommendation race={race} groups={race.groups} english={english} />
+            }
           />
+          <div className="race-entry-actions">
+            <PublicRegistrationCountdown english={english} race={race} initialNow={now} />
+            <RacePrimaryAction
+              english={english}
+              race={race}
+              initialNow={now}
+              runnerAccountsHref={
+                experience.scored.length || experience.runnerCopy || confirmedExperience
+                  ? experience.overviewHref
+                  : undefined
+              }
+              hasRaceDayInformation={hasRaceDayInformation}
+            />
+          </div>
+          <RaceSaveActions english={english} race={race} initialNow={now} />
         </div>
         <details className="race-verification">
           <summary>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { englishDate, language } from "@/lib/english-races";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { Icon } from "./ui";
+import { HomePhoto, runnerAccountPhotos } from "./home-photo";
 import { useClock } from "@/lib/use-clock";
 import { displayDate, hongKongToday } from "@/lib/races";
 
@@ -173,40 +174,63 @@ export function HomeFocusBanner({
           }
         }}
       >
-        {available.map((slide, index) => (
-          <article
-            key={slide.id}
-            className={`focus-banner-slide focus-banner-slide--${slide.tone}`}
-            role="group"
-            aria-roledescription={t("投影片", "slide")}
-            aria-label={`${index + 1}／${available.length}：${slide.title}`}
-            data-slide-id={slide.id}
-            data-settled={settledId === slide.id}
-            inert={index !== active}
-          >
-            <div className="focus-banner-copy">
-              <span className="focus-banner-category">
-                {slide.kind === "sponsored" ? `贊助 · ${slide.sponsorName}` : slide.category}
-              </span>
-              <h2>{slide.title}</h2>
-              {slide.date && (
-                <time className="focus-banner-date" dateTime={slide.date}>
-                  <Icon name="calendar" size={16} />
-                  {english ? englishDate(slide.date) : displayDate(slide.date, { year: "numeric" })}
-                </time>
+        {available.map((slide, index) => {
+          const photo = runnerAccountPhotos[slide.id];
+          return (
+            <article
+              key={slide.id}
+              className={`focus-banner-slide focus-banner-slide--${slide.tone}`}
+              role="group"
+              aria-roledescription={t("投影片", "slide")}
+              aria-label={`${index + 1}／${available.length}：${slide.title}`}
+              data-slide-id={slide.id}
+              data-settled={settledId === slide.id}
+              data-photo={photo ? "" : undefined}
+              inert={index !== active}
+            >
+              {photo && (
+                <figure className="focus-banner-photo">
+                  <HomePhoto
+                    file={photo.file}
+                    alt=""
+                    width={960}
+                    height={photo.height}
+                    intermediateWidth={photo.intermediateWidth}
+                    mobileAvif={photo.ratingsMobileAvif}
+                    fetchPriority={index === 0 ? "high" : "low"}
+                    sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) 52vw, 645px"
+                  />
+                  <figcaption>{english ? photo.englishAlt : photo.alt}</figcaption>
+                </figure>
               )}
-              <p>{slide.description}</p>
-              <Link href={slide.href} className="focus-banner-cta">
-                {slide.action}
-                <Icon name="arrow" size={20} />
-              </Link>
-            </div>
-            <div className="focus-banner-art" aria-hidden="true">
-              <span>{slide.location}</span>
-              <strong>{slide.graphic}</strong>
-            </div>
-          </article>
-        ))}
+              <div className="focus-banner-copy">
+                <span className="focus-banner-category">
+                  {slide.kind === "sponsored" ? `贊助 · ${slide.sponsorName}` : slide.category}
+                </span>
+                <h2>{slide.title}</h2>
+                {slide.date && (
+                  <time className="focus-banner-date" dateTime={slide.date}>
+                    <Icon name="calendar" size={16} />
+                    {english
+                      ? englishDate(slide.date)
+                      : displayDate(slide.date, { year: "numeric" })}
+                  </time>
+                )}
+                <p>{slide.description}</p>
+                <Link href={slide.href} className="focus-banner-cta">
+                  {slide.action}
+                  <Icon name="arrow" size={20} />
+                </Link>
+              </div>
+              {!photo && (
+                <div className="focus-banner-art" aria-hidden="true">
+                  <span>{slide.location}</span>
+                  <strong>{slide.graphic}</strong>
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
       <div className="focus-banner-controls">
         <span className="focus-banner-counter" aria-live="polite" aria-atomic="true">

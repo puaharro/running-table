@@ -141,7 +141,7 @@ describe("collapsed detail channels", () => {
 });
 
 describe("consolidated race overview", () => {
-  it("keeps date, distance, status and two local actions together", async () => {
+  it("keeps the race date and distances ahead of status and the three shortcuts", async () => {
     const { RaceOverview } = await import("@/components/live-registration");
     const html = renderToStaticMarkup(
       createElement(RaceOverview, {
@@ -153,14 +153,17 @@ describe("consolidated race overview", () => {
     );
     for (const text of [
       "比賽日期",
-      "參賽組別",
+      "<dt>距離</dt>",
       "報名概況",
       "接受申請不代表獲得名額",
       "#registration-groups",
+      "#race-transport",
       "#ratings-schkm-2027-marathon",
     ])
       expect(html).toContain(text);
-    expect(html).toContain("2027");
+    expect(html).toContain(`dateTime="${race.date}"`);
+    expect(html.indexOf("<dt>距離</dt>")).toBeLessThan(html.indexOf("<dt>報名概況</dt>"));
+    expect(html.match(/<a href="#/g)).toHaveLength(3);
     expect(html).toContain("全馬 / 半馬 / 10K");
   });
 });
