@@ -64,6 +64,21 @@ jobs:
             if (!routes.has(path) || !metrics.every(Number.isFinite))
               throw new Error(`Unexpected or incomplete Lighthouse report in ${file}`);
             routes.get(path).push(metrics);
+            if (path === "/ratings/") {
+              const breakdown = report.audits["lcp-breakdown-insight"]?.details?.items ?? [];
+              console.log("Ratings LCP diagnostic", JSON.stringify({
+                report: file,
+                lighthouse: report.lighthouseVersion,
+                browser: report.environment.hostUserAgent,
+                benchmarkIndex: report.environment.benchmarkIndex,
+                simulatedLcpMs: Math.round(metrics[1]),
+                observedLcpMs: report.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint,
+                element: breakdown.find((item) => item.type === "node")?.selector,
+                observedPhasesMs: breakdown.find((item) => item.type === "table")?.items?.map(
+                  ({ subpart, duration }) => [subpart, Math.round(duration)],
+                ),
+              }));
+            }
           }
           console.log("| Page (median of 3 runs) | Mobile score | LCP | CLS | TBT |");
           console.log("| --- | ---: | ---: | ---: | ---: |");
@@ -79,6 +94,15 @@ jobs:
               );
           }
           JS
+      - name: Save Lighthouse reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-mobile
+          path: .lighthouseci/lhr-*.json
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
   security:
     runs-on: ubuntu-latest
     timeout-minutes: 10

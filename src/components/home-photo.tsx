@@ -83,6 +83,7 @@ export function HomePhoto({
       as: "image",
       type: "image/avif",
       media: mobileMedia,
+      fetchPriority: "high",
     });
     preload(source, {
       as: "image",

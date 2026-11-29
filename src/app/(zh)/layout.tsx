@@ -9,7 +9,6 @@ import { AdFrame } from "@/components/ad-frame";
 import { favoriteResultsHref } from "@/lib/results-location";
 import { raceHref, siteName, siteUrl } from "@/lib/site";
 import { assertReleaseReady, releaseSettings } from "@/lib/release";
-import "@fontsource-variable/noto-sans-hk";
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "../tokens.css";

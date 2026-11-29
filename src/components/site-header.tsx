@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { siteName } from "@/lib/site";
 import { SiteNavigation } from "./site-navigation";
+
+const NotoSansHKFont = dynamic(() => import("./noto-sans-hk-font"));
 
 export function Header({
   quickNavigation,
@@ -35,6 +38,7 @@ export function Header({
 
   return (
     <>
+      {!english && !missingPage && !isRatingsIndex && <NotoSansHKFont />}
       <a className="skip-link" href="#main">
         {english ? "Skip to main content" : "跳到主要內容"}
       </a>
