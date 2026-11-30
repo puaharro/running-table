@@ -8,6 +8,7 @@ import {
   displayDate,
   distanceLabel,
   channelStatus,
+  individualCharityEntryClosed,
   registrationCountdown,
   statusSummary,
 } from "@/lib/races";
@@ -325,6 +326,8 @@ export function RaceOverview({
           <dd>
             {statuses.length ? (
               <LiveRaceStatus english={english} race={race} initialNow={now} />
+            ) : individualCharityEntryClosed(race, now) ? (
+              t("個人報名已截止", "Individual entries closed")
             ) : (
               t("詳情請參閱大會網站", "See the organiser’s website")
             )}

@@ -105,7 +105,7 @@ export interface Race {
     description: string;
     sourceIds: string[];
   }[];
-  charityEntry?: { available: boolean; officialUrl: string };
+  charityEntry?: { available: boolean; officialUrl: string; individualClosesAt?: string };
   sourceUrl: string | null;
   updatedAt: string;
   verification: "demo" | "verified" | "pending";
