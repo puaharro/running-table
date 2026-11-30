@@ -23,10 +23,31 @@ export function simplifyCharityEntry(race: Race): Race {
     ]),
   );
   const charityOnly = groups.every((group) => group.channels.length === 0);
+  const closingTime = charityChannels[0].registrationClosesAt;
+  const individualClosesAt =
+    charityOnly &&
+    race.verification !== "demo" &&
+    closingTime &&
+    charityChannels.every(
+      (channel) =>
+        channel.registrationMethod === "個人報名" &&
+        channel.registrationClosesAt === closingTime &&
+        race.sources?.some(
+          (source) =>
+            channel.sourceIds.includes(source.id) &&
+            source.fields.includes("channels.registration"),
+        ),
+    )
+      ? closingTime
+      : undefined;
   const isMarathon = race.id === "standard-chartered-hk-marathon-2027";
   return {
     ...race,
-    charityEntry: { available: true, officialUrl: official?.url ?? race.sourceUrl! },
+    charityEntry: {
+      available: true,
+      officialUrl: official?.url ?? race.sourceUrl!,
+      individualClosesAt,
+    },
     groups,
     enquiryLinks: undefined,
     summary: isMarathon

@@ -61,4 +61,19 @@ describe("public charity entry referral", () => {
     expect(html).not.toContain("慈善名額：無");
     expect(html).not.toContain("慈善名額：未列明");
   });
+  it("shows a verified individual closure without exposing fundraising details", () => {
+    const checked = "2026-11-30T13:25:00+08:00";
+    expect(listRegistration(unicef, unicef.groups, checked)).toEqual({
+      primary: "個人報名已截止",
+      status: "closed",
+    });
+    expect(
+      selectRaces(
+        [unicef],
+        { ...defaultFilters, channels: ["charity"], statuses: ["closed"] },
+        checked,
+      )[0].groups,
+    ).toHaveLength(4);
+    expect(JSON.stringify(unicef)).not.toContain("最低籌款額");
+  });
 });

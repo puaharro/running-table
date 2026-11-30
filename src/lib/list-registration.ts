@@ -4,6 +4,7 @@ import {
   hongKongToday,
   displayDate,
   formatTimestamp,
+  individualCharityEntryClosed,
   type Clock,
 } from "./races";
 import { validTimestamp } from "./catalog";
@@ -103,8 +104,11 @@ export function listRegistration(
       };
     }),
   );
-  if (!entries.length && race.charityEntry?.available)
+  if (!entries.length && race.charityEntry?.available) {
+    if (individualCharityEntryClosed(race, now))
+      return { primary: t("個人報名已截止", "Individual entries closed"), status: "closed" };
     return { primary: t("報名詳情請參閱大會網站", "See the official website for entry details") };
+  }
   if (!entries.length || entries.every((entry) => entry.status === "unknown"))
     return { primary: unverified, status: "unknown" };
   const parts = Object.entries(english ? englishChannels : channelTypeLabels)

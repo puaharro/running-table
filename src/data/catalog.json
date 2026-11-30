@@ -403,7 +403,8 @@
               "unicef-individual",
               "unicef-enrolment-faq",
               "unicef-group-procedure",
-              "unicef-individual-closed-20261125"
+              "unicef-individual-closed-20261125",
+              "unicef-powerun-individual-closed-20261130"
             ],
             "registrationClosesAt": "2026-11-23T12:00:00+08:00"
           }
@@ -452,7 +453,8 @@
               "unicef-schedule",
               "unicef-individual",
               "unicef-enrolment-faq",
-              "unicef-individual-closed-20261125"
+              "unicef-individual-closed-20261125",
+              "unicef-powerun-individual-closed-20261130"
             ],
             "registrationClosesAt": "2026-11-23T12:00:00+08:00"
           }
@@ -500,7 +502,8 @@
               "unicef-schedule",
               "unicef-individual",
               "unicef-enrolment-faq",
-              "unicef-individual-closed-20261125"
+              "unicef-individual-closed-20261125",
+              "unicef-powerun-individual-closed-20261130"
             ],
             "registrationClosesAt": "2026-11-23T12:00:00+08:00"
           }
@@ -548,7 +551,8 @@
               "unicef-schedule",
               "unicef-individual",
               "unicef-enrolment-faq",
-              "unicef-individual-closed-20261125"
+              "unicef-individual-closed-20261125",
+              "unicef-powerun-individual-closed-20261130"
             ],
             "registrationClosesAt": "2026-11-23T12:00:00+08:00"
           }
@@ -646,6 +650,14 @@
         "checkedAt": "2026-11-25T06:03:05.565Z",
         "fields": ["channels.registration"],
         "note": "官方當屆日程列明 2026 年 11 月 23 日中午 12 時截止；個人報名連結已轉往截止頁。"
+      },
+      {
+        "id": "unicef-powerun-individual-closed-20261130",
+        "title": "超能跑官方個人報名截止頁",
+        "url": "https://run.unicef.org.hk/powerun/zh/event-closed?type=individual",
+        "checkedAt": "2026-11-30T13:25:00+08:00",
+        "fields": ["channels.registration"],
+        "note": "官方日程列11月23日中午12時截止，個人入口轉到已結束頁。團體頁仍列聯絡程序，個別團體配額未確認。"
       }
     ],
     "changes": [
@@ -3276,9 +3288,10 @@
               "world-heart-day-run-2027-official",
               "world-heart-day-run-2027-registration-recheck-20261110",
               "world-heart-day-run-2027-registration-browser-20261110",
-              "world-heart-day-run-2027-registration-recheck-20261128-entry"
+              "world-heart-day-run-2027-registration-recheck-20261128-entry",
+              "world-heart-day-run-2027-registration-20261130"
             ],
-            "registrationVerifiedAt": "2026-11-28T00:16:50+08:00"
+            "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           }
         ],
         "venue": "組別起點待核實",
@@ -3307,7 +3320,8 @@
               "world-heart-day-run-2027-official",
               "world-heart-day-run-2027-registration-recheck-20261110",
               "world-heart-day-run-2027-registration-browser-20261110",
-              "world-heart-day-run-2027-3k-availability-20261128"
+              "world-heart-day-run-2027-3k-availability-20261128",
+              "world-heart-day-run-2027-registration-20261130"
             ],
             "registrationVerifiedAt": "2026-11-10T13:52:28+08:00"
           }
@@ -3361,6 +3375,14 @@
         "checkedAt": "2026-11-28T22:41:18+08:00",
         "fields": ["channels.registration"],
         "note": "官方報名表暫未列出3公里個人組，報名狀態有待確認。"
+      },
+      {
+        "id": "world-heart-day-run-2027-registration-20261130",
+        "title": "健心跑官方報名表覆核",
+        "url": "https://worldheartdayrun.hk/zh-hant/form/enrolment-form",
+        "checkedAt": "2026-11-30T13:25:00+08:00",
+        "fields": ["channels.registration"],
+        "note": "10公里個人組可選；3公里個人跑未列為可選，官方最新消息未見3公里個人跑額滿或截止公告。"
       }
     ],
     "changes": [
@@ -4536,9 +4558,10 @@
             "sourceIds": [
               "hkayd-run-with-us-2026-official",
               "hkayd-run-with-us-2026-registration-status-20261126",
-              "hkayd-run-with-us-2026-registration-registrationurl-20261126"
+              "hkayd-run-with-us-2026-registration-registrationurl-20261126",
+              "hkayd-run-with-us-2026-registration-20261130"
             ],
-            "registrationVerifiedAt": "2026-11-26T05:03:58.464Z"
+            "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           },
           {
             "id": "hkayd-run-with-us-2026-10k-student",
@@ -4555,9 +4578,10 @@
             "sourceIds": [
               "hkayd-run-with-us-2026-official",
               "hkayd-run-with-us-2026-registration-status-20261126",
-              "hkayd-run-with-us-2026-registration-registrationurl-20261126"
+              "hkayd-run-with-us-2026-registration-registrationurl-20261126",
+              "hkayd-run-with-us-2026-registration-20261130"
             ],
-            "registrationVerifiedAt": "2026-11-26T05:03:58.464Z"
+            "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           }
         ]
       },
@@ -4583,9 +4607,10 @@
             "sourceIds": [
               "hkayd-run-with-us-2026-official",
               "hkayd-run-with-us-2026-registration-status-20261126",
-              "hkayd-run-with-us-2026-registration-registrationurl-20261126"
+              "hkayd-run-with-us-2026-registration-registrationurl-20261126",
+              "hkayd-run-with-us-2026-registration-20261130"
             ],
-            "registrationVerifiedAt": "2026-11-26T05:03:58.464Z"
+            "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           },
           {
             "id": "hkayd-run-with-us-2026-5k-student",
@@ -4602,9 +4627,10 @@
             "sourceIds": [
               "hkayd-run-with-us-2026-official",
               "hkayd-run-with-us-2026-registration-status-20261126",
-              "hkayd-run-with-us-2026-registration-registrationurl-20261126"
+              "hkayd-run-with-us-2026-registration-registrationurl-20261126",
+              "hkayd-run-with-us-2026-registration-20261130"
             ],
-            "registrationVerifiedAt": "2026-11-26T05:03:58.464Z"
+            "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           }
         ]
       }
@@ -4644,6 +4670,14 @@
         "checkedAt": "2026-11-26T05:03:58.464Z",
         "fields": ["channels.registration"],
         "note": "大會詳情頁的立即報名連至這份當屆表格。"
+      },
+      {
+        "id": "hkayd-run-with-us-2026-registration-20261130",
+        "title": "十八區陽光活力跑官方報名表覆核",
+        "url": "https://hkaydrunwithus.sportsoho.com/zh-hant/form/enrolment-form",
+        "checkedAt": "2026-11-30T13:25:00+08:00",
+        "fields": ["channels.registration"],
+        "note": "不輸入報名代碼進入選組頁，10公里及5公里的公開組與學生組均可選。活動詳情列總名額3,500人、額滿即止，未列固定截止日。"
       }
     ],
     "changes": [
@@ -4857,12 +4891,13 @@
             "price": 260,
             "currency": "HKD",
             "status": "unknown",
-            "registrationUrl": "https://kaitakrun27.sportsoho.com/",
-            "registrationNote": "啟德體育園列明15歲以上參加者須先登記為體育園會員。各組即時名額待核實。",
+            "registrationUrl": "https://kaitakrun27.sportsoho.com/form/enrolment-form",
+            "registrationNote": "官方公開報名表暫未列出10公里挑戰組；最新消息未見該組額滿或截止公告。",
             "sourceIds": [
               "kai-tak-run-2027-official",
               "kai-tak-run-2027-registration-fee-20261125",
-              "kai-tak-run-2027-registration-deadline-20261125"
+              "kai-tak-run-2027-registration-deadline-20261125",
+              "kai-tak-run-2027-registration-20261130"
             ],
             "priceType": "entry-fee",
             "priceUnit": "每位",
@@ -4886,18 +4921,19 @@
             "price": 160,
             "currency": "HKD",
             "status": "open",
-            "registrationUrl": "https://kaitakrun27.sportsoho.com/",
+            "registrationUrl": "https://kaitakrun27.sportsoho.com/form/enrolment-form",
             "registrationNote": "大會報名表可選本組。參加者須按大會要求登記啟德體育園會員，實際名額以大會為準。",
             "sourceIds": [
               "kai-tak-run-2027-official",
               "kai-tak-run-2027-registration-fee-20261125",
               "kai-tak-run-2027-registration-deadline-20261125",
-              "kai-tak-run-2027-registration-status-20261126"
+              "kai-tak-run-2027-registration-status-20261126",
+              "kai-tak-run-2027-registration-20261130"
             ],
             "priceType": "entry-fee",
             "priceUnit": "每位",
             "registrationDeadlineCondition": "until-full",
-            "registrationVerifiedAt": "2026-11-26T05:03:58.464Z"
+            "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           }
         ]
       },
@@ -4917,18 +4953,19 @@
             "price": 260,
             "currency": "HKD",
             "status": "open",
-            "registrationUrl": "https://kaitakrun27.sportsoho.com/",
+            "registrationUrl": "https://kaitakrun27.sportsoho.com/form/enrolment-form",
             "registrationNote": "大會報名表可選本組。參加者須按大會要求登記啟德體育園會員，實際名額以大會為準。",
             "sourceIds": [
               "kai-tak-run-2027-official",
               "kai-tak-run-2027-registration-fee-20261125",
               "kai-tak-run-2027-registration-deadline-20261125",
-              "kai-tak-run-2027-registration-status-20261126"
+              "kai-tak-run-2027-registration-status-20261126",
+              "kai-tak-run-2027-registration-20261130"
             ],
             "priceType": "entry-fee",
             "priceUnit": "每位",
             "registrationDeadlineCondition": "until-full",
-            "registrationVerifiedAt": "2026-11-26T05:03:58.464Z"
+            "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           }
         ]
       },
@@ -4948,18 +4985,19 @@
             "price": 160,
             "currency": "HKD",
             "status": "open",
-            "registrationUrl": "https://kaitakrun27.sportsoho.com/",
+            "registrationUrl": "https://kaitakrun27.sportsoho.com/form/enrolment-form",
             "registrationNote": "大會報名表可選本組。參加者須按大會要求登記啟德體育園會員，實際名額以大會為準。",
             "sourceIds": [
               "kai-tak-run-2027-official",
               "kai-tak-run-2027-registration-fee-20261125",
               "kai-tak-run-2027-registration-deadline-20261125",
-              "kai-tak-run-2027-registration-status-20261126"
+              "kai-tak-run-2027-registration-status-20261126",
+              "kai-tak-run-2027-registration-20261130"
             ],
             "priceType": "entry-fee",
             "priceUnit": "每位",
             "registrationDeadlineCondition": "until-full",
-            "registrationVerifiedAt": "2026-11-26T05:03:58.464Z"
+            "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           }
         ]
       }
@@ -5000,6 +5038,14 @@
         "checkedAt": "2026-11-26T05:03:58.464Z",
         "fields": ["channels.registration"],
         "note": "第二步可選 3 公里青少年挑戰、10 公里繽紛及 3 公里繽紛；參加者須先成為啟德體育園會員。"
+      },
+      {
+        "id": "kai-tak-run-2027-registration-20261130",
+        "title": "啟德飛步跑官方報名表覆核",
+        "url": "https://kaitakrun27.sportsoho.com/form/enrolment-form",
+        "checkedAt": "2026-11-30T13:25:00+08:00",
+        "fields": ["channels.registration"],
+        "note": "公開表格可選3公里青少年挑戰組、10公里繽紛組及3公里繽紛組（1–2人）。未見10公里挑戰組選項；官方最新消息未列該組額滿或截止。參加者須按大會要求登記啟德體育園會員。"
       }
     ],
     "changes": [

@@ -536,6 +536,8 @@ const terms: Readonly<Record<string, string>> = {
     "Minimum donation of HK$2,500 per person. The form lists voluntary fundraising pledges of HK$10,000, HK$15,000 or HK$20,000. HK$400,000 is the overall campaign target.",
   "每位最低籌款HK$4,000，另付每位HK$100留位費；金額不是整隊合計。留位費不計最低籌款、不退款及無捐款退稅收據。":
     "Minimum fundraising of HK$4,000 per person plus a HK$100 reservation fee per person. The fee is non-refundable, excluded from fundraising and does not qualify for a donation tax receipt.",
+  "官方公開報名表暫未列出10公里挑戰組；最新消息未見該組額滿或截止公告。":
+    "The 10K Challenge is absent from the public entry form. The organiser’s latest notices do not confirm that it is full or closed.",
   "每位費用，並非每對親子費用。": "Fee per person.",
   "三人家庭標準價HK$1,950。11月30日覆核時，官方報名表顯示每組HK$1,800，活動頁列早鳥優惠至12月1日23:59（香港時間）。":
     "Standard fee: HK$1,950 for a family of three. The official form showed HK$1,800 per family on 30 November. The event page lists early-bird pricing until 23:59 HKT on 1 December.",

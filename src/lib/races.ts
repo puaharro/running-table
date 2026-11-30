@@ -222,6 +222,11 @@ export function filterError(f: Filters) {
   if (f.min && f.max && Number(f.min) > Number(f.max)) return "最短距離不得大於最長距離。";
   return "";
 }
+export function individualCharityEntryClosed(race: Race, now: Clock) {
+  const closesAt = race.charityEntry?.individualClosesAt;
+  return !!closesAt && clockTime(now).getTime() >= Date.parse(closesAt);
+}
+
 export function selectRaces(races: Race[], f: Filters, now: Clock) {
   const today = hongKongToday(clockTime(now));
   if (filterError(f)) return [];
@@ -234,6 +239,8 @@ export function selectRaces(races: Race[], f: Filters, now: Clock) {
     if (f.sports.length && !f.sports.includes(race.sport)) return [];
     const raceMatchesQuery = !q || normalizeRaceSearch(raceSearchText(race)).includes(q);
     const charityFilter = f.channels.includes("charity") && race.charityEntry?.available === true;
+    const closedCharityEntry =
+      f.statuses.includes("closed") && individualCharityEntryClosed(race, now);
     const groups = race.groups.flatMap((g) => {
       if (f.family && !race.tags.includes("親子") && !/親子|少年/.test(g.name)) return [];
       if (!raceMatchesQuery && !normalizeRaceSearch(g.venue ?? "").includes(q)) return [];
@@ -251,7 +258,9 @@ export function selectRaces(races: Race[], f: Filters, now: Clock) {
           (!f.statuses.length || f.statuses.includes(channelStatus(race, g, channel, now))),
       );
       return channels.length ||
-        (!g.channels.length && !f.statuses.length && (!f.channels.length || charityFilter))
+        (!g.channels.length &&
+          (!f.statuses.length || (g.charityEntry && closedCharityEntry)) &&
+          (!f.channels.length || charityFilter))
         ? [{ ...g, channels }]
         : [];
     });
