@@ -87,7 +87,7 @@ export function homeRaceNews(races: Race[], now: string, english = false) {
         const dateLabel = english
           ? timed
             ? `${englishTimestamp(deadline.date)} deadline`
-            : `${englishDate(day)} deadline (time unconfirmed)`
+            : `${englishDate(day)} deadline`
           : deadline.label;
         deadlines.push({
           id: `${race.id}-deadline`,

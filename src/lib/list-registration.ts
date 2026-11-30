@@ -45,7 +45,7 @@ export function listDeadline(race: Race, groups: RaceGroup[], now: Clock, englis
     day.slice(0, 4) === currentYear ? undefined : { year: "numeric" },
   );
   const time = next.timed ? formatTimestamp(next.date).slice(-5) : null;
-  const label = time ? `${dateLabel} ${time} 截止（香港時間）` : `${dateLabel}截止（時刻待核實）`;
+  const label = time ? `${dateLabel} ${time} 截止（香港時間）` : `${dateLabel}截止`;
   const matchingChannels = candidates.filter(
     (item) =>
       item.date === next.date &&

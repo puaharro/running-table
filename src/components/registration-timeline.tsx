@@ -1,10 +1,10 @@
 "use client";
 
 import { RaceDataText } from "./race-data-text";
-import { language, englishDate, englishTimestamp } from "@/lib/english-races";
+import { language } from "@/lib/english-races";
 import { englishRaceTerm } from "@/lib/race-terms.en";
 import { useClock } from "@/lib/use-clock";
-import { displayDate, formatTimestamp } from "@/lib/races";
+import { RegistrationTimestamp } from "./registration-timestamp";
 import { registrationTimeline } from "@/lib/registration-timeline";
 import type { Race } from "@/lib/types";
 
@@ -22,16 +22,6 @@ export function RegistrationTimeline({
   const { milestones, next } = registrationTimeline(race, now);
   if (!milestones.length) return null;
 
-  function dateLabel(entry: (typeof milestones)[number]) {
-    if (english)
-      return entry.timed
-        ? englishTimestamp(entry.date)
-        : englishDate(entry.date) + " · Time unverified";
-    return entry.timed
-      ? `${formatTimestamp(entry.date)} HKT`
-      : `${displayDate(entry.date, { year: "numeric" })} · 時間待核實`;
-  }
-
   return (
     <section className="registration-timeline" aria-labelledby="registration-timeline-title">
       <h3 id="registration-timeline-title">{t("報名時間線", "Registration timeline")}</h3>
@@ -40,7 +30,7 @@ export function RegistrationTimeline({
           <span>{t("下一個已核實日期", "Next verified date")}</span>
           <strong>
             {englishRaceTerm(next.label, english)} ·{" "}
-            <time dateTime={next.date}>{dateLabel(next)}</time>
+            <RegistrationTimestamp value={next.date} english={english} />
           </strong>
           <small>
             {englishRaceTerm(next.channel, english)} ·{" "}
@@ -59,7 +49,7 @@ export function RegistrationTimeline({
         <ol>
           {milestones.map((entry) => (
             <li key={entry.key} data-next={entry.key === next?.key}>
-              <time dateTime={entry.date}>{dateLabel(entry)}</time>
+              <RegistrationTimestamp value={entry.date} english={english} />
               <strong>
                 {englishRaceTerm(entry.label, english)} · {englishRaceTerm(entry.channel, english)}
               </strong>
