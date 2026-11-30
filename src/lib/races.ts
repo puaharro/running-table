@@ -13,6 +13,10 @@ import {
 } from "./types";
 import { normalizeRaceSearch, raceSearchText } from "./race-search";
 import { registrationSoldOutSource } from "./registration-sold-out.mjs";
+import {
+  registrationClosingTime as closingTime,
+  registrationVerificationIsCurrent,
+} from "./registration-availability.mjs";
 
 export const defaultFilters: Filters = {
   q: "",
@@ -70,13 +74,6 @@ export type Clock = string | Date;
 export function clockTime(now: Clock) {
   return now instanceof Date ? now : new Date(now.length === 10 ? `${now}T00:00:00+08:00` : now);
 }
-function closingTime(group: RegistrationChannel) {
-  return group.registrationClosesAt
-    ? Date.parse(group.registrationClosesAt)
-    : group.deadline
-      ? Date.parse(`${group.deadline}T23:59:59.999+08:00`)
-      : Infinity;
-}
 export function formatTimestamp(value: string) {
   const parts = new Intl.DateTimeFormat("zh-HK", {
     timeZone: "Asia/Hong_Kong",
@@ -93,9 +90,11 @@ export function formatTimestamp(value: string) {
 }
 export function registrationIsStale(race: Race, group: RegistrationChannel, now: Clock) {
   if (race.verification === "demo") return false;
-  if (!group.registrationVerifiedAt) return true;
-  const age = clockTime(now).getTime() - Date.parse(group.registrationVerifiedAt);
-  return !Number.isFinite(age) || age < 0 || age > 72 * 60 * 60 * 1000;
+  const timestamp = clockTime(now).getTime();
+  if (!registrationVerificationIsCurrent(group, timestamp)) return true;
+  return (
+    group.status !== "open" && timestamp - Date.parse(group.registrationVerifiedAt!) > 72 * 3600000
+  );
 }
 export function channelStatus(
   race: Race,
@@ -116,11 +115,9 @@ export function channelStatus(
   if (group.status === "unknown") return "unknown";
   if (group.registrationOpensAt && current.getTime() < Date.parse(group.registrationOpensAt))
     return "upcoming";
-  if (
-    registrationIsStale(race, group, current) &&
-    !registrationSoldOutSource(race, group, current.getTime())
-  )
-    return "unknown";
+  if (group.status === "full" && race.verification !== "demo")
+    return registrationSoldOutSource(race, group, current.getTime()) ? "full" : "unknown";
+  if (registrationIsStale(race, group, current)) return "unknown";
   if (group.registrationStart && group.registrationStart > today) return "upcoming";
   if (
     group.status === "upcoming" &&

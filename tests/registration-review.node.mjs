@@ -335,6 +335,47 @@ test("official quota-only deadline and verified opening end the relevant follow-
   }
 });
 
+test("confirmed open groups pause routine availability checks for the same entry type", async () => {
+  const { registrationTargets } =
+    await import("../scripts/content-management/registration-review.mjs");
+  const now = Date.parse("2026-11-30T12:00:00+08:00");
+  const open = {
+    ...channel,
+    registrationVerifiedAt: "2026-11-25T12:00:00+08:00",
+    registrationClosesAt: "2026-12-01T12:00:00+08:00",
+  };
+  const unknown = { ...channel, id: "unknown-category", status: "unknown" };
+  const priority = { ...unknown, id: "priority-category", type: "priority" };
+  const event = {
+    ...race,
+    status: "scheduled",
+    verification: "verified",
+    groups: [{ date: race.date, name: "5K", channels: [open, unknown, priority] }],
+  };
+  const targets = (at, rows) =>
+    new Map(registrationTargets([event], at, rows).map((target) => [target.channel.id, target]));
+  const before = targets(now);
+  for (const item of [open, unknown]) {
+    const target = before.get(item.id);
+    assert.equal(target.pauseAvailability, true);
+    assert.equal(Object.hasOwn(target.baseline, "status"), false);
+    assert.equal(Object.hasOwn(target.baseline, "registrationOpensAt"), false);
+    assert.equal(Object.hasOwn(target.baseline, "price"), true);
+  }
+  assert.equal(before.get(priority.id).baseline.status, "unknown");
+  const closure = {
+    channelId: open.id,
+    field: "status",
+    suggestion: "full",
+    state: "change",
+    oldValue: "open",
+  };
+  assert.equal(targets(now, [closure]).get(open.id).baseline.status, "open");
+  const deadline = Date.parse(open.registrationClosesAt);
+  assert.equal(targets(deadline).has(open.id), false);
+  assert.equal(targets(deadline).get(unknown.id).baseline.status, "unknown");
+});
+
 test("Global 6K fees stay with their own group even when adjacent", () => {
   const event = { id: "world-vision-global-6k-2027" };
   const page =

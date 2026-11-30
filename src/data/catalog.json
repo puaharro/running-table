@@ -3315,7 +3315,7 @@
             "priceNote": "所列為已核對組別費用；優惠、其他組別及額外費用請另查官方。",
             "status": "unknown",
             "registrationUrl": "https://worldheartdayrun.hk/zh-hant/form/enrolment-form",
-            "registrationNote": "官方報名表暫未列出3公里個人組，報名狀態有待確認。",
+            "publicFormUnavailableSourceId": "world-heart-day-run-2027-registration-20261130",
             "sourceIds": [
               "world-heart-day-run-2027-official",
               "world-heart-day-run-2027-registration-recheck-20261110",
@@ -4892,7 +4892,7 @@
             "currency": "HKD",
             "status": "unknown",
             "registrationUrl": "https://kaitakrun27.sportsoho.com/form/enrolment-form",
-            "registrationNote": "官方公開報名表暫未列出10公里挑戰組；最新消息未見該組額滿或截止公告。",
+            "publicFormUnavailableSourceId": "kai-tak-run-2027-registration-20261130",
             "sourceIds": [
               "kai-tak-run-2027-official",
               "kai-tak-run-2027-registration-fee-20261125",

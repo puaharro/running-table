@@ -151,7 +151,7 @@ const groupKeys = new Set(
   ),
 );
 const channelKeys = new Set(
-  "id type name registrationMethod eligibility price currency priceType priceUnit priceNote status registrationStart deadline registrationDeadlineCondition registrationUrl registrationOpensAt registrationClosesAt registrationVerifiedAt soldOutSourceId resultAnnouncedAt paymentClosesAt registrationNote sourceIds".split(
+  "id type name registrationMethod eligibility price currency priceType priceUnit priceNote status registrationStart deadline registrationDeadlineCondition registrationUrl registrationOpensAt registrationClosesAt registrationVerifiedAt publicFormUnavailableSourceId soldOutSourceId resultAnnouncedAt paymentClosesAt registrationNote sourceIds".split(
     " ",
   ),
 );
@@ -219,10 +219,14 @@ function applyFinding(catalog, job, item, listing) {
   }
   if (listing !== null) fail("現有賽事只接入已接納欄位。");
   const { race, target, scope } = changeTarget(catalog, job.step, item);
-  if (!sameValue(target[item.field], item.before)) fail("公開現值已改，請重新覆核。", 409);
+  const channelStatusChange = scope === "channel" && item.field === "status";
+  const current =
+    channelStatusChange && target.publicFormUnavailableSourceId ? "not-listed" : target[item.field];
+  if (!sameValue(current, item.before)) fail("公開現值已改，請重新覆核。", 409);
   const value = newValue(target, item.field, item.after);
+  const formOmission = channelStatusChange && value === "not-listed";
   if (value === undefined) delete target[item.field];
-  else target[item.field] = value;
+  else target[item.field] = formOmission ? "unknown" : value;
   const source = {
     id: race.id + "-cms-" + publicHash([job.id, item]).slice(0, 16),
     title: "官方資料覆核",
@@ -250,8 +254,13 @@ function applyFinding(catalog, job, item, listing) {
     );
   race.sources.push(source);
   if (scope !== "race") target.sourceIds = [...target.sourceIds, source.id];
-  if (scope === "channel" && item.field === "status") {
-    target.registrationVerifiedAt = item.checked_at;
+  if (channelStatusChange) {
+    if (formOmission) {
+      target.publicFormUnavailableSourceId = source.id;
+    } else {
+      delete target.publicFormUnavailableSourceId;
+      target.registrationVerifiedAt = item.checked_at;
+    }
     if (value === "full") target.soldOutSourceId = source.id;
     else delete target.soldOutSourceId;
   }

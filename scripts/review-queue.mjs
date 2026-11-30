@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { registrationSoldOutSource } from "../src/lib/registration-sold-out.mjs";
 import {
+  confirmedOpenEntryTypes,
+  registrationClosingTime,
+  registrationFormOmissionSource,
+} from "../src/lib/registration-availability.mjs";
+import {
   confirmedGroupSoldOut,
   confirmedSoldOut,
   isLinkOnly,
@@ -14,19 +19,19 @@ const now = arg >= 0 ? new Date(process.argv[arg + 1]) : new Date();
 if (!Number.isFinite(now.getTime()))
   throw new Error("Use --as-of with a valid timestamp including timezone.");
 const queue = [];
+const current = now.getTime();
+const today = new Date(current + 8 * 3600000).toISOString().slice(0, 10);
 for (const race of records) {
-  if (race.publication !== "published") continue;
-  const soldOut = confirmedSoldOut(race, now.getTime());
+  if (race.publication !== "published" || race.status !== "scheduled") continue;
+  const soldOut = confirmedSoldOut(race, current);
+  const openTypes = confirmedOpenEntryTypes(race, current);
   for (const group of race.groups) {
-    const groupSoldOut = soldOut ?? confirmedGroupSoldOut(race, group, now.getTime());
+    if ((group.endDate ?? group.date) < today) continue;
+    const groupSoldOut = soldOut ?? confirmedGroupSoldOut(race, group, current);
     for (const channel of group.channels) {
       const reasons = [];
       if (isLinkOnly(channel)) {
-        if (
-          !endedPartnerRegistration(race, channel, now.getTime()) &&
-          !channel.registrationUrl &&
-          race.date >= new Date(now.getTime() + 8 * 3600000).toISOString().slice(0, 10)
-        )
+        if (!endedPartnerRegistration(race, channel, current) && !channel.registrationUrl)
           queue.push({
             race: race.name,
             group: group.name,
@@ -36,21 +41,15 @@ for (const race of records) {
           });
         continue;
       }
-      if (groupSoldOut || registrationSoldOutSource(race, channel, now.getTime())) continue;
-      const age = channel.registrationVerifiedAt
-        ? now.getTime() - Date.parse(channel.registrationVerifiedAt)
-        : Infinity;
-      const deadline = channel.registrationClosesAt
-        ? Date.parse(channel.registrationClosesAt)
-        : channel.deadline
-          ? Date.parse(`${channel.deadline}T23:59:59+08:00`)
-          : Infinity;
-      if (deadline >= now.getTime() && channel.status === "unknown")
+      if (groupSoldOut || registrationSoldOutSource(race, channel, current)) continue;
+      const deadline = registrationClosingTime(channel);
+      if (
+        deadline > current &&
+        channel.status === "unknown" &&
+        !openTypes.has(channel.type) &&
+        !registrationFormOmissionSource(race, channel, current)
+      )
         reasons.push("報名狀態仍待確認");
-      if (deadline >= now.getTime() && channel.status !== "closed" && age > 72 * 3600000)
-        reasons.push("報名狀態超過72小時／未核實");
-      if (deadline >= now.getTime() && deadline - now.getTime() <= 7 * 86400000)
-        reasons.push("7日內報名截止，優先覆核");
       if (channel.price === null) reasons.push("費用未核實");
       if (group.region === null || (group.region === undefined && race.region === null))
         reasons.push("組別起點地區未核實");

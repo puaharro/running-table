@@ -33,18 +33,19 @@ export function PublicRegistrationCountdown({
   const t = language(english);
   const now = useClock(initialNow);
   const [selectedGroup, setSelectedGroup] = useState("");
-  const groups = race.groups.map((group) => ({
-    ...group,
-    channels: group.channels.filter((channel) => channel.type === "general"),
-  }));
+  const groups = race.groups
+    .map((group) => ({
+      ...group,
+      channels: group.channels.filter(
+        (channel) =>
+          channel.type === "general" && channelStatus(race, group, channel, now) === "open",
+      ),
+    }))
+    .filter(({ channels }) => channels.length > 0);
   const firstDeadline = registrationCountdown(race, groups, now);
   const group =
     groups.find(({ id }) => id === selectedGroup) ??
     groups.find(({ channels }) => channels.some(({ id }) => id === firstDeadline?.channelId)) ??
-    groups.find((item) =>
-      item.channels.some((channel) => channelStatus(race, item, channel, now) === "open"),
-    ) ??
-    groups.find(({ channels }) => channels.length) ??
     groups[0];
   const countdown = group ? registrationCountdown(race, [group], now) : null;
 
@@ -73,13 +74,12 @@ export function PublicRegistrationCountdown({
       {group?.channels.length ? (
         <ul className="public-registration-options" role="list">
           {group.channels.map((channel) => {
-            const status = channelStatus(race, group, channel, now);
             const timed = countdown?.channelId === channel.id && countdown.deadline.includes("T");
             return (
               <li key={channel.id}>
                 <div className="public-registration-option-heading">
                   <strong>{englishRaceTerm(channel.name, english)}</strong>
-                  <StatusBadge status={status} english={english} />
+                  <StatusBadge status="open" english={english} />
                 </div>
                 {timed && (
                   <p className="public-registration-remaining" data-urgent={countdown.urgent}>
@@ -96,7 +96,7 @@ export function PublicRegistrationCountdown({
                     />
                   </dd>
                 </dl>
-                {status === "open" && isHttpsUrl(channel.registrationUrl) && (
+                {isHttpsUrl(channel.registrationUrl) && (
                   <a
                     className="public-registration-official"
                     href={channel.registrationUrl}
@@ -114,9 +114,7 @@ export function PublicRegistrationCountdown({
           })}
         </ul>
       ) : (
-        <p>
-          {t("此組未有一般公眾報名資料", "No general public entry information for this category")}
-        </p>
+        <p>{t("暫無已確認可報名嘅一般組別", "No general entry categories confirmed open")}</p>
       )}
       <a className="public-registration-details" href="#registration-groups">
         {t("查看所有組別及渠道", "See all categories and entry options")}{" "}

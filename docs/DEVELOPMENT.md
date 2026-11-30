@@ -22,7 +22,7 @@ Node 24、Next.js 靜態輸出；package-lock.json 固定依賴。dev 啟動開�
 
 ## 編輯真實資料
 
-改 src/data/catalog.json；保持固定 ID、來源及組別引用。先閱讀 DATA_MODEL.md。修改後跑測試、建置及匯出檢查。npm run review:data 產生待核對組別清單，包括 72 小時過期、7 日內截止、未知費用／起點。
+改 src/data/catalog.json；保持固定 ID、來源及組別引用。先閱讀 DATA_MODEL.md。修改後跑測試、建置及匯出檢查。npm run review:data 產生待核對組別清單，包括尚須確認的報名狀態及未知費用／起點。
 
 來源核對只覆蓋明確列出欄位，唔將目錄網站嘅報名中標籤當成官方確認。UNKNOWN 唔等於未開放。
 

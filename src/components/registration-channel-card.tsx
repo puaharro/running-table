@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { englishTimestamp, language } from "@/lib/english-races";
 import { englishRaceTerm } from "@/lib/race-terms.en";
-import { channelStatus, formatTimestamp } from "@/lib/races";
+import { channelStatus, clockTime, formatTimestamp } from "@/lib/races";
+import { registrationFormOmissionSource } from "@/lib/registration-availability.mjs";
 import { channelPriceHeading, channelPriceLabel } from "@/lib/registration-display";
 import {
   channelTypeLabels,
@@ -19,25 +20,28 @@ function RegistrationVerification({
   group,
   channel,
   now,
+  formCheckedAt,
   english = false,
 }: {
   race: Race;
   group: RaceGroup;
   channel: RegistrationChannel;
   now: string;
+  formCheckedAt?: string;
   english?: boolean;
 }) {
   const t = language(english);
-  const reason = registrationUncertaintyReason(race, group, channel, now, english);
+  const checkedAt = formCheckedAt ?? channel.registrationVerifiedAt;
+  const reason = formCheckedAt
+    ? null
+    : registrationUncertaintyReason(race, group, channel, now, english);
   return (
     <div className="registration-verification">
       <p>
         {t("此渠道最後核對：", "Entry channel last checked:")}
-        {channel.registrationVerifiedAt ? (
-          <time dateTime={channel.registrationVerifiedAt}>
-            {english
-              ? englishTimestamp(channel.registrationVerifiedAt)
-              : `${formatTimestamp(channel.registrationVerifiedAt)} HKT`}
+        {checkedAt ? (
+          <time dateTime={checkedAt}>
+            {english ? englishTimestamp(checkedAt) : `${formatTimestamp(checkedAt)} HKT`}
           </time>
         ) : (
           t("尚未完成", "Pending")
@@ -109,6 +113,11 @@ export function RegistrationChannelCard({
     channel.registrationDeadlineCondition === "until-full" &&
     !channel.registrationClosesAt &&
     !channel.deadline;
+  const status = channelStatus(race, group, channel, now);
+  const formEvidence =
+    status === "unknown" && race.status === "scheduled"
+      ? registrationFormOmissionSource(race, channel, clockTime(now).getTime())
+      : undefined;
   return (
     <article
       className="registration-channel"
@@ -121,7 +130,13 @@ export function RegistrationChannelCard({
       >
         <summary className="channel-toggle">
           <h4>{englishRaceTerm(channel.name, english)}</h4>
-          <StatusBadge english={english} status={channelStatus(race, group, channel, now)} />
+          <StatusBadge english={english} status={status}>
+            {formEvidence &&
+              t(
+                "官方公開表格暫未提供此組別",
+                "This category is not currently listed on the public entry form",
+              )}
+          </StatusBadge>
           <span className="channel-toggle-facts">
             <span>
               {channelPriceHeading(channel, english)}：{channelPriceLabel(channel, english)}
@@ -224,6 +239,7 @@ export function RegistrationChannelCard({
             group={group}
             channel={channel}
             now={now}
+            formCheckedAt={formEvidence?.checkedAt}
           />
           {channel.registrationUrl && (
             <a

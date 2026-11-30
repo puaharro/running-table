@@ -130,7 +130,7 @@ test("editorial catalog selections apply only the approved area and reject stale
     channel_id: channel.id,
     field: "status",
     before: channel.status,
-    after: channel.status === "open" ? "unknown" : "open",
+    after: "not-listed",
   });
   const detail = accept(jobs.start({ step: "details", race_id: race.id }), {
     ...common,
@@ -148,7 +148,15 @@ test("editorial catalog selections apply only the approved area and reject stale
   await catalogSelection(content, { ...status, approval: preview.hash }, { file });
   const statusRace = read()[1];
   assert.equal(statusRace.venue, race.venue);
-  assert.equal(statusRace.groups[0].channels[0].status, preview.race.groups[0].channels[0].status);
+  const unlisted = statusRace.groups[0].channels[0];
+  assert.equal(unlisted.status, "unknown");
+  assert.equal(unlisted.registrationVerifiedAt, channel.registrationVerifiedAt);
+  assert.equal(unlisted.soldOutSourceId, undefined);
+  const formSource = statusRace.sources.find(
+    (source) => source.id === unlisted.publicFormUnavailableSourceId,
+  );
+  assert.equal(formSource.url, common.url);
+  assert.ok(unlisted.sourceIds.includes(formSource.id));
   assert.deepEqual(read()[0], original[0]);
   const detailPreview = await catalogSelection(content, detail, { file });
   await catalogSelection(content, { ...detail, approval: detailPreview.hash }, { file });
