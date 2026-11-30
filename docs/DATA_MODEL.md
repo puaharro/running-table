@@ -30,6 +30,7 @@
 | registrationOpensAt／registrationClosesAt | 有時區的精確申請窗口；截止與日期欄須對應香港同一天                       |
 | resultAnnouncedAt／paymentClosesAt        | 結果公布及獲確認後付款期限，不能代替申請截止；同時有值時付款不得早於結果 |
 | registrationVerifiedAt                    | 此渠道的實際核對時間；已知狀態必填                                       |
+| publicFormUnavailableSourceId             | 當屆官方公開選組表的來源 ID。組別未列在可讀表格，狀態保留 unknown，詳情顯示未提供，並不列入可報清單。 |
 | soldOutSourceId                           | 可持續顯示額滿的當屆官方公告，必須是該 `full` 渠道的一個報名來源            |
 | registrationUrl／registrationNote         | 此渠道 HTTPS 官方入口及安排／限制                                        |
 | sourceIds                                 | 只引用同一活動 sources；已知狀態必須有 channels.registration 證據        |
@@ -38,7 +39,7 @@
 
 ## 狀態、篩選與計數
 
-取消／已完成／組別日期已過 → closed；延期 → unknown；該渠道申請截止已到 → closed；未到開放 → upcoming；超過 72 小時未核對 → unknown。原先 upcoming 到預告開放時間只轉 unknown，不自動宣稱接受申請。
+取消／已完成／組別日期已過 → closed；延期 → unknown；該渠道申請截止已到 → closed；未到開放 → upcoming；已核實 open 持續至截止或接入狀態變更。缺少有效核實時間的狀態維持 unknown，其他暫時狀態仍按 72 小時處理。原先 upcoming 到預告開放時間只轉 unknown，不自動宣稱接受申請。
 
 有 `soldOutSourceId` 的額滿渠道不因超過 72 小時變為待核實。重開時移除該標示，記錄新狀態及核實時間。截止來源只證明申請期限，不能更新名額狀態的核實時間。
 

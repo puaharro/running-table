@@ -213,7 +213,11 @@ describe("27 October review preserves unresolved official evidence", () => {
         channelStatus(
           main,
           group,
-          { ...channel, registrationVerifiedAt: originalReview.checkedAt },
+          {
+            ...channel,
+            registrationVerifiedAt: originalReview.checkedAt,
+            soldOutSourceId: originalReview.id,
+          },
           now,
         ),
       ).toBe("full");

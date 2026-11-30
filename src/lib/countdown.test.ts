@@ -53,7 +53,7 @@ it("counts down only a confirmed public channel and keeps date-only deadlines da
   expect(render()).toContain('dateTime="2026-10-27"');
   expect(render()).not.toContain("尚餘");
   race.groups[0].channels[0].status = "closed";
-  expect(render()).toContain("已截止");
+  expect(render()).toContain("暫無已確認可報名嘅一般組別");
   expect(render()).not.toContain("尚餘");
 });
 
@@ -73,6 +73,10 @@ it("shows the earliest available category and offers only its verified official 
   expect(render()).not.toContain('href="https://example.com/late"');
   earlier.channels[0].registrationUrl = "javascript:alert(1)";
   expect(render()).not.toContain("javascript:");
+
+  earlier.channels[0].status = "unknown";
+  expect(render()).not.toContain("較早截止組別");
+  expect(render()).toContain('href="https://example.com/late"');
 });
 
 describe("registration deadline countdown", () => {
@@ -104,11 +108,14 @@ describe("registration deadline countdown", () => {
     expect(countdown(race)?.label).toBe("尚餘 11 小時截止");
     expect(countdown(race, "2026-10-25T00:00:00+08:00")).toBeNull();
   });
-  it("does not advertise stale, unknown, full or not-yet-open registration", () => {
+  it("counts down older verified openings and excludes unconfirmed or unavailable entries", () => {
     for (const status of ["full", "closed", "unknown", "waitlist", "upcoming"] as const) {
       expect(countdown(event({ status }))).toBeNull();
     }
-    expect(countdown(event({ registrationVerifiedAt: "2026-10-20T11:00:00+08:00" }))).toBeNull();
+    expect(
+      countdown(event({ registrationVerifiedAt: "2026-10-20T11:00:00+08:00" })),
+    ).not.toBeNull();
+    expect(countdown(event({ registrationVerifiedAt: "2026-10-25T11:00:00+08:00" }))).toBeNull();
     expect(countdown(event({ registrationOpensAt: "2026-10-25T10:00:00+08:00" }))).toBeNull();
   });
   it("ignores unavailable groups and only considers groups matching the filters", () => {

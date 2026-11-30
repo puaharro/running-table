@@ -82,13 +82,13 @@ it("requires field-specific official provenance, including for expired deadlines
     status: "unknown",
   });
 });
-it("keeps stale availability unknown alongside verified closed channels", () => {
+it("keeps previously verified availability visible alongside closed channels", () => {
   const race = fixture();
   race.groups[0].channels[1].registrationVerifiedAt = "2026-11-01T02:00:00Z";
   expect(listRegistration(race, race.groups, now)).toEqual({
-    primary: "報名狀態待核實",
+    primary: "接受報名",
     secondary: "慈善報名 · 一般報名：已截止",
-    status: "unknown",
+    status: "open",
   });
 });
 it("does not hide unknown groups behind an open channel of the same type", () => {
@@ -200,6 +200,7 @@ it("groups identical channel deadlines without implying they apply to every grou
 it("omits deadlines for known closed/full channels and lifecycle changes", () => {
   const race = fixture();
   race.groups[0].channels[1].status = "full";
+  race.groups[0].channels[1].soldOutSourceId = "official";
   expect(listDeadline(race, race.groups, now)).toBeNull();
   race.groups[0].channels[1].status = "closed";
   expect(listDeadline(race, race.groups, now)).toBeNull();

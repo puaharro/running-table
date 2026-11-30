@@ -1,5 +1,6 @@
 import { hongKongToday, validDate } from "./races";
 import { registrationSoldOutSource } from "./registration-sold-out.mjs";
+import { registrationFormOmissionSource } from "./registration-availability.mjs";
 import { channelTypeLabels, registrationLabels, regions, countries, type Race } from "./types";
 
 export function isHttpsUrl(value: unknown): value is string {
@@ -255,6 +256,14 @@ export function assertCatalog(input: unknown): asserts input is Race[] {
           !registrationSoldOutSource(race, channel, Infinity)
         )
           fail(channel.id, "sold-out notice requires a verified full channel and matching source");
+        if (
+          channel.publicFormUnavailableSourceId !== undefined &&
+          !registrationFormOmissionSource(race, channel, Infinity)
+        )
+          fail(
+            channel.id,
+            "unlisted entry requires unknown availability and matching official form evidence",
+          );
         if (
           channel.status !== "unknown" &&
           !race.sources!.some(

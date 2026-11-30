@@ -4,6 +4,7 @@ import { englishRaceTerm } from "./race-terms.en";
 import { raceHref } from "./site";
 import rawCatalog from "../data/catalog.json";
 import { assertCatalog, publishedRaces } from "./catalog";
+import { registrationFormOmissionSource } from "./registration-availability.mjs";
 import { defaultFilters, groupStatus, channelStatus, selectRaces } from "./races";
 import { releaseIssues } from "./release";
 import { raceStructuredData, safeJsonLd } from "./structured-data";
@@ -111,16 +112,17 @@ describe("exact deadlines, freshness and truthful channel statuses", () => {
     expect(channelStatus(r, r.groups[0], g, "2026-10-26T11:59:59+08:00")).toBe("open");
     expect(channelStatus(r, r.groups[0], g, "2026-10-26T04:00:00Z")).toBe("closed");
   });
-  it("turns stale status into unknown after 72 hours without inventing capacity", () => {
+  it("keeps verified open entry available beyond 72 hours without accepting future verification", () => {
     const r = catalog().find((r) => r.id === "schkm-youth-2027")!;
     const group = {
       ...r.groups[0].channels[0],
       registrationVerifiedAt: "2026-10-21T13:22:07+08:00",
     };
     expect(channelStatus(r, r.groups[0], group, "2026-10-24T13:22:07+08:00")).toBe("open");
-    expect(channelStatus(r, r.groups[0], group, "2026-10-24T13:22:08+08:00")).toBe("unknown");
+    expect(channelStatus(r, r.groups[0], group, "2026-10-24T13:22:08+08:00")).toBe("open");
+    expect(channelStatus(r, r.groups[0], group, "2026-10-21T13:22:06+08:00")).toBe("unknown");
   });
-  it("keeps an official sellout current without extending availability of other channels", () => {
+  it("keeps an official sellout scoped to its own channel", () => {
     const race = catalog().find((race) => race.id === "tai-po-half-2026")!;
     const [half, ten] = race.groups;
     const full = half.channels[0];
@@ -129,13 +131,34 @@ describe("exact deadlines, freshness and truthful channel statuses", () => {
       channelStatus(record, half, channel, at);
     expect(status(full)).toBe("full");
     expect(status({ ...full, soldOutSourceId: undefined })).toBe("unknown");
-    expect(groupStatus(race, ten, afterRecheckWindow)).toBe("unknown");
+    expect(
+      status({ ...full, soldOutSourceId: undefined, registrationVerifiedAt: afterRecheckWindow }),
+    ).toBe("unknown");
+    expect(groupStatus(race, ten, afterRecheckWindow)).toBe("open");
     expect(status(full, race, "2026-11-27T12:00:00+08:00")).toBe("unknown");
     expect(status(full, { ...race, status: "postponed" })).toBe("unknown");
     expect(status(full, { ...race, status: "completed" })).toBe("closed");
     expect(status({ ...full, status: "open", registrationVerifiedAt: afterRecheckWindow })).toBe(
       "open",
     );
+  });
+  it("keeps an unlisted category out of open entry and closes it only at the official deadline", () => {
+    const records = catalog();
+    const race = records.find(({ id }) => id === "kai-tak-run-2027")!;
+    const group = race.groups[0];
+    const channel = group.channels[0];
+    const checked = "2026-11-30T14:00:00+08:00";
+    expect(registrationFormOmissionSource(race, channel, Date.parse(checked))?.url).toBe(
+      channel.registrationUrl,
+    );
+    expect(
+      selectRaces([race], { ...defaultFilters, statuses: ["open"] }, checked)[0].groups,
+    ).not.toContainEqual(group);
+    const cutoff = { ...channel, registrationClosesAt: "2026-12-02T12:00:00+08:00" };
+    expect(channelStatus(race, group, cutoff, "2026-12-02T11:59:59+08:00")).toBe("unknown");
+    expect(channelStatus(race, group, cutoff, "2026-12-02T12:00:00+08:00")).toBe("closed");
+    channel.publicFormUnavailableSourceId = "unrelated";
+    expect(() => assertCatalog(records)).toThrow(/matching official form evidence/);
   });
   it("preserves deadline closure even when its source is older", () => {
     const r = catalog()[0];

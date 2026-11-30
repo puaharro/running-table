@@ -29,11 +29,16 @@ describe("explanations for unconfirmed registration", () => {
     expect(reason).toContain("尚未能確認");
     expect(reason).not.toContain("未公布");
   });
-  it("switches to stale only after 72 hours and identifies invalid or future timestamps", () => {
+  it("explains stale provisional statuses and invalid or future timestamps", () => {
     const cutoff = new Date(Date.parse(checked) + 72 * 3600000);
     expect(registrationUncertaintyReason(race, race.groups[0], group, cutoff)).toBeNull();
     expect(
-      registrationUncertaintyReason(race, race.groups[0], group, new Date(cutoff.getTime() + 1)),
+      registrationUncertaintyReason(
+        race,
+        race.groups[0],
+        { ...group, status: "waitlist" },
+        new Date(cutoff.getTime() + 1),
+      ),
     ).toContain("超過 72 小時");
     for (const timestamp of ["invalid", "2026-10-25T12:00:00+08:00"]) {
       expect(

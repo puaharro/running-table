@@ -37,7 +37,7 @@ it("separates Ocean Park timed running, family fees and unknown wave times from 
     expect(channel.deadline).toBe("2026-12-01");
     expect(channel.registrationClosesAt).toBe(cutoff);
     expect(channelStatus(race, g, channel, "2026-11-28T22:50:00+08:00")).toBe("open");
-    expect(channelStatus(race, g, channel, beforeClose)).toBe("unknown");
+    expect(channelStatus(race, g, channel, beforeClose)).toBe("open");
     expect(channelStatus(race, g, channel, cutoff)).toBe("closed");
   }
   expect(listDeadline(race, race.groups, beforeClose)?.date).toBe(cutoff);

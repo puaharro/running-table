@@ -1,5 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { registrationSoldOutSource } from "../../src/lib/registration-sold-out.mjs";
+import {
+  confirmedOpenEntryTypes,
+  registrationClosingTime,
+  registrationFormOmissionSource,
+} from "../../src/lib/registration-availability.mjs";
 import { ReviewError } from "../threads/review-store.mjs";
 import {
   extractRegistration,
@@ -43,6 +48,16 @@ function normalized(field, value) {
 }
 
 export function registrationTargets(catalog, now, recorded = []) {
+  const closureNotices = new Map(
+    recorded
+      .filter(
+        (row) =>
+          row.field === "status" &&
+          ["full", "closed"].includes(row.suggestion) &&
+          ["change", "accepted", "rejected"].includes(row.state),
+      )
+      .map((row) => [row.channelId, row.oldValue]),
+  );
   const verifiedOpen = new Map(
     recorded
       .filter(
@@ -59,6 +74,7 @@ export function registrationTargets(catalog, now, recorded = []) {
     .filter((race) => race.publication === "published" && race.date >= today)
     .flatMap((race) => {
       const soldOut = confirmedSoldOut(race, now);
+      const openTypes = confirmedOpenEntryTypes(race, now);
       return race.groups.flatMap((group) => {
         const groupSoldOut = soldOut ?? confirmedGroupSoldOut(race, group, now);
         return group.channels.flatMap((channel) => {
@@ -66,10 +82,8 @@ export function registrationTargets(catalog, now, recorded = []) {
           const deadlineValue =
             deadline ??
             (channel.registrationDeadlineCondition === "until-full" ? "額滿即止" : null);
-          const end = deadline
-            ? Date.parse(deadline.includes("T") ? deadline : deadline + "T23:59:59+08:00")
-            : Infinity;
-          const close = channel.status === "closed" || (end < now && channel.status !== "unknown");
+          const end = registrationClosingTime(channel);
+          const close = channel.status === "closed" || now >= end;
           const priority = ["priority", "elite"].includes(channel.type);
           const linkOnly = isLinkOnly(channel);
           if (
@@ -101,6 +115,14 @@ export function registrationTargets(catalog, now, recorded = []) {
             (verifiedOpen.get(channel.id) === channel.status || channel.status === "open")
           )
             delete baseline.registrationOpensAt;
+          const pauseAvailability =
+            !close &&
+            (!!registrationFormOmissionSource(race, channel, now) ||
+              (openTypes.has(channel.type) && ["open", "unknown"].includes(channel.status)));
+          if (pauseAvailability) {
+            if (closureNotices.get(channel.id) !== channel.status) delete baseline.status;
+            delete baseline.registrationOpensAt;
+          }
           if (priority) baseline.eligibility = channel.eligibility ?? null;
           for (const field of ["resultAnnouncedAt", "paymentClosesAt"]) {
             if (channel[field]) baseline[field] = channel[field];
@@ -109,6 +131,7 @@ export function registrationTargets(catalog, now, recorded = []) {
             race,
             group,
             channel,
+            pauseAvailability,
             url: url ? new URL(url).href : null,
             baseline: linkOnly
               ? { partnerLink: url ?? null }
@@ -150,6 +173,7 @@ export function registrationTargets(catalog, now, recorded = []) {
             return [target, { ...target, url: marathonDates, baseline: dates }];
           }
           if (race.id !== "tai-po-half-2026" || group.name !== "半程馬拉松個人組") return [target];
+          if (!Object.hasOwn(target.baseline, "status")) return [target];
           delete target.baseline.status;
           return [target, { ...target, url: taiPoNews, baseline: { status: channel.status } }];
         });
@@ -253,6 +277,7 @@ export class RegistrationReview {
           force ||
           targets.some((target) =>
             Object.keys(target.baseline).some((field) => {
+              if (field === "status" && target.pauseAvailability) return false;
               const last = previous.get(target.channel.id + ":" + field);
               const hours =
                 field === "partnerLink" && last?.state === "same"
@@ -320,11 +345,19 @@ export class RegistrationReview {
             } catch (error) {
               reason = error.message;
             }
-            for (const { race, group, channel, baseline, urgent } of targets) {
+            for (const { race, group, channel, baseline, urgent, pauseAvailability } of targets) {
               const values = isLinkOnly(channel)
                 ? { partnerLink: checkPartnerLink(race, channel, page, directory) }
                 : extractRegistration(race, group, channel, page, url, now);
-              for (const [field, oldValue] of Object.entries(baseline))
+              const fieldsToRecord = { ...baseline };
+              if (pauseAvailability) {
+                if (["full", "closed"].includes(values.status?.value)) {
+                  fieldsToRecord.status = channel.status;
+                } else {
+                  delete fieldsToRecord.status;
+                }
+              }
+              for (const [field, oldValue] of Object.entries(fieldsToRecord))
                 observations.push({
                   raceId: race.id,
                   year: Number(race.date.slice(0, 4)),
