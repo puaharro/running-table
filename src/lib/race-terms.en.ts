@@ -537,10 +537,10 @@ const terms: Readonly<Record<string, string>> = {
   "每位最低籌款HK$4,000，另付每位HK$100留位費；金額不是整隊合計。留位費不計最低籌款、不退款及無捐款退稅收據。":
     "Minimum fundraising of HK$4,000 per person plus a HK$100 reservation fee per person. The fee is non-refundable, excluded from fundraising and does not qualify for a donation tax receipt.",
   "每位費用，並非每對親子費用。": "Fee per person.",
-  "每個三人家庭標準價HK$1,950；早鳥HK$1,800至11月22日23:59。不是每人費用。":
-    "Standard HK$1,950 for a family of three. Early-bird HK$1,800 until 23:59 on 22 November.",
-  "每個三人家庭標準價HK$1,950；早鳥HK$1,800至11月22日23:59，第四名家庭成員可按官方條款另加HK$600。":
-    "Standard HK$1,950 for a family of three. Early-bird HK$1,800 until 23:59 on 22 November. A fourth member can be added for HK$600 under the official terms.",
+  "三人家庭標準價HK$1,950。11月30日覆核時，官方報名表顯示每組HK$1,800，活動頁列早鳥優惠至12月1日23:59（香港時間）。":
+    "Standard fee: HK$1,950 for a family of three. The official form showed HK$1,800 per family on 30 November. The event page lists early-bird pricing until 23:59 HKT on 1 December.",
+  "三人家庭標準價HK$1,950。11月30日覆核時，官方報名表顯示三人合共HK$1,800，可加一名成員（HK$600）。活動頁列早鳥優惠至12月1日23:59（香港時間）。":
+    "Standard fee: HK$1,950 for a family of three. On 30 November the official form showed HK$1,800 for three, with one additional member available for HK$600. The event page lists early-bird pricing until 23:59 HKT on 1 December.",
   "每對親子二人費用；不是每人費用。": "Fee per parent-and-child pair.",
   "每組親子報名費；成員資格請核對大會本屆組別表。":
     "Fee per family team. Check the organiser’s current category table for eligibility.",
