@@ -121,8 +121,7 @@ export function RaceResultsList({
                 aria-pressed={filters.sort === "deadline"}
                 onClick={() => onSort("deadline")}
               >
-                {deadlineLabel}{" "}
-                {filters.sort === "deadline" && <span aria-hidden="true">↑</span>}
+                {deadlineLabel} {filters.sort === "deadline" && <span aria-hidden="true">↑</span>}
               </button>
               <span>{t("收藏", "Save")}</span>
             </div>
@@ -191,7 +190,9 @@ export function RaceResultsList({
                       {isNewRaceListing(race, today) && (
                         <>
                           {" "}
-                          <span className="calendar-race-new" aria-hidden="true">NEW</span>
+                          <span className="calendar-race-new" aria-hidden="true">
+                            NEW
+                          </span>
                           <span className="sr-only">{t("新上架賽事", "Newly listed race")}</span>
                         </>
                       )}
@@ -255,15 +256,13 @@ export function RaceResultsList({
                             <time dateTime={deadline.day}>{dateLabel(deadline.day)}</time>
                           </strong>
                         </div>
-                        <span>
-                          {deadline.time ? (
+                        {deadline.time && (
+                          <span>
                             <time dateTime={deadline.date}>
                               {deadline.time} {t("香港時間", "HKT")}
                             </time>
-                          ) : (
-                            t("時刻待核實", "Time unverified")
-                          )}
-                        </span>
+                          </span>
+                        )}
                         <span>{deadline.scope}</span>
                         {deadline.firstComeUntilFull && <span>{quotaLabel}</span>}
                       </>

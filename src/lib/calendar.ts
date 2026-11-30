@@ -44,8 +44,8 @@ export function calendarItems(race: Race, now: string, english = false): Calenda
       items.push({
         id: `${race.id}:${group.id}:${channel.id}:deadline`,
         label: english
-          ? `Entry deadline · ${englishRaceTerm(group.name, true)} / ${englishRaceTerm(channel.name, true)} · ${exact ? englishTimestamp(exact) : englishDate(date) + " (time unverified)"}`
-          : `報名截止 · ${group.name}／${channel.name} · ${exact ? new Date(exact).toLocaleString("zh-HK", { timeZone: "Asia/Hong_Kong", hour12: false }) + " 香港時間" : date + "（時刻待核實）"}`,
+          ? `Entry deadline · ${englishRaceTerm(group.name, true)} / ${englishRaceTerm(channel.name, true)} · ${exact ? englishTimestamp(exact) : englishDate(date)}`
+          : `報名截止 · ${group.name}／${channel.name} · ${exact ? new Date(exact).toLocaleString("zh-HK", { timeZone: "Asia/Hong_Kong", hour12: false }) + " 香港時間" : date}`,
         title: t(
           `報名截止｜${race.name} · ${group.name}／${channel.name}`,
           `Entry deadline | ${raceName} · ${englishRaceTerm(group.name, true)} / ${englishRaceTerm(channel.name, true)}`,
@@ -54,7 +54,7 @@ export function calendarItems(race: Race, now: string, english = false): Calenda
         timed: !!exact,
         description: english
           ? `The deadline applies to this entry option. It does not confirm availability. ${exact ? "The calendar converts Hong Kong time to your device time zone." : "Only the date is verified, so this is an all-day event."}\nOfficial sources: ${sources.map((source) => source.url).join("\n")}\nChecked: ${sources.map((source) => source.checkedAt).join(", ")}`
-          : `只適用此報名渠道，並非結果公布或付款期限；不保證即時名額。${exact ? "截止時間以香港時間顯示，日曆會按裝置時區轉換。" : "只核實截止日期，截止時刻待核實；此為全日行程。"}\n官方依據：${sources.map((s) => s.url).join("\n")}\n核對：${sources.map((s) => s.checkedAt).join("、")}`,
+          : `只適用此報名渠道，並非結果公布或付款期限；不保證即時名額。${exact ? "截止時間以香港時間顯示，日曆會按裝置時區轉換。" : "此為全日行程。"}\n官方依據：${sources.map((s) => s.url).join("\n")}\n核對：${sources.map((s) => s.checkedAt).join("、")}`,
       });
     }
   return items;

@@ -227,7 +227,7 @@ export function RaceSaveActions({
                     : englishDate(item.date)
                   : item.timed
                     ? `${formatTimestamp(item.date)} 香港時間`
-                    : `${displayDate(item.date, { year: "numeric", month: "long", day: "numeric" })}（全日${item.id.endsWith(":deadline") ? "；截止時刻待核實" : ""}）`}
+                    : `${displayDate(item.date, { year: "numeric", month: "long", day: "numeric" })}${item.id.endsWith(":deadline") ? "" : "（全日）"}`}
               </strong>
             </p>
           )}

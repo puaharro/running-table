@@ -106,7 +106,7 @@ it("exports date-only deadlines as one all-day date and exact Hong Kong deadline
   expect(exact).toContain("DTSTART:20261111T163000Z\r\n");
   delete c.registrationClosesAt;
   item = calendarItems(race, now).find((i) => i.id.endsWith(":deadline"))!;
-  expect(item.label).toContain("時刻待核實");
+  expect(item.label).toMatch(/ · 2026-11-12$/);
   const allDay = calendarFile(item, "https://example.com/race", now).replace(/\r\n /g, "");
   expect(allDay).toContain("DTSTART;VALUE=DATE:20261112\r\nDTEND;VALUE=DATE:20261113");
   expect(allDay).not.toContain("2359");

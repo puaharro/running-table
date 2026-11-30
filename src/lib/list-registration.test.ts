@@ -136,7 +136,7 @@ it("selects only the nearest verified future application deadline, scoped to fil
     date: "2026-11-20",
     day: "2026-11-20",
     time: null,
-    label: "11月20日截止（時刻待核實）",
+    label: "11月20日截止",
     scope: `一般報名 · ${race.groups[0].name}`,
   });
   expect(listDeadline(race, [{ ...race.groups[0], channels: [charity] }], now)?.date).toBe(
@@ -176,9 +176,7 @@ it("renders exact Hong Kong times, removes them at cutoff and retains date-only 
   });
   expect(listDeadline(race, race.groups, "2026-11-07T03:30:00Z")).toBeNull();
   channel.registrationClosesAt = undefined;
-  expect(listDeadline(race, race.groups, "2026-11-07T15:59:00Z")?.label).toBe(
-    "11月7日截止（時刻待核實）",
-  );
+  expect(listDeadline(race, race.groups, "2026-11-07T15:59:00Z")?.label).toBe("11月7日截止");
   expect(listDeadline(race, race.groups, "2026-11-07T16:00:00Z")).toBeNull();
 });
 it("groups identical channel deadlines without implying they apply to every group", () => {
