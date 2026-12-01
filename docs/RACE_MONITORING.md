@@ -17,7 +17,7 @@
 - 喺內容 repo 設 Actions variable `RACE_MONITOR_HISTORY_REPO` 為私人紀錄庫嘅 `owner/repo`。建立只選該私人 repo 嘅細粒度 token，授予 Contents 讀寫及 Metadata 讀取，然後存入內容 repo 嘅 Actions secret `RACE_MONITOR_HISTORY_TOKEN`。巡查紀錄存於 `race-monitoring/v1/YYYY-MM/`，Actions artifact 可作輔助診斷。私人 repo 不應用作靜態網站或公開分享。
 - 建立只安裝到內容 repo 嘅私人 GitHub App，授予 Contents 同 Pull requests 讀寫及 Metadata 讀取，並停用 webhook。喺內容 repo 設 Actions variable `RACE_MONITOR_APP_CLIENT_ID` 為 App Client ID，將完整 PEM 私鑰存入 Actions secret `RACE_MONITOR_APP_PRIVATE_KEY`。正式工作每次為該 repo 簽發短效 token，由機械人開 PR 並觸發 `pull_request` CI。
 - 若沿用細粒度內容 token，留空 `RACE_MONITOR_APP_CLIENT_ID` 並設 `RACE_MONITOR_PUBLIC_TOKEN`，只授權內容 repo 嘅 Contents 同 Pull requests 讀寫。Actions 內置 token 保持讀取權。
-- Actions → Official race monitoring → Run workflow。揀要驗收嘅分支，保留預設勾選嘅 Preview，可填 catalog 屆次 ID、年份、組別 ID 同指定來源 URL。唯讀預覽用該次觸發嘅 commit，版本見 Actions 摘要，逐欄結果見步驟日誌。GitHub 要求預設分支已有呢份 workflow 先可手動觸發。正式執行限 `main`，先保存私人紀錄，再提交可核實變更。排程係香港時間每日 08:17，可改 workflow cron。私人交接或 GitHub 提交錯誤時工作會失敗，由同一次 run 按 Re-run jobs 可沿用同一記錄 ID。
+- Actions → Official race monitoring → Run workflow。揀要驗收嘅分支，保留預設勾選嘅 Preview，可填 catalog 屆次 ID、年份、組別 ID 同指定來源 URL。唯讀預覽用該次觸發嘅 commit，版本見 Actions 摘要，逐欄結果見步驟日誌。GitHub 要求預設分支已有呢份 workflow 先可手動觸發。正式執行限 `main`，先保存私人紀錄，再提交可核實變更。排程係香港時間每日 07:00，可改 workflow cron。私人交接或 GitHub 提交錯誤時工作會失敗，由同一次 run 按 Re-run jobs 可沿用同一記錄 ID。
 - Actions 工作摘要顯示已讀／未能讀取來源、資料差異、待跟進項、已連結 PR 同提交衝突。即使全部公開欄位無差異，正式執行仍保存私人巡查同摘要。CMS 補拉後可見最近完成嘅定時巡查同最近完成嘅手動或定時巡查。啟用後用首次定時 run 核對 Actions 摘要、私人紀錄庫內同一 run ID 嘅 `.run.json`／`.summary.json` 同 CMS 顯示時間。無可刊新值嘅 run 應有私人紀錄，毋須開公開 PR。
 - 隔離 GitHub 驗收已實測私人 repo 寫入、App 機械人 PR 觸發 checks 同合併回讀。正式 workflow 要喺 `main` 可用及配置憑證後先可試跑。先手動跑 preview。獲營運者批准啟用寫入後，先將 Actions variable `RACE_MONITOR_WRITES_ENABLED` 設為 `true`，以啟用手動正式執行同排程寫入。變數未開啟或喺其他分支要求正式執行時，Actions 摘要會顯示「已跳過正式巡查」及原因。
 
