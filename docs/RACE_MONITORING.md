@@ -14,10 +14,11 @@
 
 ## GitHub 首次設定
 
-- 建立由營運者控制嘅**私人**紀錄 repo，初始化預設分支。設 Actions variable `RACE_MONITOR_HISTORY_REPO` 為 `owner/repo`，設 `RACE_MONITOR_HISTORY_TOKEN` 為只可讀取呢個 repo metadata 同讀寫 Contents 嘅憑證。巡查記錄存於 `race-monitoring/v1/YYYY-MM/`，Actions artifact 可作輔助診斷。私人 repo 不應用作靜態網站或公開分享。
-- 設 `RACE_MONITOR_PUBLIC_TOKEN` 為營運者控制嘅 GitHub App 憑證或細粒度 token，授權本 repo Contents 同 Pull requests 讀寫。PR 由呢個身份建立，以便既有 `pull_request` CI 執行。Actions 內置 token 只有讀取權，無須開啟全 repo 寫入授權。
+- 喺內容 repo 設 Actions variable `RACE_MONITOR_HISTORY_REPO` 為私人紀錄庫嘅 `owner/repo`。建立只選該私人 repo 嘅細粒度 token，授予 Contents 讀寫及 Metadata 讀取，然後存入內容 repo 嘅 Actions secret `RACE_MONITOR_HISTORY_TOKEN`。巡查紀錄存於 `race-monitoring/v1/YYYY-MM/`，Actions artifact 可作輔助診斷。私人 repo 不應用作靜態網站或公開分享。
+- 建立只安裝到內容 repo 嘅私人 GitHub App，授予 Contents 同 Pull requests 讀寫及 Metadata 讀取，並停用 webhook。喺內容 repo 設 Actions variable `RACE_MONITOR_APP_CLIENT_ID` 為 App Client ID，將完整 PEM 私鑰存入 Actions secret `RACE_MONITOR_APP_PRIVATE_KEY`。正式工作每次為該 repo 簽發短效 token，由機械人開 PR 並觸發 `pull_request` CI。
+- 若沿用細粒度內容 token，留空 `RACE_MONITOR_APP_CLIENT_ID` 並設 `RACE_MONITOR_PUBLIC_TOKEN`，只授權內容 repo 嘅 Contents 同 Pull requests 讀寫。Actions 內置 token 保持讀取權。
 - Actions → Official race monitoring → Run workflow。預設勾選 Preview。可填 catalog 屆次 ID、年份、組別 ID 同指定來源 URL。正式執行會先保存私人紀錄，再提交可核實變更。排程係香港時間每日 08:17，可改 workflow cron。私人交接或 GitHub 提交錯誤時工作會失敗；由同一次 run 按 Re-run jobs 可沿用同一記錄 ID。
-- 未設定真實 token 前，正式 GitHub 排程、跨 repo 寫入、機械人開 PR 後嘅必要 checks 同合併回讀只屬模擬範圍。啟用時先手動跑 preview，再用測試 repo 驗證正式流程。
+- 隔離 GitHub 驗收已實測私人 repo 寫入、App 機械人 PR 觸發 checks 同合併回讀。正式 workflow 要喺 `main` 可用及配置憑證後先可試跑。首次啟用先手動跑 preview。
 
 ## Office 電腦驗收及換機
 
@@ -39,4 +40,4 @@ Office 只容許瀏覽器時，可用營運者自管私有主機及具 MFA 嘅�
 - 以「完整新屆次」儲存 catalog 格式 JSON 時，先核對候選官方日期證據，再以相同 catalog schema 驗證完整公開欄位。選擇提交到內容 PR 先會寫入工作分支。已合併嘅完整刊登可由原候選欄位查結果並連接正式 ID。
 - 內容 PR 以賽事屆次分組。排程同 CMS 補證可向已有待審 PR 加獨立欄位；先比對 main 同工作分支兩邊，保留審稿人改動。回應遺失時用建議 ID 或已寫入嘅 commit 記號恢復。按合併前後實際 Git 資料記錄每個欄位。
 
-真實私人 repo 憑證、正式排程、機械人 PR 必要 checks／合併結果、受限平台登入及 Office 私人主機，仍需用營運者帳戶試跑。巡查紀錄保存公告與 Git 合併結果。按現有部署流程獨立驗證正式網站後，可在 CMS「已核對嘅網站部署」記錄實際部署 commit、網站、時間同證據，呢個入口只記錄核對結果。
+正式 GitHub 排程及正式憑證仍待上線驗證。受限平台登入及 Office 私人主機仍需用營運者帳戶試跑。巡查紀錄保存公告與 Git 合併結果。按現有部署流程獨立驗證正式網站後，可在 CMS「已核對嘅網站部署」記錄實際部署 commit、網站、時間同證據，呢個入口只記錄核對結果。

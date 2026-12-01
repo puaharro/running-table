@@ -60,6 +60,15 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: "24"
+      - name: Create a token for content pull requests
+        if: vars.RACE_MONITOR_APP_CLIENT_ID != ''
+        id: publication-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ vars.RACE_MONITOR_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RACE_MONITOR_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Save private results and submit verified catalog changes
         env:
           RACE_ID: ${{ inputs.race }}
@@ -69,7 +78,7 @@ jobs:
           RACE_MONITOR_HISTORY_REPO: ${{ vars.RACE_MONITOR_HISTORY_REPO }}
           RACE_MONITOR_HISTORY_TOKEN: ${{ secrets.RACE_MONITOR_HISTORY_TOKEN }}
           RACE_MONITOR_PUBLIC_REPO: ${{ github.repository }}
-          RACE_MONITOR_PUBLIC_TOKEN: ${{ secrets.RACE_MONITOR_PUBLIC_TOKEN }}
+          RACE_MONITOR_PUBLIC_TOKEN: ${{ steps.publication-token.outputs.token || secrets.RACE_MONITOR_PUBLIC_TOKEN }}
           GH_TOKEN: ${{ github.token }}
         run: |
           export RACE_MONITOR_DATE
