@@ -3078,7 +3078,7 @@
             "name": "一般報名",
             "registrationMethod": "以官方本屆安排為準",
             "eligibility": "參賽資格及年齡限制待核實，請向大會確認。",
-            "price": null,
+            "price": 520,
             "currency": "HKD",
             "priceNote": "費用／最低籌款額待核實。",
             "status": "closed",
@@ -3088,7 +3088,8 @@
               "garmin-run-hk-2026-official",
               "garmin-run-hk-2026-registration-recheck-20261110",
               "garmin-run-hk-2026-registration-browser-20261110",
-              "garmin-run-hk-2026-registration-browser-20261110-deadline"
+              "garmin-run-hk-2026-registration-browser-20261110-deadline",
+              "garmin-run-hk-2026-cms-d1e3729c18e43106"
             ],
             "registrationVerifiedAt": "2026-11-10T13:52:28+08:00",
             "deadline": "2026-10-31",
@@ -3114,7 +3115,7 @@
             "name": "一般報名",
             "registrationMethod": "以官方本屆安排為準",
             "eligibility": "參賽資格及年齡限制待核實，請向大會確認。",
-            "price": null,
+            "price": 420,
             "currency": "HKD",
             "priceNote": "費用／最低籌款額待核實。",
             "status": "closed",
@@ -3124,7 +3125,8 @@
               "garmin-run-hk-2026-official",
               "garmin-run-hk-2026-registration-recheck-20261110",
               "garmin-run-hk-2026-registration-browser-20261110",
-              "garmin-run-hk-2026-registration-browser-20261110-deadline"
+              "garmin-run-hk-2026-registration-browser-20261110-deadline",
+              "garmin-run-hk-2026-cms-ca3f5864deae1017"
             ],
             "registrationVerifiedAt": "2026-11-10T13:52:28+08:00",
             "deadline": "2026-10-31",
@@ -3150,7 +3152,7 @@
             "name": "一般報名",
             "registrationMethod": "以官方本屆安排為準",
             "eligibility": "參賽資格及年齡限制待核實，請向大會確認。",
-            "price": null,
+            "price": 370,
             "currency": "HKD",
             "priceNote": "費用／最低籌款額待核實。",
             "status": "closed",
@@ -3160,7 +3162,8 @@
               "garmin-run-hk-2026-official",
               "garmin-run-hk-2026-registration-recheck-20261110",
               "garmin-run-hk-2026-registration-browser-20261110",
-              "garmin-run-hk-2026-registration-browser-20261110-deadline"
+              "garmin-run-hk-2026-registration-browser-20261110-deadline",
+              "garmin-run-hk-2026-cms-c28ec4615cd2fa8f"
             ],
             "registrationVerifiedAt": "2026-11-10T13:52:28+08:00",
             "deadline": "2026-10-31",
@@ -3172,7 +3175,7 @@
       }
     ],
     "sourceUrl": "https://www.garmin.com.hk/event/2026/garmin-run/news.html",
-    "updatedAt": "2026-11-10",
+    "updatedAt": "2026-12-02",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-06T16:43:15Z",
@@ -3239,6 +3242,33 @@
           "channels.registration"
         ],
         "note": "瀏覽器可見報名日期列2026年10月31日23:59前。"
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-d1e3729c18e43106",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-01T23:26:19.321Z",
+        "fields": [
+          "groups.price"
+        ]
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-ca3f5864deae1017",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-01T23:26:19.321Z",
+        "fields": [
+          "groups.price"
+        ]
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-c28ec4615cd2fa8f",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-01T23:26:19.321Z",
+        "fields": [
+          "groups.price"
+        ]
       }
     ],
     "changes": [
@@ -3253,6 +3283,10 @@
       {
         "date": "2026-11-10",
         "note": "深入報名頁覆核：從Garmin官網到EventX指定平台，21公里、10公里及3公里個人組均明列名額已滿；官網賽事資訊另列10月31日23:59截止，按已過期限顯示已截止。3公里家庭及手錶限定優惠不概括為個人一般渠道。"
+      },
+      {
+        "date": "2026-12-02",
+        "note": "接入已覆核官方資料。"
       }
     ]
   },
