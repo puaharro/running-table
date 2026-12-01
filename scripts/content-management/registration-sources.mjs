@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { registrationSoldOutSource } from "../../src/lib/registration-sold-out.mjs";
 
 // Only recognized, edition-specific notices and table rows can produce a value.
@@ -151,6 +153,7 @@ const hosts = new Set([
   "www.run2gather.com",
   "www.worldvision.org.hk",
   "www.hkmarathon.com",
+  "resources.hkmarathon.com",
   "tphm.sportsoho.com",
   "mizunohkrun.com",
   "diabetes-hk.org",
@@ -169,38 +172,113 @@ const hosts = new Set([
   "www.jotform.com",
 ]);
 
+export class OfficialSourceError extends Error {
+  constructor(kind, message) {
+    super(message);
+    this.kind = kind;
+  }
+}
+const sourceFailure = (kind, message) => new OfficialSourceError(kind, message);
+
 export async function readSource(url) {
-  if (
-    url.protocol !== "https:" ||
-    url.port ||
-    url.username ||
-    url.password ||
-    !hosts.has(url.hostname)
-  )
-    throw new Error("來源未納入試行清單");
-  const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(12000) });
-  if (!response.ok) {
+  return (await readOfficialPage(url)).text;
+}
+
+export async function readOfficialPage(url, { request = fetch, wait = delay } = {}) {
+  const initial = url.href;
+  let response;
+  for (let attempt = 0, redirects = 0; ;) {
+    if (
+      url.protocol !== "https:" ||
+      url.port ||
+      url.username ||
+      url.password ||
+      !hosts.has(url.hostname)
+    )
+      throw sourceFailure("unsupported", "來源未納入試行清單");
+    if (/(?:^|\/)(?:login|signin|sign-in|log-in)(?:\/|$)/i.test(url.pathname))
+      throw sourceFailure("login", "官方頁需要登入");
+    try {
+      response = await request(url, { redirect: "manual", signal: AbortSignal.timeout(12000) });
+    } catch (error) {
+      if (++attempt >= 3) throw sourceFailure("network", "未能連接官方頁");
+      await wait(attempt * 1000);
+      continue;
+    }
+    if (response.ok) break;
     await response.body?.cancel();
-    throw new Error("官方頁回應 HTTP " + response.status);
+    const status = response.status;
+    const location = response.headers.get("location");
+    if ([301, 302, 303, 307, 308].includes(status) && location && redirects++ < 3) {
+      url = new URL(location, url);
+      continue;
+    }
+    if (status === 429 || status >= 500) {
+      const header = response.headers.get("retry-after");
+      const ms = !header
+        ? ++attempt * 1000
+        : /^\d+$/.test(header)
+          ? Number(header) * 1000
+          : Date.parse(header) - Date.now();
+      if (header) attempt++;
+      if (attempt < 3 && Number.isFinite(ms) && ms <= 30000) {
+        await wait(Math.max(0, ms));
+        continue;
+      }
+    }
+    const kind = {
+      401: "login",
+      403: "blocked",
+      404: "missing",
+      410: "missing",
+      429: "rate-limited",
+    }[status];
+    throw sourceFailure(kind ?? "network", "官方頁回應 HTTP " + status);
   }
   if (!response.headers.get("content-type")?.includes("text/html") || !response.body) {
     await response.body?.cancel();
-    throw new Error("未取得可讀 HTML 正文");
+    throw sourceFailure("unsupported", "未取得可讀 HTML 正文");
   }
   const decoder = new TextDecoder();
   let html = "",
     bytes = 0;
   for await (const chunk of response.body) {
     bytes += chunk.length;
-    if (bytes > 2_000_000) throw new Error("頁面超出讀取限制");
+    if (bytes > 2_000_000) throw sourceFailure("unsupported", "頁面超出讀取限制");
     html += decoder.decode(chunk, { stream: true });
   }
   html += decoder.decode();
   const markup = html.replace(/<!--[\s\S]*?-->|<(script|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
-  const links = [...markup.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)]
-    .map(([, href]) => (URL.canParse(href, url) ? new URL(href, url).href : ""))
-    .filter((href) => href.startsWith("https:"));
-  return visibleText(html) + "\n" + [...new Set(links)].join("\n");
+  const anchors = [
+    ...markup.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi),
+  ].flatMap(([, href, title]) => {
+    if (!URL.canParse(href, url)) return [];
+    const link = new URL(href, url);
+    return link.protocol === "https:" && !link.username && !link.password
+      ? [{ url: link.href, title: visibleText(title) }]
+      : [];
+  });
+  const links = anchors.map((anchor) => anchor.url);
+  const text = visibleText(html);
+  if (!text) throw sourceFailure("empty", "官方頁沒有可讀正文");
+  if (
+    /<title[^>]*>\s*(?:just a moment|access denied|attention required|verify you are human)/i.test(
+      html,
+    )
+  )
+    throw sourceFailure("blocked", "官方頁要求人機驗證");
+  if (
+    /<input\b[^>]*type=["']password["']/i.test(html) &&
+    !/(?:race date|賽事日期|比賽日期)/i.test(text)
+  )
+    throw sourceFailure("login", "官方頁需要登入");
+  return {
+    url: initial,
+    finalUrl: url.href,
+    anchors,
+    text: text + "\n" + [...new Set(links)].join("\n"),
+    digest: createHash("sha256").update(html).digest("hex"),
+  };
 }
 
 export function visibleText(html) {
@@ -514,4 +592,34 @@ export function extractRegistration(race, group, channel, page, url, now = Date.
       observations.registrationUrl = { value: channel.registrationUrl, quote: evidence.quote };
   }
   return observations;
+}
+
+export async function readOfficialCourseAsset(value, request = fetch) {
+  const url = new URL(value);
+  if (
+    url.origin !== "https://resources.hkmarathon.com" ||
+    url.username ||
+    url.password ||
+    !/\.(?:pdf|jpg|jpeg|png|webp)$/i.test(url.pathname)
+  )
+    throw sourceFailure("unsupported", "未支援嘅官方路線圖資產");
+  const response = await request(url, { redirect: "error", signal: AbortSignal.timeout(15000) });
+  const contentType = response.headers.get("content-type")?.split(";")[0]?.trim();
+  if (
+    !response.ok ||
+    !response.body ||
+    !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(contentType)
+  ) {
+    await response.body?.cancel();
+    throw sourceFailure("unverified", "未能核對官方圖檔版本");
+  }
+  const hash = createHash("sha256");
+  let bytes = 0;
+  for await (const chunk of response.body) {
+    bytes += chunk.length;
+    if (bytes > 20_000_000) throw sourceFailure("unsupported", "官方圖檔超出讀取限制");
+    hash.update(chunk);
+  }
+  if (!bytes) throw sourceFailure("empty", "官方圖檔無內容");
+  return hash.digest("hex");
 }

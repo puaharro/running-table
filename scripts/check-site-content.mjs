@@ -5,9 +5,10 @@ import {
   checkContent,
   contentTargets,
   checkRuntimeRunnerCopy,
+  checkScoredRunnerCopy,
   englishRunnerTopics,
 } from "./site-qa/content.mjs";
-import { runtimeTargets } from "./site-qa/runtime-targets.mjs";
+import { runtimeTargets, scoredTargets } from "./site-qa/runtime-targets.mjs";
 
 export function options(args) {
   if (args.includes("--help")) return null;
@@ -72,23 +73,28 @@ export async function run(args) {
   }
   if (config.target) {
     const { raceId, year, groupId, revision } = config.target;
-    const target = runtimeTargets().find(
+    const targets = [...runtimeTargets(), ...scoredTargets()].filter(
       (entry) =>
         entry.raceId === raceId &&
         entry.year === year &&
         entry.groupId === groupId &&
         entry.copy.revision === revision,
     );
-    if (!target)
+    if (!targets.length)
       throw Error("No selected CMS copy matches this race, edition, group and revision.");
-    for (const locale of ["", "en"]) {
-      const path = locale ? "/en" + target.urlPath : target.urlPath;
-      checkRuntimeRunnerCopy(
-        await loadPage(path),
-        target.copy,
-        locale ? englishRunnerTopics : undefined,
-        target,
-      );
+    for (const target of targets) {
+      for (const locale of ["", "/en"]) {
+        const html = await loadPage(locale + target.urlPath);
+        if (target.anchor)
+          checkScoredRunnerCopy(html, await loadPage(locale + "/ratings/"), target, !!locale);
+        else
+          checkRuntimeRunnerCopy(
+            html,
+            target.copy,
+            locale ? englishRunnerTopics : undefined,
+            target,
+          );
+      }
     }
     console.log(`PASS ${raceId} · ${year} · ${groupId} · v${revision} (ZH/EN)`);
     return;
@@ -105,6 +111,19 @@ export async function run(args) {
       failed = true;
       console.error(`FAIL ${target.raceId}: ${error.message.split("\n")[0]}`);
     }
+  }
+  for (const target of scoredTargets()) {
+    for (const locale of ["", "/en"]) {
+      checkScoredRunnerCopy(
+        await loadPage(locale + target.urlPath),
+        await loadPage(locale + "/ratings/"),
+        target,
+        !!locale,
+      );
+    }
+    console.log(
+      `PASS ${target.raceId} · ${target.year} · ${target.groupId} · v${target.copy.revision} (ZH/EN)`,
+    );
   }
   if (failed)
     throw new Error("Content verification incomplete/failed. This is not approval to publish.");

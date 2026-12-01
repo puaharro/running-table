@@ -38,7 +38,7 @@ export class EditorialJobs {
     return JSON.parse(row.payload);
   }
 
-  start(input) {
+  start(input, { round, nested = false } = {}) {
     if (!input || typeof input !== "object") fail("請指定工作。");
     let { step, race_id, year, group } = input;
     if (!["scan", "details", "research", "assessment"].includes(step)) fail("請選擇工作。");
@@ -60,7 +60,9 @@ export class EditorialJobs {
         group = race.groups.find((item) => item.id === group)?.name ?? group;
       }
     }
-    const scope = { step, race_id, year, group };
+    if (round !== undefined && (step !== "research" || ![2, 7].includes(round)))
+      fail("賽後研究輪次無效。");
+    const scope = { step, race_id, year, group, ...(round ? { round } : {}) };
     const id = createHash("sha256").update(JSON.stringify(scope)).digest("hex");
     const row = this.db.prepare("SELECT payload FROM editorial_jobs WHERE id=?").get(id);
     const current = row && JSON.parse(row.payload);
@@ -73,7 +75,7 @@ export class EditorialJobs {
       items: [],
       note: "",
     };
-    return this.write(job, current?.revision ?? 0);
+    return round && current ? current : this.write(job, current?.revision ?? 0, { nested });
   }
 
   update(input, { nested = false } = {}) {

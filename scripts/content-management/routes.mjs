@@ -1,3 +1,4 @@
+import { ResearchBridge } from "./research-bridge.mjs";
 import { catalogSelection } from "./catalog-release.mjs";
 import { scoredSelection } from "./scored-release.mjs";
 import { renderPublicSelection } from "./public-selection-view.mjs";
@@ -19,7 +20,10 @@ import { renderProposals } from "./proposal-view.mjs";
 import { materials, importMaterials, draftFromMaterials, privateBackup } from "./materials.mjs";
 import { renderMaterials } from "./views.mjs";
 import { ReviewError } from "../threads/review-store.mjs";
-import { renderRaces, renderDrafts } from "./views.mjs";
+import { GitHubMonitor } from "../race-monitoring/github.mjs";
+import { MonitoringStore } from "../race-monitoring/store.mjs";
+import { monitoringDetail, monitoringScript } from "../race-monitoring/view.mjs";
+import { shell, renderRaces, renderDrafts } from "./views.mjs";
 
 // Called behind the manual server's Host/Origin/token and JSON checks.
 export async function serveContent({
@@ -39,6 +43,59 @@ export async function serveContent({
       .end(JSON.stringify(body));
   const html = (body) =>
     response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(body);
+  if (request.method === "POST" && url.pathname === "/api/content/research/prepare-materials") {
+    const input = await readBody(request);
+    json(new ResearchBridge(content, store, reviews).prepare(input));
+    return true;
+  }
+  if (request.method === "GET" && url.pathname === "/race-monitoring") {
+    html(
+      shell(
+        "races",
+        content.mode,
+        token,
+        monitoringDetail(content, url.searchParams),
+        monitoringScript,
+      ),
+    );
+    return true;
+  }
+  if (request.method === "POST" && url.pathname.startsWith("/api/content/monitoring/")) {
+    const input = await readBody(request);
+    const monitor = new MonitoringStore(content);
+    const command = url.pathname.split("/").at(-1);
+    if (command === "decide") json(monitor.decide(input));
+    else if (command === "match") json(monitor.match(input));
+    else {
+      if (content.mode !== "manual") throw new ReviewError(403, "示範工作只供測試。");
+      try {
+        if (command === "sync")
+          json(
+            await monitor.sync(
+              new GitHubMonitor(
+                process.env.RACE_MONITOR_HISTORY_REPO,
+                process.env.RACE_MONITOR_HISTORY_TOKEN,
+              ),
+            ),
+          );
+        else if (command === "submit")
+          json(
+            await monitor.submit(
+              new GitHubMonitor(
+                process.env.RACE_MONITOR_PUBLIC_REPO ?? "puaharro/running-table",
+                process.env.RACE_MONITOR_PUBLIC_TOKEN,
+              ),
+              input.key,
+            ),
+          );
+        else throw new ReviewError(404, "找不到巡查操作。");
+      } catch (error) {
+        if (error instanceof ReviewError) throw error;
+        throw new ReviewError(503, "巡查同步或提交失敗，請核對設定後重試。");
+      }
+    }
+    return true;
+  }
   if (request.method === "POST" && url.pathname === "/api/content/registration/decide") {
     json(new RegistrationReview(content).decide(await readBody(request)));
     return true;

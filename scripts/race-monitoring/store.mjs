@@ -1,0 +1,352 @@
+import { queuePostRaceResearch } from "./research-jobs.mjs";
+import { ReviewError } from "../threads/review-store.mjs";
+import { publicHash } from "../../src/lib/cms-runtime-schema.mjs";
+import { fieldKey, sameValue } from "./scan.mjs";
+import { publicationResult, submitProposal, suggestionId } from "./publish.mjs";
+
+const fail = (message, status = 400) => {
+  throw new ReviewError(status, message);
+};
+const bounded = (value, limit) => typeof value === "string" && value.length <= limit;
+const iso = (value) => bounded(value, 32) && Number.isFinite(Date.parse(value));
+const id = (value) => bounded(value, 150) && /^[\w.-]+$/.test(value);
+const safeUrl = (value) => {
+  if (!bounded(value, 2000) || !URL.canParse(value)) return false;
+  const url = new URL(value);
+  return url.protocol === "https:" && !url.username && !url.password && !url.port;
+};
+const sourceStates = new Set([
+  "read",
+  "login",
+  "blocked",
+  "missing",
+  "rate-limited",
+  "network",
+  "unsupported",
+  "empty",
+]);
+const rowStates = new Set([
+  ...sourceStates,
+  "same",
+  "change",
+  "unverified",
+  "conflict",
+  "not-found",
+  "announced-later",
+  "past-edition",
+]);
+function validateRow(row) {
+  if (
+    !row ||
+    !id(row.editionId) ||
+    !Number.isInteger(row.year) ||
+    row.year < 1900 ||
+    row.year > 2200 ||
+    !bounded(row.raceName, 240) ||
+    !(row.groupId === null || id(row.groupId)) ||
+    !bounded(row.groupName, 240) ||
+    !(row.channelId === null || id(row.channelId)) ||
+    !bounded(row.channelName, 240) ||
+    !id(row.field) ||
+    row.key !== fieldKey(row) ||
+    !rowStates.has(row.status) ||
+    !Array.isArray(row.evidence) ||
+    row.evidence.length > 20 ||
+    row.evidence.some(
+      (entry) =>
+        !safeUrl(entry?.url) ||
+        !bounded(entry?.quote, 4000) ||
+        !iso(entry.checkedAt) ||
+        [entry.historicalUrl, entry.unverifiedAssetUrl].some(
+          (link) => link !== undefined && !safeUrl(link),
+        ),
+    ) ||
+    !Array.isArray(row.sources) ||
+    row.sources.length > 20 ||
+    row.sources.some(
+      (entry) =>
+        !sourceStates.has(entry?.status) ||
+        !(entry.url === null || safeUrl(entry.url)) ||
+        !iso(entry.checkedAt),
+    )
+  )
+    fail("私人巡查欄位記錄格式無效");
+  if (JSON.stringify(row).length > 64000) fail("私人巡查欄位記錄過大");
+}
+
+export class MonitoringStore {
+  constructor(content) {
+    this.content = content;
+    this.db = content.db;
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS monitoring_events(path TEXT PRIMARY KEY, payload TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS monitoring_rows(key TEXT PRIMARY KEY, payload TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS monitoring_decisions(key TEXT PRIMARY KEY, payload TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS monitoring_decision_history(id INTEGER PRIMARY KEY, key TEXT NOT NULL, payload TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS monitoring_publications(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS monitoring_matches(candidate TEXT PRIMARY KEY, edition TEXT NOT NULL UNIQUE);
+      CREATE TABLE IF NOT EXISTS monitoring_sync(id INTEGER PRIMARY KEY CHECK(id=1), at TEXT NOT NULL);
+    `);
+  }
+
+  transaction(work) {
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      const result = work();
+      this.db.exec("COMMIT");
+      return result;
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  get(key) {
+    const entry = this.db.prepare("SELECT payload FROM monitoring_rows WHERE key=?").get(key);
+    if (!entry) fail("找不到巡查欄位", 404);
+    return JSON.parse(entry.payload);
+  }
+
+  records() {
+    return this.db
+      .prepare("SELECT payload FROM monitoring_rows")
+      .all()
+      .map((entry) => JSON.parse(entry.payload));
+  }
+
+  lastSync() {
+    return this.db.prepare("SELECT at FROM monitoring_sync WHERE id=1").get()?.at ?? null;
+  }
+
+  decision(key) {
+    const entry = this.db.prepare("SELECT payload FROM monitoring_decisions WHERE key=?").get(key);
+    return entry ? JSON.parse(entry.payload) : null;
+  }
+
+  publication(row) {
+    const entry = this.db
+      .prepare("SELECT payload FROM monitoring_publications WHERE id=?")
+      .get(suggestionId(row));
+    return entry ? JSON.parse(entry.payload).result : null;
+  }
+
+  history(key) {
+    return this.db
+      .prepare("SELECT payload FROM monitoring_events ORDER BY path DESC")
+      .all()
+      .map((entry) => JSON.parse(entry.payload))
+      .filter((event) => (event.payload?.rows ?? [event.row]).some((row) => row?.key === key))
+      .map((event) =>
+        event.kind === "run"
+          ? { at: event.payload.at, row: event.payload.rows.find((row) => row.key === key) }
+          : { row: event.row, result: event.result },
+      );
+  }
+
+  matches() {
+    return new Map(
+      this.db
+        .prepare("SELECT candidate,edition FROM monitoring_matches")
+        .all()
+        .map(({ candidate, edition }) => [candidate, edition]),
+    );
+  }
+
+  match({ candidate, edition, actor, reason }) {
+    if (
+      !id(candidate) ||
+      !id(edition) ||
+      !this.records().some(
+        (row) =>
+          row.editionId === candidate &&
+          row.candidateEdition &&
+          this.content.baseCatalog.some(
+            (race) => race.id === edition && Number(race.date.slice(0, 4)) === row.year,
+          ),
+      )
+    )
+      fail("候選屆次同正式賽事年份必須相符");
+    if (!bounded(actor, 120) || !actor.trim() || !bounded(reason, 2000) || !reason.trim())
+      fail("請填操作者同配對原因");
+    return this.transaction(() => {
+      this.db.prepare("INSERT INTO monitoring_matches VALUES(?,?)").run(candidate, edition);
+      this.db
+        .prepare("INSERT INTO monitoring_decision_history(key,payload) VALUES(?,?)")
+        .run(candidate, JSON.stringify({ edition, actor, reason, at: new Date().toISOString() }));
+      return { candidate, edition };
+    });
+  }
+
+  saveResult(row, result) {
+    const fingerprint = suggestionId(row);
+    const previous = this.publication(row);
+    if (
+      ["merged", "closed", "not-adopted"].includes(previous?.state) &&
+      !["merged", "closed", "not-adopted"].includes(result.state)
+    )
+      return;
+    this.db
+      .prepare(
+        `INSERT INTO monitoring_publications VALUES(?,?)
+      ON CONFLICT(id) DO UPDATE SET payload=excluded.payload`,
+      )
+      .run(fingerprint, JSON.stringify({ row, result }));
+  }
+
+  ingest(path, event) {
+    if (!bounded(path, 240) || !/^race-monitoring\/v1\/\d{4}-\d{2}\/[-\w.]+\.json$/.test(path))
+      fail("私人巡查記錄路徑無效");
+    return this.transaction(() => {
+      if (this.db.prepare("SELECT 1 FROM monitoring_events WHERE path=?").get(path)) return false;
+      if (event?.kind === "run") {
+        const run = event.payload;
+        if (
+          run?.version !== 1 ||
+          !id(run.id) ||
+          !iso(run.at) ||
+          !Array.isArray(run.rows) ||
+          run.rows.length > 3000 ||
+          !Array.isArray(run.attempts) ||
+          run.attempts.length > 600
+        )
+          fail("私人巡查執行記錄格式無效");
+        queuePostRaceResearch(this.content, run.at);
+        for (const row of run.rows) {
+          validateRow(row);
+          const prior = this.db
+            .prepare("SELECT payload FROM monitoring_rows WHERE key=?")
+            .get(row.key);
+          const old = prior ? JSON.parse(prior.payload) : null;
+          if (old && old.at > run.at) continue;
+          const lastVerified = ["change", "same"].includes(row.status)
+            ? { value: row.candidate, at: row.evidence[0]?.checkedAt ?? run.at }
+            : (old?.lastVerified ?? null);
+          this.db
+            .prepare(
+              `INSERT INTO monitoring_rows VALUES(?,?)
+            ON CONFLICT(key) DO UPDATE SET payload=excluded.payload`,
+            )
+            .run(row.key, JSON.stringify({ ...row, at: run.at, lastVerified }));
+        }
+      } else if (event?.kind === "publication") {
+        validateRow(event.row);
+        if (
+          !bounded(event.result?.state, 60) ||
+          (event.result.number !== undefined &&
+            (!Number.isSafeInteger(event.result.number) || event.result.number < 1))
+        )
+          fail("私人 PR 記錄格式無效");
+        this.saveResult(event.row, event.result);
+      } else fail("私人巡查記錄類型無效");
+      this.db.prepare("INSERT INTO monitoring_events VALUES(?,?)").run(path, JSON.stringify(event));
+      return true;
+    });
+  }
+
+  async sync(journal) {
+    const existing = new Set(
+      this.db
+        .prepare("SELECT path FROM monitoring_events")
+        .all()
+        .map(({ path }) => path),
+    );
+    let imported = 0;
+    const files = await journal.records();
+    for (const file of files) {
+      if (!existing.has(file.path) && this.ingest(file.path, await file.read())) imported++;
+    }
+    const at = new Date().toISOString();
+    this.db
+      .prepare(
+        `INSERT INTO monitoring_sync VALUES(1,?)
+      ON CONFLICT(id) DO UPDATE SET at=excluded.at`,
+      )
+      .run(at);
+    return { imported, at };
+  }
+
+  decide({ key, actor, reason, action, value, url, quote, publicEvidence, reviewAt }) {
+    if (
+      !id(key) ||
+      !bounded(actor, 120) ||
+      !actor.trim() ||
+      !bounded(reason, 2000) ||
+      !reason.trim() ||
+      !["evidence", "rejected", "not-applicable", "recheck", "unchanged"].includes(action)
+    )
+      fail("請填操作、操作者及原因");
+    const row = this.get(key);
+    const at = new Date().toISOString();
+    const decision = { action, actor, reason, at, basis: observationBasis(row) };
+    if (action === "recheck") {
+      if (!bounded(reviewAt, 10) || !/^\d{4}-\d{2}-\d{2}$/.test(reviewAt) || !iso(reviewAt))
+        fail("請填覆查日期");
+      decision.reviewAt = reviewAt;
+    }
+    if (action === "evidence" || action === "unchanged") {
+      if (
+        !safeUrl(url) ||
+        !bounded(quote, 4000) ||
+        !quote.trim() ||
+        value === undefined ||
+        JSON.stringify(value).length > 12000
+      )
+        fail("請提供候選值及 HTTPS 證據");
+      if (action === "unchanged" && !sameValue(row.previous, value)) fail("結案現值同已收錄值不符");
+      decision.evidence = { value, url, quote, checkedAt: at, public: publicEvidence === true };
+    }
+    return this.transaction(() => {
+      this.db
+        .prepare(
+          `INSERT INTO monitoring_decisions VALUES(?,?)
+        ON CONFLICT(key) DO UPDATE SET payload=excluded.payload`,
+        )
+        .run(key, JSON.stringify(decision));
+      this.db
+        .prepare("INSERT INTO monitoring_decision_history(key,payload) VALUES(?,?)")
+        .run(key, JSON.stringify(decision));
+      return decision;
+    });
+  }
+
+  async submit(api, key) {
+    if (this.content.mode !== "manual") fail("示範工作只供測試", 403);
+    const row = this.get(key);
+    const decision = this.decision(key);
+    if (decision?.action !== "evidence" || !decision.evidence.public)
+      fail("請先儲存可公開嘅官方補證");
+    const matched = this.matches().get(row.editionId);
+    const proposal = {
+      ...row,
+      candidate: decision.evidence.value,
+      evidence: [decision.evidence],
+      editionId: matched ?? row.editionId,
+    };
+    const existing = this.publication(proposal);
+    if (decision.basis !== observationBasis(row) && !existing)
+      fail("巡查依據已更新，請重新覆核", 409);
+    if (existing?.number) {
+      const resolved = await publicationResult(api, existing.number, proposal);
+      if (resolved) this.saveResult(proposal, resolved);
+      return resolved ?? existing;
+    }
+    this.saveResult(proposal, {
+      state: "pending",
+      basis: decision.basis,
+      main: existing?.main ?? null,
+      baseline: proposal.previous,
+    });
+    const result = await submitProposal(api, proposal);
+    this.saveResult(proposal, result);
+    return result;
+  }
+}
+
+export const observationBasis = (row) =>
+  publicHash([
+    row.previous,
+    row.candidate,
+    row.status,
+    row.evidence.map(({ value, url, quote, digest }) => [value, url, quote, digest]),
+    row.sources.map(({ url, status }) => [url, status]),
+  ]);

@@ -203,3 +203,46 @@ export function checkContent(html, record) {
     topics: 5,
   };
 }
+
+export function checkScoredRunnerCopy(html, ratings, { copy, anchor, urlPath }, english) {
+  const hasId = (tag) => tag.includes(` id="${anchor}"`);
+  const root = only(elements(html, "details", hasId), "five-score edition and group");
+  const opening = root.slice(0, root.indexOf(">"));
+  for (const [attribute, value] of Object.entries({
+    "race-id": copy.raceId,
+    edition: copy.year,
+    "group-id": copy.groupId,
+    "copy-revision": copy.revision,
+    "copy-hash": copy.selectionHash,
+  }))
+    assert.ok(opening.includes(` data-${attribute}="${value}"`), "Wrong score " + attribute);
+  const account = only(
+    elements(root, "div", (tag) => tag.includes("data-scored-account")),
+    "account",
+  );
+  checkRunnerTopics(account, copy.sections, english ? englishRunnerTopics : undefined);
+  const scores = only(
+    elements(root, "div", (tag) => tag.includes("data-score-details")),
+    "scores",
+  );
+  const topics = elements(scores, "details", hasClass("experience-topic"));
+  assert.equal(topics.length, 5, "missing scores");
+  copy.assessment.items.forEach((item, i) => {
+    const score = item.score === null ? (english ? "Unrated" : "未評") : `${item.score} / 5`;
+    assert.equal(
+      plain(only(elements(topics[i], "summary"), "score summary")),
+      (english ? englishRunnerTopics[i] : item.topic) + " · " + score,
+    );
+    const paragraphs = elements(topics[i], "p").map(plain);
+    assert.deepEqual(paragraphs.slice(0, 2), [item.reason, item.limitations]);
+    assert.deepEqual(
+      [...topics[i].matchAll(/href="([^"]+)"/g)].map((match) => decode(match[1])),
+      item.urls,
+    );
+  });
+  const href = (english ? "/en" : "") + urlPath + "#" + anchor;
+  only(
+    elements(ratings, "a", (tag) => tag.includes(` href="${href}"`)),
+    "ratings index link",
+  );
+}

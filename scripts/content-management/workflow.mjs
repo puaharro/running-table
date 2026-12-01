@@ -1,4 +1,4 @@
-import { scopedMaterials, validateAssessment } from "./editorial-data.mjs";
+import { assessmentMaterials, scopedMaterials, validateAssessment } from "./editorial-data.mjs";
 import { researchBasis, draftBasisStatus } from "./research-state.mjs";
 import { materials } from "./materials.mjs";
 import { isIP } from "node:net";
@@ -183,9 +183,9 @@ export class Workflow {
   }
   assessmentBasis(data) {
     return digest(
-      scopedMaterials(this.content, data)
-        .map((item) => item.id)
-        .sort(),
+      assessmentMaterials(this.content, data)
+        .map((item) => item.review)
+        .sort((a, b) => a.material_id.localeCompare(b.material_id)),
     );
   }
   websiteAssessment(data) {

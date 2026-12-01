@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
-import { validateRuntimeRecord } from "../../src/lib/cms-runtime-schema.mjs";
+import {
+  validateRuntimeRecord,
+  validateScoredSelection,
+} from "../../src/lib/cms-runtime-schema.mjs";
 
 const json = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 
@@ -17,5 +20,28 @@ export function runtimeTargets() {
       throw Error("Invalid CMS content path");
     const copy = validateRuntimeRecord(json("../../content/" + pin.file), pin, raceId, year);
     return { raceId, year, groupId, copy, urlPath: `/races/${year}/${race.slug}/` };
+  });
+}
+
+export function scoredTargets() {
+  const catalog = json("../../src/data/catalog.json");
+  const keys = new Set();
+  return json("../../content/cms-runtime/selected-scored.json").map((item) => {
+    const copy = validateScoredSelection(item);
+    const { raceId, year, groupId } = copy;
+    const race = catalog.find((entry) => entry.id === raceId && entry.publication === "published");
+    const routeYear = Number(race?.date.slice(0, 4));
+    const key = JSON.stringify([raceId, year, groupId]);
+    if (!race?.groups.some((group) => group.id === groupId) || year > routeYear || keys.has(key))
+      throw Error("Invalid or duplicate five-score scope: " + key);
+    keys.add(key);
+    return {
+      raceId,
+      year,
+      groupId,
+      copy,
+      urlPath: `/races/${routeYear}/${race.slug}/`,
+      anchor: `scored-${groupId}-${year}`,
+    };
   });
 }

@@ -1,3 +1,4 @@
+import { englishRaceTerm } from "@/lib/race-terms.en";
 import { scoredRunnerCopies } from "@/lib/runner-copy";
 import { RunnerAccountTopics } from "./runner-account-topics";
 import { publishedRaceExperience, publishedReviewsForGroup } from "@/lib/published-race-experience";
@@ -193,6 +194,9 @@ export function RaceExperienceSections({
                     open={i === 0}
                     name={`scored-${group.id}`}
                     id={`scored-${group.id}-${copy.year}`}
+                    data-race-id={race.id}
+                    data-edition={copy.year}
+                    data-group-id={copy.groupId}
                     data-copy-revision={copy.revision}
                     data-copy-hash={copy.selectionHash}
                   >
@@ -202,13 +206,15 @@ export function RaceExperienceSections({
                     {copy.year < Number(currentYear) && (
                       <p className="review-edition-note">{t("往屆體驗", "Past edition")}</p>
                     )}
-                    <RunnerAccountTopics sections={copy.sections} english={english} />
-                    <div className="experience-topics">
+                    <div data-scored-account>
+                      <RunnerAccountTopics sections={copy.sections} english={english} />
+                    </div>
+                    <div className="experience-topics" data-score-details>
                       <h4>{t("五項評分", "Five scores")}</h4>
                       {copy.assessment.items.map((item) => (
                         <details key={item.topic} className="experience-topic">
                           <summary>
-                            {item.topic} ·{" "}
+                            {englishRaceTerm(item.topic, english)} ·{" "}
                             {item.score === null ? t("未評", "Unrated") : `${item.score} / 5`}
                           </summary>
                           <p>{item.reason}</p>

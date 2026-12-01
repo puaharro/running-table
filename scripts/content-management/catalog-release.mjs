@@ -33,7 +33,16 @@ const categories = {
       "charityEntry",
       "enquiryLinks",
     ],
-    group: ["name", "distanceKm", "venue", "region", "startTime", "limit", "charityEntry"],
+    group: [
+      "name",
+      "distanceKm",
+      "venue",
+      "region",
+      "startTime",
+      "limit",
+      "charityEntry",
+      "course",
+    ],
     channel: [
       "price",
       "currency",
@@ -61,7 +70,7 @@ const today = () =>
   }).format(new Date());
 
 let validator;
-async function validateCatalog(catalog) {
+export async function validateCatalog(catalog) {
   if (!validator) {
     const hook = registerHooks({
       resolve(specifier, context, next) {
@@ -97,7 +106,7 @@ function newValue(target, field, after) {
   if (
     typeof target[field] === "number" ||
     ["distanceKm", "price"].includes(field) ||
-    ["announcement", "highlights", "charityEntry", "enquiryLinks"].includes(field)
+    ["announcement", "highlights", "charityEntry", "enquiryLinks", "course"].includes(field)
   ) {
     try {
       return JSON.parse(after);
@@ -146,7 +155,7 @@ const listingKeys = new Set(
   ),
 );
 const groupKeys = new Set(
-  "id name distanceKm date endDate limit startTime region venue sourceIds channels charityEntry ratingEvidence".split(
+  "id name distanceKm date endDate limit startTime region venue sourceIds channels charityEntry ratingEvidence course".split(
     " ",
   ),
 );
@@ -193,7 +202,7 @@ function checkListing(listing) {
     publicObject(listing.announcement, new Set(["kind", "summary", "sourceId"]));
 }
 
-function applyFinding(catalog, job, item, listing) {
+export function applyFinding(catalog, job, item, listing) {
   if (item.field === "new_race") {
     if (
       job.step !== "scan" ||

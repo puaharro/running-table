@@ -1,4 +1,4 @@
-import { cleanReport } from "../threads/clean.mjs";
+import { cleanReport, researchPresetForRace } from "../threads/clean.mjs";
 import { materials } from "./materials.mjs";
 import { ReviewError } from "../threads/review-store.mjs";
 const fail = (status, message) => {
@@ -44,12 +44,7 @@ export class ResearchBridge {
     const all = new Map(materials(this.content).map((m) => [m.id, m]));
     const selected = ids.map((id) => all.get(id) ?? fail(404, "找不到私人材料。"));
     const imported = selected.map((m) => {
-      const preset =
-        m.race_id === "hzmb-half-marathon-2026"
-          ? "hzmb-half"
-          : m.race_id === "standard-chartered-hk-marathon-2027"
-            ? "hk-marathon"
-            : `catalog:${m.race_id}`;
+      const preset = researchPresetForRace(m.race_id);
       // Root-only local observations retain multiple excerpts of one source. They are
       // never invented platform comment IDs, authors, or independent runner votes.
       const record = this.store.import({

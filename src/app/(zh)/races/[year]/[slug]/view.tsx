@@ -1,3 +1,4 @@
+import { OfficialRaceCourse } from "@/components/official-race-course";
 import { RaceDataText } from "@/components/race-data-text";
 import { englishRaceTerm } from "@/lib/race-terms.en";
 import { englishDate, englishTimestamp, language, localPath } from "@/lib/english-races";
@@ -63,6 +64,14 @@ export default async function RacePage({ params, english = false }: Props & { en
   const chapters = [
     { id: "race-about", label: t("賽事概覽", "Race overview") },
     { id: "registration-groups", label: t("組別及報名", "Categories and entry") },
+    ...(race.groups.some((group) => group.course)
+      ? [
+          {
+            id: "official-course",
+            label: t("官方路線及沿途設施", "Official course and facilities"),
+          },
+        ]
+      : []),
     ...experience.chapters,
     { id: "race-transport", label: t("交通及集合", "Transport and assembly") },
     { id: "race-sources", label: t("資料來源", "Sources") },
@@ -236,6 +245,7 @@ export default async function RacePage({ params, english = false }: Props & { en
                 />
               </div>
             </section>
+            <OfficialRaceCourse race={race} english={english} />
             <RaceExperienceSections race={race} english={english} experience={experience} />
             <AdSlot />
             {!!race.enquiryLinks?.length && (

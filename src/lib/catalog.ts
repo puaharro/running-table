@@ -1,3 +1,4 @@
+import { validCourseDetails } from "./course-details";
 import { hongKongToday, validDate } from "./races";
 import { registrationSoldOutSource } from "./registration-sold-out.mjs";
 import { registrationFormOmissionSource } from "./registration-availability.mjs";
@@ -147,6 +148,8 @@ export function assertCatalog(input: unknown): asserts input is Race[] {
       if (!group.sourceIds?.length || group.sourceIds.some((id) => !sourceIds.has(id)))
         fail(group.id, "missing source references");
       if (group.startTime && !validTimestamp(group.startTime)) fail(group.id, "invalid timestamp");
+      if (group.course !== undefined && !validCourseDetails(group.course))
+        fail(group.id, "invalid official course details");
       const rating = group.ratingEvidence;
       if (rating !== undefined) {
         if (

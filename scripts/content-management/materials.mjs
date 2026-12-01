@@ -123,8 +123,12 @@ export function draftFromMaterials(content, input) {
     material_ids: rows.map((r) => r.id),
   });
 }
-export async function privateBackup({ content, store, reviews }) {
-  const root = fileURLToPath(new URL("../../.editorial-private/backups/", import.meta.url));
+export async function privateBackup({
+  content,
+  store,
+  reviews,
+  root = fileURLToPath(new URL("../../.editorial-private/backups/", import.meta.url)),
+}) {
   mkdirSync(root, { recursive: true, mode: 0o700 });
   chmodSync(root, 0o700);
   const dir = join(root, randomUUID());

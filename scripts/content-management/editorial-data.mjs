@@ -1,3 +1,4 @@
+import { researchBasis } from "./research-state.mjs";
 import { materials } from "./materials.mjs";
 import { ReviewError } from "../threads/review-store.mjs";
 
@@ -19,13 +20,24 @@ export function scopedMaterials(content, { race_id, year, group }) {
   );
 }
 
+export function assessmentMaterials(content, scope) {
+  const rows = scopedMaterials(content, scope);
+  const decisions = new Map(
+    researchBasis(
+      content,
+      rows.map((row) => row.id),
+    ).map((entry) => [entry.material_id, entry]),
+  );
+  return rows.map((row) => ({ ...row, review: decisions.get(row.id) }));
+}
+
 export function validateAssessment(content, data, topics, exact, validateUrl) {
   exact(data, ["race_id", "year", "group", "items"]);
   if (typeof data.group !== "string" || !data.group.trim() || data.group.length > 120)
     throw new ReviewError(400, "請指定組別。");
   if (!Array.isArray(data.items) || data.items.length !== topics.length)
     throw new ReviewError(400, "請填寫五項分析。");
-  const evidence = new Map(scopedMaterials(content, data).map((item) => [item.id, item]));
+  const evidence = new Map(assessmentMaterials(content, data).map((item) => [item.id, item]));
   return data.items.map((item, index) => {
     exact(item, ["topic", "score", "body", "reason", "limitations", "material_ids"]);
     if (
@@ -38,10 +50,16 @@ export function validateAssessment(content, data, topics, exact, validateUrl) {
       !Array.isArray(item.material_ids) ||
       item.material_ids.length > 30 ||
       new Set(item.material_ids).size !== item.material_ids.length ||
-      item.material_ids.some((id) => evidence.get(id)?.topic !== topicKeys[index]) ||
+      item.material_ids.some((id) => {
+        const source = evidence.get(id);
+        return source?.topic !== topicKeys[index] || source.review.decision !== "keep";
+      }) ||
       (item.score !== null && !item.material_ids.length)
     )
-      throw new ReviewError(400, "請核對分析內容、1–5 分及同屆同組同主題來源。證據不足請留未評。");
+      throw new ReviewError(
+        400,
+        "請核對分析內容、1–5 分及獲保留嘅同屆同組同主題來源。證據不足請留未評。",
+      );
     return {
       ...item,
       urls: [...new Set(item.material_ids.map((id) => validateUrl(evidence.get(id).url)))],

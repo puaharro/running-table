@@ -34,13 +34,20 @@ export const PRESETS = {
   },
 };
 export const RESEARCH_PRESETS = { ...PRESETS };
+const catalogPresets = {
+  "hzmb-half-marathon-2026": "hzmb-half",
+  "standard-chartered-hk-marathon-2027": "hk-marathon",
+  "mizuno-hk-run-fest-2026": "mizuno-run-fest",
+};
+export function researchPresetForRace(raceId) {
+  return catalogPresets[raceId] ?? (Object.hasOwn(PRESETS, raceId) ? raceId : `catalog:${raceId}`);
+}
 // A catalogue target never proves that a historical edition exists.
 const catalog = JSON.parse(
   readFileSync(new URL("../../src/data/catalog.json", import.meta.url), "utf8"),
 );
 for (const race of catalog) {
-  if (["hzmb-half-marathon-2026", "standard-chartered-hk-marathon-2027"].includes(race.id))
-    continue;
+  if (Object.hasOwn(catalogPresets, race.id)) continue;
   const strip = (v) => v.replace(/\s*20\d{2}\s*/g, "").trim();
   const name = strip(race.name);
   if (Object.values(PRESETS).some((p) => p.name === name)) continue;
