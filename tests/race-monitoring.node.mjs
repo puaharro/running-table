@@ -90,6 +90,7 @@ test("preview compares official values without state writes and retains an older
     { headers: { "content-type": "text/html" } },
   );
   const data = catalog();
+  delete data[0].groups[0].course;
   const before = JSON.stringify(data);
   const options = {
     raceId: id,
@@ -387,6 +388,7 @@ test("official structured data discovers new editions and scopes a sellout to th
 test("grouped edition submissions append independent fields and keep reviewer edits", async () => {
   const { submitEdition, suggestionId } = await import("../scripts/race-monitoring/publish.mjs");
   const base = catalog();
+  delete base[0].groups[0].course;
   const heads = new Map([["main", "root"]]);
   const snapshots = new Map([["root", base]]);
   const commits = new Map([["root", { message: "" }]]);
