@@ -7,7 +7,7 @@ import { language } from "@/lib/english-races";
 import { calendarRegistrationLabels } from "@/lib/list-registration";
 import { Icon } from "./ui";
 import { defaultFilters, filterError } from "@/lib/races";
-import { toggleDateShortcut, type DateShortcut } from "@/lib/filter-shortcuts";
+import { toggleDateShortcut, toggleDistanceTag, type DateShortcut } from "@/lib/filter-shortcuts";
 import {
   activeCalendarFilterCount,
   calendarFilterRelaxation,
@@ -224,6 +224,7 @@ export function RaceExplorer({
     distance: t("取消距離限制", "Remove distance filter"),
     themed: t("取消主題跑限制", "Remove themed race filter"),
     family: t("取消組別限制", "Remove category filter"),
+    youth: t("取消青少年組限制", "Remove youth category filter"),
     status: t("取消報名狀態限制", "Remove entry status filter"),
     channel: t("取消報名渠道限制", "Remove entry channel filter"),
     query: t("清除搜尋字詞", "Clear search"),
@@ -248,226 +249,235 @@ export function RaceExplorer({
           {t("全部賽事及往屆紀錄", "All races and past editions")}
         </a>
       </header>
-      <div className="calendar-search-bar" ref={searchBar}>
-        <label className="calendar-keyword">
-          <span className="sr-only">{t("搜尋賽事", "Search races")}</span>
-          <span className="search-box">
-            <Icon name="search" size={21} />
-            <input
-              type="search"
-              value={filters.q}
-              maxLength={200}
-              onChange={(e) => field("q", e.target.value)}
-              placeholder={t("賽事名或地點", "Race name or venue")}
-              enterKeyHint="search"
-            />
-          </span>
-        </label>
-        <button
-          type="button"
-          className="calendar-filter-toggle"
-          aria-haspopup="dialog"
-          aria-expanded={filtersExpanded}
-          aria-controls="calendar-filter-panel"
-          onClick={() => setFiltersExpanded(!filtersExpanded)}
-        >
-          <Icon name="filter" size={18} /> {t("篩選", "Filters")}
-          <span
-            className="calendar-filter-count"
-            data-empty={activeFilterCount === 0}
-            aria-hidden={activeFilterCount === 0}
-          >
-            {activeFilterCount}
-          </span>
-        </button>
-      </div>
-      <div className="calendar-workspace">
-        <RaceFilterPanel
-          english={english}
-          filters={filters}
-          now={now}
-          filtersExpanded={filtersExpanded}
-          filterCategory={filterCategory}
-          customDates={customDates}
-          error={error}
-          acceptingOnly={acceptingOnly}
-          optionCounts={optionCounts}
-          resultCount={results.length}
-          setFilterCategory={setFilterCategory}
-          setCustomDates={setCustomDates}
-          update={update}
-          field={field}
-          toggle={toggle}
-          quickDate={quickDate}
-          onDismiss={dismissFilters}
-          onReset={() => {
-            setFilterCategory(null);
-            setCustomDates(false);
-            changeSavedOnly(false, defaultFilters);
-          }}
-          onShowResults={() => {
-            window.requestAnimationFrame(() => {
-              resultsCount.current?.focus({ preventScroll: true });
-              document
-                .getElementById("results-toolbar")
-                ?.scrollIntoView({ block: "start", behavior: "instant" });
-            });
-          }}
-        />
-        <div className="calendar-results">
-          {error && !filtersExpanded && (
-            <p className="error-message" id="calendar-filter-error" role="alert">
-              {englishRaceTerm(error, english)}
-            </p>
-          )}
-          <div className="results-toolbar" id="results-toolbar" tabIndex={-1}>
-            <div
-              className="calendar-view-tabs"
-              role="group"
-              aria-label={t("賽事快捷篩選", "Quick race filters")}
-            >
-              <LayoutGroup>
-                {quickViews.map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    data-entry-status={key === "open" ? "open" : undefined}
-                    aria-pressed={selectedView === key}
-                    onClick={(event) => {
-                      setInstantQuickView(event.detail === 0);
-                      changeSavedOnly(key === "saved", {
-                        ...filters,
-                        view: key === "open" ? "upcoming" : key === "saved" ? "all" : key,
-                        statuses:
-                          key === "open"
-                            ? ["open"]
-                            : filters.statuses.filter((status) => status !== "open"),
-                      });
-                    }}
-                  >
-                    {selectedView === key && (
-                      <motion.span
-                        aria-hidden="true"
-                        className="calendar-view-indicator"
-                        layoutId={ready && !reduceMotion ? "calendar-view-indicator" : undefined}
-                        transition={{
-                          layout: instantQuickView
-                            ? { duration: 0 }
-                            : { type: "spring", stiffness: 480, damping: 32, mass: 0.65 },
-                        }}
-                      />
-                    )}
-                    <span className="calendar-view-label">{label}</span>
-                  </button>
-                ))}
-              </LayoutGroup>
-            </div>
-            <span
-              ref={resultsCount}
-              className="calendar-result-count"
-              tabIndex={-1}
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              {t("共 ", "")}
-              <strong>{results.length}</strong> {t("場", results.length === 1 ? "race" : "races")}
+      <div className="calendar-board">
+        <div className="calendar-search-bar" ref={searchBar}>
+          <label className="calendar-keyword">
+            <span className="sr-only">{t("搜尋賽事", "Search races")}</span>
+            <span className="search-box">
+              <Icon name="search" size={21} />
+              <input
+                type="search"
+                value={filters.q}
+                maxLength={200}
+                onChange={(e) => field("q", e.target.value)}
+                placeholder={t("賽事名或地點", "Race name or venue")}
+                enterKeyHint="search"
+              />
             </span>
-            <div className="results-actions">
-              <label className="calendar-sort">
-                <span>{t("排序", "Sort")}</span>
-                <select
-                  aria-label={t("排序方式", "Sort order")}
-                  value={filters.sort}
-                  onChange={(e) => field("sort", e.target.value as Filters["sort"])}
-                >
-                  <option value="date">{t("按比賽日期", "Race date")}</option>
-                  <option value="deadline">{t("按報名截止", "Entry deadline")}</option>
-                  <option value="recent">{t("按最近更新", "Recently updated")}</option>
-                </select>
-              </label>
-              <button
-                type="button"
-                className="share-button"
-                onClick={share}
-                data-copied={copyState === "copied"}
-              >
-                {copyState === "copied" ? (
-                  <>
-                    {t("已複製", "Copied")} <Icon name="check" size={16} />
-                  </>
-                ) : copyState === "manual" ? (
-                  t("請複製網址", "Copy the URL")
-                ) : (
-                  t("分享篩選 ↗", "Share filters ↗")
-                )}
-              </button>
-            </div>
-            {favorites.message && (
-              <p className="saved-note" role="status">
-                {favorites.message}
-              </p>
-            )}
-          </div>
-          <CalendarActiveFilters
-            english={english}
-            filters={filters}
-            onRemove={(patch) => {
-              if (patch.from === "" && patch.to === "") setCustomDates(false);
-              update({ ...filters, ...patch });
-              resultsCount.current?.focus({ preventScroll: true });
-            }}
-          />
-          <span className="sr-only" role="status">
-            {copyState === "copied"
-              ? t("已複製篩選連結", "Filter link copied")
-              : copyState === "manual"
-                ? t(
-                    "請複製瀏覽器網址，當中已保留篩選條件。",
-                    "Copy the address from your browser to share these filters.",
-                  )
-                : ""}
-          </span>
-          {!ready && (
-            <p className="sr-only">{t("正在載入你的篩選條件。", "Loading your filters.")}</p>
-          )}
-          <RaceResultsList
+          </label>
+          <button
+            type="button"
+            className="calendar-filter-toggle"
+            aria-haspopup="dialog"
+            aria-expanded={filtersExpanded}
+            aria-controls="calendar-filter-panel"
+            onClick={() => setFiltersExpanded(!filtersExpanded)}
+          >
+            <Icon name="filter" size={18} /> {t("篩選", "Filters")}
+            <span
+              className="calendar-filter-count"
+              data-empty={activeFilterCount === 0}
+              aria-hidden={activeFilterCount === 0}
+            >
+              {activeFilterCount}
+            </span>
+          </button>
+        </div>
+        <div className="calendar-workspace">
+          <RaceFilterPanel
             english={english}
             filters={filters}
             now={now}
-            ready={ready}
-            savedOnly={savedOnly}
-            highlightDeadlines={acceptingOnly && !savedOnly}
+            filtersExpanded={filtersExpanded}
+            filterCategory={filterCategory}
+            customDates={customDates}
             error={error}
-            noListedCountry={
-              filters.countries.length > 0 &&
-              !races.some((race) => filters.countries.includes(race.country ?? "香港"))
-            }
-            total={results.length}
-            pagination={pagination}
-            resultsPanel={resultsPanel}
-            relaxOption={
-              relaxOption && {
-                label: relaxLabels[relaxOption.kind],
-                onClick: () => {
-                  if (!relaxOption.next.from && !relaxOption.next.to) setCustomDates(false);
-                  update(relaxOption.next);
-                  resultsCount.current?.focus({ preventScroll: true });
-                },
-              }
-            }
-            onSort={(sort) => field("sort", sort)}
-            onOpenRace={rememberRacePosition}
-            onRemoveFavorite={savedOnly ? recordRemovedFavorite : undefined}
-            onViewAll={() => {
+            acceptingOnly={acceptingOnly}
+            optionCounts={optionCounts}
+            resultCount={results.length}
+            setFilterCategory={setFilterCategory}
+            setCustomDates={setCustomDates}
+            update={update}
+            field={field}
+            toggle={toggle}
+            quickDate={quickDate}
+            onDismiss={dismissFilters}
+            onReset={() => {
+              setFilterCategory(null);
               setCustomDates(false);
-              changeSavedOnly(false);
-              update({ ...defaultFilters, view: "all" });
-              resultsCount.current?.focus({ preventScroll: true });
+              changeSavedOnly(false, defaultFilters);
             }}
-            onOpenFilters={() => setFiltersExpanded(true)}
-            onChangePage={changePage}
+            onShowResults={() => {
+              window.requestAnimationFrame(() => {
+                resultsCount.current?.focus({ preventScroll: true });
+                document
+                  .getElementById("results-toolbar")
+                  ?.scrollIntoView({ block: "start", behavior: "instant" });
+              });
+            }}
           />
+          <div className="calendar-results">
+            {error && !filtersExpanded && (
+              <p className="error-message" id="calendar-filter-error" role="alert">
+                {englishRaceTerm(error, english)}
+              </p>
+            )}
+            <div className="results-toolbar" id="results-toolbar" tabIndex={-1}>
+              <div
+                className="calendar-view-tabs"
+                role="group"
+                aria-label={t("賽事快捷篩選", "Quick race filters")}
+              >
+                <LayoutGroup>
+                  {quickViews.map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      data-entry-status={key === "open" ? "open" : undefined}
+                      aria-pressed={selectedView === key}
+                      onClick={(event) => {
+                        setInstantQuickView(event.detail === 0);
+                        changeSavedOnly(key === "saved", {
+                          ...filters,
+                          view: key === "open" ? "upcoming" : key === "saved" ? "all" : key,
+                          statuses:
+                            key === "open"
+                              ? ["open"]
+                              : filters.statuses.filter((status) => status !== "open"),
+                        });
+                      }}
+                    >
+                      {selectedView === key && (
+                        <motion.span
+                          aria-hidden="true"
+                          className="calendar-view-indicator"
+                          layoutId={ready && !reduceMotion ? "calendar-view-indicator" : undefined}
+                          transition={{
+                            layout: instantQuickView
+                              ? { duration: 0 }
+                              : { type: "spring", stiffness: 480, damping: 32, mass: 0.65 },
+                          }}
+                        />
+                      )}
+                      <span className="calendar-view-label">{label}</span>
+                    </button>
+                  ))}
+                </LayoutGroup>
+              </div>
+              <span
+                ref={resultsCount}
+                className="calendar-result-count"
+                tabIndex={-1}
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                {t("共 ", "")}
+                <strong>{results.length}</strong> {t("場", results.length === 1 ? "race" : "races")}
+              </span>
+              <div className="results-actions">
+                <label className="calendar-sort">
+                  <span>{t("排序", "Sort")}</span>
+                  <select
+                    aria-label={t("排序方式", "Sort order")}
+                    value={filters.sort}
+                    onChange={(e) => field("sort", e.target.value as Filters["sort"])}
+                  >
+                    <option value="date">{t("按比賽日期", "Race date")}</option>
+                    <option value="deadline">{t("按報名截止", "Entry deadline")}</option>
+                    <option value="recent">{t("按最近更新", "Recently updated")}</option>
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="share-button"
+                  onClick={share}
+                  data-copied={copyState === "copied"}
+                >
+                  {copyState === "copied" ? (
+                    <>
+                      {t("已複製", "Copied")} <Icon name="check" size={16} />
+                    </>
+                  ) : copyState === "manual" ? (
+                    t("請複製網址", "Copy the URL")
+                  ) : (
+                    t("分享篩選 ↗", "Share filters ↗")
+                  )}
+                </button>
+              </div>
+              {favorites.message && (
+                <p className="saved-note" role="status">
+                  {favorites.message}
+                </p>
+              )}
+            </div>
+            <CalendarActiveFilters
+              english={english}
+              filters={filters}
+              onRemove={(patch) => {
+                if (patch.from === "" && patch.to === "") setCustomDates(false);
+                update({ ...filters, ...patch });
+                resultsCount.current?.focus({ preventScroll: true });
+              }}
+            />
+            <span className="sr-only" role="status">
+              {copyState === "copied"
+                ? t("已複製篩選連結", "Filter link copied")
+                : copyState === "manual"
+                  ? t(
+                      "請複製瀏覽器網址，當中已保留篩選條件。",
+                      "Copy the address from your browser to share these filters.",
+                    )
+                  : ""}
+            </span>
+            {!ready && (
+              <p className="sr-only">{t("正在載入你的篩選條件。", "Loading your filters.")}</p>
+            )}
+            <RaceResultsList
+              english={english}
+              filters={filters}
+              now={now}
+              ready={ready}
+              savedOnly={savedOnly}
+              highlightDeadlines={acceptingOnly && !savedOnly}
+              error={error}
+              noListedCountry={
+                filters.countries.length > 0 &&
+                !races.some((race) => filters.countries.includes(race.country ?? "香港"))
+              }
+              total={results.length}
+              pagination={pagination}
+              resultsPanel={resultsPanel}
+              relaxOption={
+                relaxOption && {
+                  label: relaxLabels[relaxOption.kind],
+                  onClick: () => {
+                    if (!relaxOption.next.from && !relaxOption.next.to) setCustomDates(false);
+                    update(relaxOption.next);
+                    resultsCount.current?.focus({ preventScroll: true });
+                  },
+                }
+              }
+              onSort={(sort) => field("sort", sort)}
+              onFilterDistance={(distance) => {
+                const focused = document.activeElement;
+                update(toggleDistanceTag(filters, distance));
+                window.requestAnimationFrame(() => {
+                  if (focused && !focused.isConnected) resultsCount.current?.focus();
+                });
+              }}
+              onOpenRace={rememberRacePosition}
+              onRemoveFavorite={savedOnly ? recordRemovedFavorite : undefined}
+              onViewAll={() => {
+                setCustomDates(false);
+                changeSavedOnly(false);
+                update({ ...defaultFilters, view: "all" });
+                resultsCount.current?.focus({ preventScroll: true });
+              }}
+              onOpenFilters={() => setFiltersExpanded(true)}
+              onChangePage={changePage}
+            />
+          </div>
         </div>
       </div>
       <span className="sr-only" role="status">

@@ -122,6 +122,7 @@ export interface Race {
 export interface Filters {
   q: string;
   family: boolean;
+  youth: boolean;
   themed: boolean;
   month: string;
   from: string;

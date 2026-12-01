@@ -4,12 +4,26 @@ import { defaultFilters, parseFilters, selectRaces, serializeFilters } from "./r
 import {
   dateShortcutIsActive,
   dateShortcutRange,
+  distanceTagIsActive,
   toggleDateShortcut,
   toggleDeadlineShortcut,
+  toggleDistanceTag,
   toggleFamilyShortcut,
   toggleOpenShortcut,
 } from "./filter-shortcuts";
 import type { Filters } from "./types";
+
+it("toggles preset and exact distance tags without clearing unrelated filters", () => {
+  const filters = { ...defaultFilters, regions: ["新界"], month: "12", youth: true };
+  for (const distance of ["5K", "4.5K"]) {
+    const selected = toggleDistanceTag(filters, distance);
+    const restored = parseFilters(new URLSearchParams(serializeFilters(selected)));
+    expect(distanceTagIsActive(restored, distance)).toBe(true);
+    expect(toggleDistanceTag(restored, distance)).toEqual(filters);
+  }
+  const multiple = { ...filters, distances: ["5K", "10K"] };
+  expect(toggleDistanceTag(multiple, "5K")).toEqual({ ...filters, distances: ["10K"] });
+});
 
 const now = "2026-10-27T12:00:00+08:00";
 const combined: Filters = {

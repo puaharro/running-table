@@ -51,7 +51,7 @@ it("keeps closed general and open charity separate, without claiming guaranteed 
   const race = fixture();
   expect(listRegistration(race, race.groups, now)).toEqual({
     primary: "接受報名",
-    secondary: "慈善報名 · 一般報名：已截止",
+    secondary: "慈善報名 · 一般公眾報名：已截止",
     status: "open",
   });
 });
@@ -87,7 +87,7 @@ it("keeps previously verified availability visible alongside closed channels", (
   race.groups[0].channels[1].registrationVerifiedAt = "2026-11-01T02:00:00Z";
   expect(listRegistration(race, race.groups, now)).toEqual({
     primary: "接受報名",
-    secondary: "慈善報名 · 一般報名：已截止",
+    secondary: "慈善報名 · 一般公眾報名：已截止",
     status: "open",
   });
 });

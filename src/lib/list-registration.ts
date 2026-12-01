@@ -19,6 +19,7 @@ import {
 } from "./types";
 
 export const calendarRegistrationLabels = { ...registrationLabels, open: "接受報名" };
+const calendarChannelLabels = { ...channelTypeLabels, general: "一般公眾報名" };
 
 export function listDeadline(race: Race, groups: RaceGroup[], now: Clock, english = false) {
   const candidates = groups.flatMap((group) =>
@@ -111,7 +112,7 @@ export function listRegistration(
   }
   if (!entries.length || entries.every((entry) => entry.status === "unknown"))
     return { primary: unverified, status: "unknown" };
-  const parts = Object.entries(english ? englishChannels : channelTypeLabels)
+  const parts = Object.entries(english ? englishChannels : calendarChannelLabels)
     .flatMap(([type, channel]) => {
       const statuses = new Set(
         entries.filter((entry) => entry.type === type).map((entry) => entry.status),

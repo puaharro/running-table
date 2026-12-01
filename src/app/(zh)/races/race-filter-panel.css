@@ -356,7 +356,8 @@
     position: relative;
     overflow: visible;
     background: var(--home-tint);
-    box-shadow: var(--elevation-raised);
+    border-color: transparent;
+    box-shadow: none;
   }
   .search-page aside #calendar-category-options:not([hidden]) {
     position: absolute;

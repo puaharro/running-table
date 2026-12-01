@@ -37,6 +37,14 @@
   line-height: 1.35;
   letter-spacing: -0.03em;
 }
+.calendar-board {
+  --calendar-controls-surface: color-mix(in srgb, var(--home-tint) 58%, var(--home-card));
+  padding: var(--space-5);
+  border: 1px solid var(--home-line);
+  border-radius: var(--radius-card);
+  background: var(--home-card);
+  box-shadow: var(--elevation-raised);
+}
 .calendar-search-bar {
   display: flex;
   align-items: flex-end;
@@ -98,8 +106,10 @@
   align-items: center;
   justify-content: start;
   gap: var(--space-2) var(--space-3);
-  padding: 0 0 var(--space-4);
-  border-bottom: 1px solid var(--home-line);
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  border-start-start-radius: var(--radius-control);
+  border-start-end-radius: var(--radius-control);
+  background: var(--calendar-controls-surface);
   scroll-margin-top: 160px;
 }
 .search-page .calendar-view-tabs {
@@ -107,7 +117,7 @@
   isolation: isolate;
   flex-wrap: nowrap;
   min-width: 0;
-  background: var(--home-tint);
+  background: var(--home-card);
   gap: 0;
   padding: var(--space-1);
   border-radius: 8px;
@@ -130,7 +140,9 @@
 .search-page .calendar-view-tabs button[aria-pressed="true"] {
   color: var(--home-action-pressed);
 }
-.search-page :is(.calendar-view-tabs, .engine-options .option-row) button[data-entry-status="open"] {
+.search-page
+  :is(.calendar-view-tabs, .engine-options .option-row)
+  button[data-entry-status="open"] {
   color: var(--status-open-text);
 }
 .calendar-view-indicator {
@@ -182,22 +194,28 @@
   color: var(--home-ink);
 }
 .calendar-active-filters {
+  --filter-chip-height: 36px;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
-  margin: 0 0 var(--space-2);
-  padding: 0;
+  align-items: flex-start;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  block-size: calc(var(--filter-chip-height) + var(--space-4));
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  background: var(--calendar-controls-surface);
   list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
 }
 .calendar-active-filters li {
-  max-width: 100%;
+  flex: none;
 }
 .calendar-active-filters button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 36px;
-  max-width: 100%;
+  min-height: var(--filter-chip-height);
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--action-primary);
   border-radius: 6px;
@@ -208,7 +226,7 @@
   font-weight: 600;
   text-align: start;
   cursor: pointer;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .calendar-active-filters button:hover {
   background: var(--home-accent);
@@ -218,10 +236,7 @@
 }
 @media (max-width: 767px) {
   .calendar-active-filters {
-    margin-block-start: var(--space-2);
-  }
-  .calendar-active-filters button {
-    min-height: 44px;
+    --filter-chip-height: 44px;
   }
 }
 .calendar-sort {
@@ -291,13 +306,13 @@
   color: inherit;
   border-radius: 2px;
 }
-.search-page .calendar-race-distances li[data-distance-match="true"] {
+.search-page .calendar-race-distances button[data-distance-match="true"] {
   background: var(--state-selected);
   color: var(--action-primary-hover);
   border-color: var(--home-action);
   font-weight: 700;
 }
-.search-page .calendar-race-distances li[data-distance-match="false"] {
+.search-page .calendar-race-distances button[data-distance-match="false"] {
   background: var(--surface-card);
   color: var(--home-muted);
   border-color: var(--home-line);
@@ -346,9 +361,13 @@
   .search-page .explorer-heading h1 {
     font-size: 26px;
   }
+  .calendar-board {
+    margin-inline: calc(-1 * var(--space-1));
+    padding: var(--space-3) var(--space-2);
+  }
   .calendar-search-bar {
     gap: var(--space-2);
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-3);
   }
   .search-page .search-box {
     padding-inline: var(--space-3);
@@ -556,18 +575,15 @@
   grid-template-areas:
     "name name save"
     "date distances distances"
-    "registration registration registration"
-    "deadline deadline deadline";
+    "entry entry entry";
   align-items: start;
-  gap: 6px var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--home-line);
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4) var(--space-3);
+  border: 0;
+  border-block-end: 1px solid var(--home-line);
   border-radius: 0;
   background: var(--home-card);
   scroll-margin-top: 12px;
-}
-.search-page .calendar-race-card + .calendar-race-card {
-  border-block-start: 0;
 }
 .calendar-race-content {
   grid-area: name;
@@ -576,7 +592,7 @@
 .calendar-race-content :is(h2, h3) {
   margin: 0;
   color: var(--home-ink);
-  font-size: var(--text-base);
+  font-size: 1.0625rem;
   font-weight: 750;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -621,12 +637,15 @@
 .search-page .calendar-race-start {
   grid-area: date;
   color: var(--info-text);
-  font-weight: 650;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .calendar-race-start time {
   display: block;
   white-space: nowrap;
+}
+.calendar-race-date-compact {
+  display: none;
 }
 .search-page .calendar-race-card :is(.calendar-race-venue, .calendar-race-start) svg {
   flex: none;
@@ -642,16 +661,60 @@
   margin: 0;
   padding: 0;
 }
-.search-page .calendar-race-distances li {
+.search-page .calendar-race-distances button {
   background: var(--home-card);
   color: var(--home-action-pressed);
   border: 1px solid color-mix(in srgb, var(--home-action) 42%, var(--home-card));
   border-radius: var(--radius-badge);
   padding: 2px 6px;
+  min-width: 28px;
+  min-height: 28px;
+  font: inherit;
   font-size: 12px;
+  cursor: pointer;
+}
+.search-page .calendar-race-distances button:is(:hover, :focus-visible) {
+  border-color: var(--home-action);
+}
+@media (max-width: 767px) {
+  .search-page .calendar-race-card {
+    padding-inline: var(--space-1);
+    grid-template-areas:
+      "name name save"
+      "date date date"
+      "distances distances distances"
+      "entry entry entry";
+  }
+  .search-page .calendar-race-start {
+    justify-self: start;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-control);
+    background: var(--info-surface);
+  }
+  .calendar-race-date-standard {
+    display: none;
+  }
+  .calendar-race-date-compact {
+    display: inline;
+  }
+  .search-page .calendar-race-distances {
+    gap: var(--space-2);
+  }
+  .search-page .calendar-race-distances button {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: var(--space-2);
+  }
+}
+.calendar-race-entry {
+  grid-area: entry;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--calendar-controls-surface);
 }
 .calendar-race-registration {
-  grid-area: registration;
   display: grid;
   gap: 2px;
   margin: 0;
@@ -679,13 +742,16 @@
   color: var(--home-muted);
 }
 .calendar-race-deadline {
-  grid-area: deadline;
   display: grid;
   gap: 2px;
   font-size: var(--calendar-text-detail);
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+.calendar-race-entry .calendar-race-deadline[data-empty="false"] {
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--home-line);
 }
 .calendar-race-deadline strong {
   color: var(--text-primary);
@@ -705,7 +771,7 @@
   background: var(--urgent-surface);
 }
 .calendar-race-deadline time {
-  color: var(--urgent-text);
+  color: var(--registration-deadline-text);
 }
 .calendar-deadline-heading {
   display: flex;
@@ -741,6 +807,19 @@
   font-size: 13px;
 }
 @container race-results (min-width: 860px) {
+  .calendar-race-entry {
+    display: contents;
+  }
+  .calendar-race-registration {
+    grid-area: registration;
+  }
+  .calendar-race-deadline {
+    grid-area: deadline;
+  }
+  .calendar-race-entry .calendar-race-deadline[data-empty="false"] {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
   .calendar-race-deadline .calendar-verified-deadline {
     position: absolute;
     width: 1px;
@@ -761,11 +840,8 @@
     inset-block-start: var(--site-header-height);
     z-index: 3;
     padding: 0 var(--space-3);
-    border: 1px solid var(--home-line);
-    border-radius: 8px;
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
-    background: var(--home-tint);
+    border-block-end: 1px solid var(--home-line);
+    background: var(--surface-brand);
     color: var(--home-ink);
     font-size: var(--calendar-text-detail);
     font-weight: 700;
@@ -813,10 +889,6 @@
   .search-page .search-box {
     height: 46px;
   }
-  .search-page .results-toolbar {
-    padding-bottom: var(--space-2);
-    border-bottom: 0;
-  }
   .search-page .results-actions {
     flex-basis: auto;
     margin-inline-start: auto;
@@ -826,21 +898,17 @@
   }
 }
 .search-page .race-list {
-  margin-top: var(--space-2);
+  margin-top: 0;
 }
-.calendar-row-head + .calendar-race-card {
-  border-block-start: 0;
-}
-.search-page .calendar-race-card:last-child {
-  border-end-start-radius: 8px;
-  border-end-end-radius: 8px;
+.calendar-board .race-results-layout {
+  border-block-start: 1px solid var(--home-line);
 }
 .search-page .calendar-race-card:focus-within {
-  background: var(--home-tint);
+  background: var(--calendar-controls-surface);
 }
 @media (hover: hover) {
   .search-page .calendar-race-card:hover {
-    background: var(--home-tint);
+    background: var(--calendar-controls-surface);
   }
 }
 

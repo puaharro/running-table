@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { races } from "@/data/races";
 import { RaceExplorer } from "@/components/race-explorer";
-import { defaultFilters, selectRaces } from "./races";
+import { defaultFilters, parseFilters, selectRaces, serializeFilters } from "./races";
 import {
   calendarFilterRelaxation,
   calendarOptionCounts,
@@ -17,6 +17,27 @@ import {
 import { distanceOptions, regions, type Filters } from "./types";
 import { resultsEntry, resultsHref, safeResultsHref } from "./results-location";
 const now = "2026-11-07T02:00:00Z";
+
+it("matches participant filters and distances on the same group", () => {
+  const [base] = races;
+  const sample = {
+    ...base,
+    tags: [...base.tags, "親子"],
+    groups: [
+      { ...base.groups[0], id: "adult", name: "公開組", distanceKm: 10 },
+      { ...base.groups[0], id: "youth", name: "少年組", distanceKm: 3 },
+      { ...base.groups[0], id: "family", name: "親子組", distanceKm: 2 },
+    ],
+  };
+  const filters: Filters = { ...defaultFilters, view: "all", family: true, youth: true };
+  const select = (patch: Partial<Filters>) =>
+    selectRaces([sample], { ...filters, ...patch }, now)[0]?.groups.map(({ id }) => id) ?? [];
+  expect(select({})).toEqual(["youth", "family"]);
+  expect(select({ youth: false })).toEqual(["family"]);
+  expect(select({ family: false, min: "3", max: "3" })).toEqual(["youth"]);
+  expect(select({ distances: ["10K"] })).toEqual([]);
+  expect(parseFilters(new URLSearchParams(serializeFilters(filters)))).toEqual(filters);
+});
 
 it("marks newly added races for 14 Hong Kong dates without resetting on edits", () => {
   const race = {

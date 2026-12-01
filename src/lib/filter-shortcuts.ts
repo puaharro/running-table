@@ -1,5 +1,5 @@
 import { clockTime, hongKongToday, type Clock } from "./races";
-import type { Filters } from "./types";
+import { distanceOptions, type Filters } from "./types";
 
 export type DateShortcut = "weekend" | "month" | "next" | "year" | "next-year";
 
@@ -46,6 +46,28 @@ export function toggleOpenShortcut(filters: Filters): Filters {
       ? filters.statuses.filter((status) => status !== "open")
       : [...filters.statuses, "open"],
   };
+}
+
+function distanceTagMatchesRange(filters: Filters, distance: string) {
+  const km = Number(distance.slice(0, -1));
+  return km > 0 && Number(filters.min) === km && Number(filters.max) === km;
+}
+
+export function distanceTagIsActive(filters: Filters, distance: string) {
+  return filters.distances.includes(distance) || distanceTagMatchesRange(filters, distance);
+}
+
+export function toggleDistanceTag(filters: Filters, distance: string): Filters {
+  if (distanceTagIsActive(filters, distance)) {
+    return {
+      ...filters,
+      distances: filters.distances.filter((value) => value !== distance),
+      ...(distanceTagMatchesRange(filters, distance) ? { min: "", max: "" } : {}),
+    };
+  }
+  const isPreset = distanceOptions.some((option) => option === distance);
+  const exact = isPreset ? "" : distance.slice(0, -1);
+  return { ...filters, distances: isPreset ? [distance] : [], min: exact, max: exact };
 }
 
 export function toggleFamilyShortcut(filters: Filters): Filters {

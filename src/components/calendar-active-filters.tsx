@@ -70,17 +70,30 @@ export function CalendarActiveFilters({
   }
   if (filters.min || filters.max) {
     const { min, max } = filters;
-    add("distance-range", min && max ? `${min}–${max} km` : min ? `≥ ${min} km` : `≤ ${max} km`, {
-      min: "",
-      max: "",
-    });
+    add(
+      "distance-range",
+      min && min === max
+        ? `${min} km`
+        : min && max
+          ? `${min}–${max} km`
+          : min
+            ? `≥ ${min} km`
+            : `≤ ${max} km`,
+      {
+        min: "",
+        max: "",
+      },
+    );
   }
   if (filters.themed) add("themed", t("主題跑", "Themed races"), { themed: false });
   if (filters.family) add("family", t("親子組", "Family categories"), { family: false });
-  if (!chips.length) return null;
-
+  if (filters.youth) add("youth", t("青少年組", "Youth categories"), { youth: false });
   return (
-    <ul className="calendar-active-filters" aria-label={t("已選篩選條件", "Active filters")}>
+    <ul
+      className="calendar-active-filters"
+      aria-label={t("已選篩選條件", "Active filters")}
+      aria-hidden={chips.length === 0 || undefined}
+    >
       {chips.map(({ key, label, patch }) => (
         <li key={key}>
           <button

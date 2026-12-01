@@ -99,6 +99,7 @@ export function activeCalendarFilterCount(filters: Filters) {
     Number(Boolean(filters.month)) +
     Number(Boolean(filters.min || filters.max)) +
     Number(filters.family) +
+    Number(filters.youth) +
     Number(filters.themed) +
     filters.countries.length +
     filters.regions.length +
@@ -125,6 +126,7 @@ export function calendarFilterRelaxation(races: Race[], filters: Filters, now: C
     ],
     ["themed", filters.themed, { themed: false }],
     ["family", filters.family, { family: false }],
+    ["youth", filters.youth, { youth: false }],
     ["status", filters.statuses.length, { statuses: [] }],
     ["channel", filters.channels.length, { channels: [] }],
     ["query", filters.q, { q: "" }],

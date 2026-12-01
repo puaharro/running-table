@@ -21,6 +21,7 @@ import {
 export const defaultFilters: Filters = {
   q: "",
   family: false,
+  youth: false,
   themed: false,
   month: "",
   from: "",
@@ -239,7 +240,13 @@ export function selectRaces(races: Race[], f: Filters, now: Clock) {
     const closedCharityEntry =
       f.statuses.includes("closed") && individualCharityEntryClosed(race, now);
     const groups = race.groups.flatMap((g) => {
-      if (f.family && !race.tags.includes("親子") && !/親子|少年/.test(g.name)) return [];
+      if (f.family || f.youth) {
+        const family =
+          /親子|家庭/.test(g.name) ||
+          g.channels.some(({ eligibility }) => /家庭抽籤/.test(eligibility));
+        const youth = /青少年|少年|兒童|幼兒/.test(g.name);
+        if (!(f.family && family) && !(f.youth && youth)) return [];
+      }
       if (!raceMatchesQuery && !normalizeRaceSearch(g.venue ?? "").includes(q)) return [];
       const region = groupRegion(race, g);
       if (f.regions.length && (!region || !f.regions.includes(region))) return [];
@@ -291,6 +298,7 @@ export function parseFilters(params: URLSearchParams): Filters {
     ...defaultFilters,
     q: (params.get("q") ?? "").slice(0, 200),
     family: params.get("family") === "1",
+    youth: params.get("youth") === "1",
     themed: params.get("themed") === "1",
     month: /^(?:[1-9]|1[0-2])$/.test(params.get("month") ?? "") ? params.get("month")! : "",
     from: validDate(params.get("from") ?? "") ? params.get("from")! : "",
@@ -314,6 +322,7 @@ export function parseFilters(params: URLSearchParams): Filters {
 export function serializeFilters(f: Filters) {
   const p = new URLSearchParams();
   if (f.family) p.set("family", "1");
+  if (f.youth) p.set("youth", "1");
   if (f.themed) p.set("themed", "1");
   for (const key of ["q", "month", "from", "to", "min", "max"] as const)
     if (f[key]) p.set(key, f[key]);

@@ -140,7 +140,11 @@ export function RaceFilterPanel({
     date: Number(Boolean(filters.from || filters.to)) + Number(Boolean(filters.month)),
     location: filters.regions.length + filters.countries.length,
     distance: filters.distances.length + Number(Boolean(filters.min || filters.max)),
-    type: Number(filters.themed || filters.family) + filters.sports.length,
+    type:
+      Number(filters.themed) +
+      Number(filters.family) +
+      Number(filters.youth) +
+      filters.sports.length,
   };
   return (
     <FilterPanel
@@ -407,9 +411,18 @@ export function RaceFilterPanel({
             <div className="option-row option-row-padded">
               <button
                 aria-pressed={filters.themed}
-                onClick={() => update({ ...filters, themed: !filters.themed, family: false })}
+                onClick={() => field("themed", !filters.themed)}
               >
                 {t("主題跑", "Themed races")}
+              </button>
+              <button aria-pressed={filters.youth} onClick={() => field("youth", !filters.youth)}>
+                {t("設青少年組", "Youth categories")}
+              </button>
+              <button
+                aria-pressed={filters.family}
+                onClick={() => field("family", !filters.family)}
+              >
+                {t("設親子組", "Family categories")}
               </button>
             </div>
           </div>
