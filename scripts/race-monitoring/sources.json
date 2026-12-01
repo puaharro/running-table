@@ -1,0 +1,42 @@
+{
+  "discovery": [
+    {
+      "id": "hkaaa-calendar",
+      "url": "https://www.hkaaa.com/en/template.php?menu_refid=72&refid=98",
+      "kind": "federation"
+    },
+    {
+      "id": "schkm-announcements",
+      "url": "https://www.hkmarathon.com/press-release/",
+      "kind": "organizer"
+    },
+    {
+      "id": "run2gather-calendar",
+      "url": "https://www.run2gather.com/events",
+      "kind": "registration-platform"
+    }
+  ],
+  "registrationParsers": [
+    "schkm-youth-2027",
+    "standard-chartered-hk-marathon-2027",
+    "emperor-marathon-crossing-2026",
+    "run-with-love-2027",
+    "hkayd-run-with-us-2026",
+    "kai-tak-run-2027",
+    "world-vision-global-6k-2027",
+    "ocean-park-run-for-survival-2026",
+    "garmin-run-hk-2026",
+    "tai-po-half-2026",
+    "mizuno-hk-run-fest-2026",
+    "dhk-healthy-run-2027"
+  ],
+  "aliases": {
+    "garmin-run-hk": ["Garmin Run Marathon Series - Hong Kong", "Garmin Run 馬拉松系列賽 香港站"],
+    "standard-chartered-hk-marathon": [
+      "Standard Chartered Hong Kong Marathon",
+      "渣打香港馬拉松",
+      "渣打香港馬拉松主賽事"
+    ],
+    "unicef-powerun": ["UNICEF Charity Run HERO RUN PoweRun", "聯合國兒童基金會超能跑"]
+  }
+}

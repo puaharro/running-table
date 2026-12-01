@@ -1,3 +1,5 @@
+import type { CourseDetails } from "./course-details";
+
 export const regions = ["港島", "九龍", "新界", "離島"] as const;
 export const countries = ["香港", "台灣", "日本", "韓國", "新加坡"] as const;
 export type Country = (typeof countries)[number];
@@ -74,6 +76,8 @@ export interface RaceGroup {
   channels: RegistrationChannel[];
   charityEntry?: { officialUrl: string };
   ratingEvidence?: RatingEvidence;
+  course?: CourseDetails;
+  logistics?: { waves?: string; transport?: string; bagDrop?: string; racePack?: string };
 }
 export interface Race {
   id: string;

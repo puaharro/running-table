@@ -427,6 +427,21 @@ test("five scores stay with their evidence, group and edition throughout human r
       materials(content, race.id).find((row) => row.year === 2024).id,
     ];
     assert.throws(() => w.save(invalid), /同屆同組/);
+    assert.throws(() => w.save(input), /獲保留/);
+    content.db.exec(
+      `CREATE TABLE agent_research_links (material_id TEXT PRIMARY KEY, payload_json TEXT NOT NULL)`,
+    );
+    content.db
+      .prepare("INSERT INTO agent_research_links VALUES(?,?)")
+      .run(
+        material.id,
+        JSON.stringify({ dataset_id: "fixture-dataset", record_key: "comment:fixture" }),
+      );
+    let decision = "keep",
+      revision = 1;
+    content.researchReviews = {
+      decisions: () => [{ record_key: "comment:fixture", decision, revision }],
+    };
     const analysis = w.save(input);
     const copy = createScoredCopy(content, { id: analysis.id, expected_revision: 1 });
     assert.equal(createScoredCopy(content, { id: analysis.id, expected_revision: 1 }).id, copy.id);
@@ -464,6 +479,15 @@ test("five scores stay with their evidence, group and edition throughout human r
       },
     });
     assert.throws(() => confirmedHandoff(content, copy.id, 1), /版本已變/);
+    decision = "exclude";
+    revision++;
+    assert.throws(() => w.save({ ...input, expected_revision: 2 }), /獲保留/);
+    assert.throws(
+      () => createScoredCopy(content, { id: analysis.id, expected_revision: 2 }),
+      /材料版本已變/,
+    );
+    decision = "keep";
+    revision = 1;
     const refreshed = createScoredCopy(content, { id: analysis.id, expected_revision: 2 });
     assert.equal(refreshed.revision, 2);
     assert.equal(refreshed.status, "draft");

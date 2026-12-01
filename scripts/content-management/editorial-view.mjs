@@ -1,4 +1,9 @@
-import { editorialSteps, scopedMaterials, topicKeys } from "./editorial-data.mjs";
+import {
+  editorialSteps,
+  assessmentMaterials,
+  scopedMaterials,
+  topicKeys,
+} from "./editorial-data.mjs";
 import { EditorialJobs, jobStates } from "./editorial-jobs.mjs";
 import { Workflow, TOPICS, newWorkflowId } from "./workflow.mjs";
 import { escapeHtml as e } from "./handoff.mjs";
@@ -22,6 +27,10 @@ for (const form of document.querySelectorAll('form[data-command]')) {
       const command = form.dataset.command;
       let endpoint = '/api/content/editorial/' + command;
       let payload = input;
+      if (command === 'prepare-materials') {
+        endpoint = '/api/content/research/prepare-materials';
+        payload = {material_ids:fields.getAll('material_ids')};
+      }
       if (command === 'assessment') {
         endpoint = '/api/content/workflow/save';
         payload = {id:input.id,expected_revision:input.expected_revision,kind:'assessment',
@@ -38,6 +47,7 @@ for (const form of document.querySelectorAll('form[data-command]')) {
       const result = await response.json();
       if (!response.ok) throw Error(result.error || '未能保存');
       if (command === 'copy') location.href = '/website-copy?id=' + encodeURIComponent(result.id);
+      else if (command === 'prepare-materials') location.href = result.links[0].review_url;
       else if (command === 'start') location.href = '/editorial?step=' + result.step + '&job=' + result.id;
       else location.reload();
     } catch (error) {
@@ -94,8 +104,19 @@ function assessmentForm(content, job) {
   const prior = w
     .list("assessment")
     .find(({ data }) => data.race_id === race_id && data.year === year && data.group === group);
-  const rows = scopedMaterials(content, job);
-  const form = `<p>1 分代表有明顯問題，3 分代表一般，5 分代表突出。證據不足選「未評」。請喺評語記低支持同相反嘅觀察。</p>
+  const rows = assessmentMaterials(content, job);
+  const unlinked = rows.filter((row) => !row.review.dataset_id);
+  const reviewForm = unlinked.length
+    ? submit(
+        "prepare-materials",
+        unlinked
+          .slice(0, 100)
+          .map((row) => hidden("material_ids", row.id))
+          .join(""),
+        "開啟未連結材料嘅逐條覆核",
+      )
+    : "";
+  const form = `${reviewForm}<p>1 分代表有明顯問題，3 分代表一般，5 分代表突出。證據不足選「未評」。請喺評語記低支持同相反嘅觀察。</p>
   <form data-command="assessment">${hidden("id", prior?.id ?? newWorkflowId("assessment"))}
   ${hidden("expected_revision", prior?.revision ?? 0)}${hidden("race_id", race_id)}
   ${hidden("year", year)}${hidden("group", group)}
@@ -120,7 +141,7 @@ function assessmentForm(content, job) {
           .filter((row) => row.topic === topicKeys[i])
           .map(
             (row) =>
-              `<label><input type="checkbox" name="material${i}" value="${e(row.id)}"${item?.material_ids.includes(row.id) ? " checked" : ""}> <a href="${e(row.url)}" target="_blank" rel="noopener noreferrer">${e([...row.text].slice(0, 160).join(""))}</a> · ${e(row.scope)}</label>`,
+              `<label><input type="checkbox" name="material${i}" value="${e(row.id)}"${row.review.decision !== "keep" ? " disabled" : item?.material_ids.includes(row.id) ? " checked" : ""}> <a href="${e(row.url)}" target="_blank" rel="noopener noreferrer">${e([...row.text].slice(0, 160).join(""))}</a> · ${e(row.scope)} · ${{ keep: "保留", exclude: "已排除", pending: "待覆核" }[row.review.decision]}${row.review.dataset_id ? ` · <a href="/review/${e(row.review.dataset_id)}">查看逐條決定</a>` : ""}</label>`,
           )
           .join("") || "<p>未有同組同主題材料。</p>"
       }</fieldset>`;
@@ -168,7 +189,7 @@ function jobPanel(content, job) {
       : job.step === "assessment"
         ? assessmentForm(content, job)
         : "";
-  return `<section class="panel"><h2>${e([race?.name || editorialSteps[job.step], job.year, job.group].filter(Boolean).join(" · "))}</h2>
+  return `<section class="panel"><h2>${e([race?.name || editorialSteps[job.step], job.year, job.group, job.round ? `賽後第 ${job.round} 日` : null].filter(Boolean).join(" · "))}</h2>
     <p>${e(jobStates[state])} · <time datetime="${e(job.updated_at)}">${e(job.updated_at)}</time></p>
     ${job.note ? `<p>${e(job.note)}</p>` : ""}
     ${progress.length ? `<p>已完成 ${progress.filter(({ data }) => ["reviewed", "no_results"].includes(data.state)).length}／${progress.length} 類來源</p>` : ""}
@@ -212,6 +233,7 @@ export function renderEditorial(content, token, params) {
         content.catalog.find(({ id }) => id === job.race_id)?.name ?? editorialSteps[job.step],
         job.year,
         job.group,
+        job.round ? `賽後第 ${job.round} 日` : null,
       ]
         .filter(Boolean)
         .join(" · "),

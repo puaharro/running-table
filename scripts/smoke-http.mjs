@@ -60,6 +60,8 @@ try {
   if (missing.status !== 404) throw new Error("Missing routes must return 404.");
   const privatePaths = [
     "/drafts/",
+    "/race-monitoring/",
+    "/api/content/monitoring/sync",
     "/research/",
     "/api/content/drafts/save",
     "/api/batches",

@@ -1,3 +1,4 @@
+import { scoredRunnerCopies } from "@/lib/runner-copy";
 import { language, localPath } from "@/lib/english-races";
 import { englishRaceTerm } from "@/lib/race-terms.en";
 import { publishedRaceExperience, publishedReviewsForGroup } from "@/lib/published-race-experience";
@@ -10,11 +11,13 @@ interface Edition {
   year: number;
   anchor: string;
   reviewIds: string[];
+  scored?: boolean;
 }
 
 function runnerAccountRows(races: Race[]) {
   return races.flatMap((race) => {
     const { runnerCopy, runnerCopyGroup, confirmed } = publishedRaceExperience(race);
+    const scored = scoredRunnerCopies(race);
     const raceYear = Number(race.date.slice(0, 4));
     const groups = race.groups.map((group) => {
       const editions = new Map<number, Edition>();
@@ -42,12 +45,28 @@ function runnerAccountRows(races: Race[]) {
           reviewIds: editions.get(raceYear)?.reviewIds ?? [],
         });
       }
-      return { race, group, editions: [...editions.values()].sort((a, b) => b.year - a.year) };
+      const scoredEditions = scored
+        .filter((copy) => copy.groupId === group.id)
+        .map((copy) => ({
+          year: copy.year,
+          anchor: `scored-${group.id}-${copy.year}`,
+          reviewIds: [],
+          scored: true,
+        }));
+      return {
+        race,
+        group,
+        editions: [...scoredEditions, ...editions.values()].sort((a, b) => b.year - a.year),
+      };
     });
     if (!runnerCopy || runnerCopyGroup) return groups;
     return [
       ...groups,
-      { race, group: null, editions: [{ year: raceYear, anchor: "runner-copy", reviewIds: [] }] },
+      {
+        race,
+        group: null,
+        editions: [{ year: raceYear, anchor: "runner-copy", reviewIds: [], scored: false }],
+      },
     ];
   });
 }
@@ -101,13 +120,15 @@ export function RunnerAccountsCatalog({
               anchor,
               category,
               groupId,
+              scored,
             }: (typeof editions)[number]) => {
-              const label =
-                year === latestYear
+              const label = scored
+                ? t(`閱讀 ${year} 分享及評分`, `Read ${year} account and scores`)
+                : year === latestYear
                   ? t("閱讀分享", "Read account")
                   : t(`閱讀 ${year} 分享`, `Read ${year} account`);
               return (
-                <li key={groupId + "/" + year}>
+                <li key={groupId + "/" + anchor}>
                   <span className="ratings-account-category">{category}</span>
                   <a
                     href={localPath(raceHref(race) + "#" + anchor, english)}

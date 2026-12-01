@@ -1,0 +1,43 @@
+# 官方賽事巡查及私人 CMS
+
+## 開始前
+
+以 `f0299dc` 為實作基準。現有報名覆核使用 `registrationTargets`、`extractRegistration` 同指定夥伴連結覆核。CMS 使用 `npm run content:manage`。自動提交沿用現有公開資料欄位套用及 catalog 驗證，原有 CMS 接入入口仍可用。私人備份沿用「研究材料庫 → 建立私人備份」，包含 CMS、材料及覆核三個 SQLite。
+
+首輪使用[渣打香港馬拉松 2027 躍動少年跑](https://www.hkmarathon.com/zh-hant/youth-run)。直接以巡查程式讀取原始 HTML，驗證報名時間精度、費用、同址起點終點同頁面連出嘅往屆圖。官方來源列出 2027 年 1 月 16 日比賽，現有目錄報名開放、截止同費用一致。起終點目前已有敘述，巡查建議將兩者加入結構化組別欄位。連結檔名標示 2026 嘅圖留在私人待查，官方 [2027 年新聞稿第 4 頁](https://resources.hkmarathon.com/file/Standard%20Chartered%20Hong%20Kong%20Marathon%202027%20Main%20race%20registration%20reaches%20a%20record%20high%20of%20over%20140%2C000%20entries.pdf#page=4)另有本屆圖，應以人工覆核兩條來源後補證。
+
+## 三輪驗收
+
+1. **官方公告至 CMS。** 執行 `node --use-system-ca scripts/race-monitoring/run.mjs --preview --race=schkm-youth-2027 --source=https://www.hkmarathon.com/zh-hant/youth-run`。輸出分列差異與待跟進；API token、SQLite 同工作分支都毋須設定。隔離測試 `node --test tests/race-monitoring.node.mjs` 用虛構值模擬提交成功但回應遺失、第三個值、關閉、採用或手改合併值。測試會用臨時 SQLite 還原備份並補拉兩輪。
+2. **其餘來源同路線欄位。** [來源設定](../scripts/race-monitoring/sources.json)列出香港田總、渣馬公告同報名平台入口，以及沿用嘅 12 個屆次報名解析器。巡查另讀公開 catalog 內嘅官方賽事及渠道 URL。各解析器只核實已寫明規則嘅欄位；慈善、住宿、旅遊按現有指定夥伴規則核對連結。無明確組別或同組多個同類渠道嘅公告留待人工。今屆少年跑可讀文字起終點，亦識別當屆及往屆檔名。當屆指定圖檔讀取成功先生成內容 SHA-256。路線 schema 同詳情頁支援按組別保存官方圖、PDF 頁、爬升下降、起點、終點、集合區、補給及醫療。圖例、GPS 精度、多次經過站點及其他主辦方圖表要人工補證。
+3. **賽後研究。** CMS 同步巡查時建立第 2 同第 7 日工作，按屆次、組別及輪次去重。首次補拉由 2026-12-01 起計，輪次沿用七類來源進度同原有材料、草稿及確認流程。研究平台須由操作者逐類核對。未覆核或排除嘅材料禁止支撐數字評分。更改逐條決定會令相關分析及交接基準失效。美津濃沿用 `mizuno-run-fest` preset。中英文評分總覽連至組別及屆次評分，既有入口保留。
+
+## GitHub 首次設定
+
+- 喺內容 repo 設 Actions variable `RACE_MONITOR_HISTORY_REPO` 為私人紀錄庫嘅 `owner/repo`。建立只選該私人 repo 嘅細粒度 token，授予 Contents 讀寫及 Metadata 讀取，然後存入內容 repo 嘅 Actions secret `RACE_MONITOR_HISTORY_TOKEN`。巡查紀錄存於 `race-monitoring/v1/YYYY-MM/`，Actions artifact 可作輔助診斷。私人 repo 不應用作靜態網站或公開分享。
+- 建立只安裝到內容 repo 嘅私人 GitHub App，授予 Contents 同 Pull requests 讀寫及 Metadata 讀取，並停用 webhook。喺內容 repo 設 Actions variable `RACE_MONITOR_APP_CLIENT_ID` 為 App Client ID，將完整 PEM 私鑰存入 Actions secret `RACE_MONITOR_APP_PRIVATE_KEY`。正式工作每次為該 repo 簽發短效 token，由機械人開 PR 並觸發 `pull_request` CI。
+- 若沿用細粒度內容 token，留空 `RACE_MONITOR_APP_CLIENT_ID` 並設 `RACE_MONITOR_PUBLIC_TOKEN`，只授權內容 repo 嘅 Contents 同 Pull requests 讀寫。Actions 內置 token 保持讀取權。
+- Actions → Official race monitoring → Run workflow。預設勾選 Preview。可填 catalog 屆次 ID、年份、組別 ID 同指定來源 URL。正式執行會先保存私人紀錄，再提交可核實變更。排程係香港時間每日 08:17，可改 workflow cron。私人交接或 GitHub 提交錯誤時工作會失敗；由同一次 run 按 Re-run jobs 可沿用同一記錄 ID。
+- 隔離 GitHub 驗收已實測私人 repo 寫入、App 機械人 PR 觸發 checks 同合併回讀。正式 workflow 要喺 `main` 可用及配置憑證後先可試跑。先手動跑 preview。獲營運者批准啟用寫入後，先將 Actions variable `RACE_MONITOR_WRITES_ENABLED` 設為 `true`，以啟用手動正式執行同排程寫入。變數未設定或其他值時，寫入工作會略過。
+
+## Office 電腦驗收及換機
+
+本機方式需要 Git checkout、Node 24、私人資料目錄寫入權、GitHub API 出站，以及受限 token。CMS 環境變數 `RACE_MONITOR_HISTORY_REPO` 同 `RACE_MONITOR_HISTORY_TOKEN` 可用只讀 token。提交補證另用 `RACE_MONITOR_PUBLIC_REPO` 同 `RACE_MONITOR_PUBLIC_TOKEN`。在啟動 CMS 嘅環境設定，避免寫入公開設定或瀏覽器。
+
+開啟 CMS → 賽事資料 → 同步賽事紀錄。未同步時顯示「尚未同步」。入待跟進按原因篩選，核對證據、上次成功同步時間及欄位現值。補證後選擇可公開嘅證據先提交。重試會先找同一建議嘅 PR，亦可以由同一欄位查 PR 結果。真實登入由營運者喺官方頁完成，將可保存證據帶返 CMS。
+
+Office 只容許瀏覽器時，可用營運者自管私有主機及具 MFA 嘅瀏覽器遠端桌面，在主機內開 loopback CMS。主機需要 Node、專用帳戶、磁碟加密、可保留私人磁碟、GitHub 出站同私人備份目的地。SQLite 繼續留在主機 `.editorial-private/`，備份目錄同樣只由受授權人員讀取。瀏覽器遠端桌面同主機需另行配置，CMS 保留現有本機 Host、Origin 及 token 檢查。
+
+- **可重播紀錄**由私人 repo 補拉，包括巡查、逐欄證據及已記錄 PR 結果。
+- **CMS 本機資料**由 SQLite 備份還原，包括補證、拒絕或不適用原因、配對、未提交決定、草稿及待辦。現有材料流程將文字同來源連結存入 SQLite。外部檔案如另行保存，需與 SQLite 分開備份。
+- 換機先停 CMS，按[私人備份及還原流程](COMMENT_RESEARCH.md)驗證 manifest 同 SQLite 完整性，還原三個資料庫，啟動後再補拉離線期間紀錄。私人備份放於 `.editorial-private/backups/<UUID>/`，另存由自己控制嘅加密位置。
+
+## 自動來源及人工補證範圍
+
+- 香港田總賽事日曆可讀有明確日期同年份嘅路跑列。實測找到中國沿岸馬拉松同沙田 10K 嘅 2027 屆次。Garmin 賽事全名與別稱集中存於來源設定。無法斷定屆次、地域、別稱或主辦關係嘅資料仍需人工配對。活動目錄、已知主辦方同報名入口亦讀取明確標示香港路跑嘅結構化 Event。
+- 官方 Event 明示取消、延期或同年改期時核對當屆。相同單日組別可作一次完整改期。結構化報名項目必須同時匹配當屆、組別名稱、渠道名稱及網址。可讀開放、截止、額滿、候補、重開、加額、早鳥、費用及資格。自動來源無法核對名額時保留現值。
+- 首次巡查、官網內容更新、手動全場巡查，以及距賽事 14 日內，會覆查官方通知、手冊及路線連結。分組官方資料可核對起終點、集合、距離、時限、批次、交通、寄存、領包、補給及醫療。版面未有明確組別或年份、只得圖符、PDF 無可用文字、或要登入時，保留來源同私人待辦，操作者可喺欄位補證。公布待定、只見往屆圖及暫未搵到分開顯示。
+- 以「完整新屆次」儲存 catalog 格式 JSON 時，先核對候選官方日期證據，再以相同 catalog schema 驗證完整公開欄位。選擇提交到內容 PR 先會寫入工作分支。已合併嘅完整刊登可由原候選欄位查結果並連接正式 ID。
+- 內容 PR 以賽事屆次分組。排程同 CMS 補證可向已有待審 PR 加獨立欄位；先比對 main 同工作分支兩邊，保留審稿人改動。回應遺失時用建議 ID 或已寫入嘅 commit 記號恢復。按合併前後實際 Git 資料記錄每個欄位。
+
+正式 GitHub 排程及正式憑證仍待上線驗證。受限平台登入及 Office 私人主機仍需用營運者帳戶試跑。巡查紀錄保存公告與 Git 合併結果。按現有部署流程獨立驗證正式網站後，可在 CMS「已核對嘅網站部署」記錄實際部署 commit、網站、時間同證據，呢個入口只記錄核對結果。

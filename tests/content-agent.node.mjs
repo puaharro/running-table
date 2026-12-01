@@ -161,7 +161,7 @@ test("research bridge uses original cleaning, preserves shared-video excerpts, a
   const s = new AgentService(c, { store, reviews });
   const run = (action, input, key) => s.execute("private_editor", req(action, input, key));
   try {
-    const race_id = "rmac-gold-coast-15k-2026";
+    const race_id = "mizuno-hk-run-fest-2026";
     const rows = ["頭1K是上斜", "最大的挑戰性就是彎多", "凹凸不平"].map((text, i) => ({
       race_id,
       year: 2025,
@@ -183,6 +183,7 @@ test("research bridge uses original cleaning, preserves shared-video excerpts, a
     );
     const p = run("research_prepare", { material_ids: ids }, "prepare-video");
     assert.equal(p.links.length, 3);
+    assert.equal(reviews.source(p.links[0].dataset_id).target.preset, "mizuno-run-fest");
     assert.equal(new Set(p.links.map((l) => l.record_key)).size, 3);
     assert.equal(new Set(p.links.map((l) => l.dataset_id)).size, 1);
     assert.equal(reviews.source(p.links[0].dataset_id).records.length, 3);

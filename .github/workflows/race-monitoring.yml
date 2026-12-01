@@ -1,0 +1,89 @@
+name: Official race monitoring
+on:
+  schedule:
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+    inputs:
+      race:
+        description: Catalog edition ID
+        type: string
+      year:
+        description: Edition year
+        type: string
+      group:
+        description: Catalog group ID
+        type: string
+      source:
+        description: Configured official HTTPS URL
+        type: string
+      preview:
+        description: Preview only
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: official-race-monitoring
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "24"
+      - name: Check official sources and show proposed changes
+        env:
+          RACE_ID: ${{ inputs.race }}
+          RACE_YEAR: ${{ inputs.year }}
+          RACE_GROUP: ${{ inputs.group }}
+          RACE_SOURCE: ${{ inputs.source }}
+        run: node scripts/race-monitoring/run.mjs --preview --race="$RACE_ID" --year="$RACE_YEAR" --group="$RACE_GROUP" --source="$RACE_SOURCE"
+  monitor:
+    permissions:
+      contents: read
+      actions: read
+    if: >-
+      vars.RACE_MONITOR_WRITES_ENABLED == 'true' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || !inputs.preview)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "24"
+      - name: Create a token for content pull requests
+        if: vars.RACE_MONITOR_APP_CLIENT_ID != ''
+        id: publication-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ vars.RACE_MONITOR_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RACE_MONITOR_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Save private results and submit verified catalog changes
+        env:
+          RACE_ID: ${{ inputs.race }}
+          RACE_YEAR: ${{ inputs.year }}
+          RACE_GROUP: ${{ inputs.group }}
+          RACE_SOURCE: ${{ inputs.source }}
+          RACE_MONITOR_HISTORY_REPO: ${{ vars.RACE_MONITOR_HISTORY_REPO }}
+          RACE_MONITOR_HISTORY_TOKEN: ${{ secrets.RACE_MONITOR_HISTORY_TOKEN }}
+          RACE_MONITOR_PUBLIC_REPO: ${{ github.repository }}
+          RACE_MONITOR_PUBLIC_TOKEN: ${{ steps.publication-token.outputs.token || secrets.RACE_MONITOR_PUBLIC_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export RACE_MONITOR_DATE
+          RACE_MONITOR_DATE="$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq '.created_at[0:7]')"
+          node scripts/race-monitoring/run.mjs --race="$RACE_ID" --year="$RACE_YEAR" --group="$RACE_GROUP" --source="$RACE_SOURCE"
