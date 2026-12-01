@@ -4,6 +4,107 @@ import { ContentStore, raceCatalog } from "../scripts/content-management/store.m
 import { ManualStore } from "../scripts/threads/manual-store.mjs";
 import { ReviewStore } from "../scripts/threads/review-store.mjs";
 import { startManualServer } from "../scripts/threads/manual-server.mjs";
+import { fieldKey } from "../scripts/race-monitoring/scan.mjs";
+import { MonitoringStore } from "../scripts/race-monitoring/store.mjs";
+
+test("race detail and Today link straight to the same scoped pending field", async (t) => {
+  const race = structuredClone(raceCatalog.find(({ id }) => id === "schkm-youth-2027"));
+  const firstChannel = {
+    id: "fixture-general",
+    name: "公開報名",
+    status: "open",
+    deadline: "2026-12-09",
+  };
+  const secondChannel = {
+    id: "fixture-partner",
+    name: "慈善名額",
+    status: "unknown",
+    registrationDeadlineCondition: "until-full",
+    registrationUrl: "javascript:unsafeFixture()",
+  };
+  const otherGroup = {
+    ...race.groups[0],
+    id: "fixture-10k",
+    name: "10K",
+    channels: [{ ...firstChannel, registrationClosesAt: "2026-12-09T18:30:00Z" }],
+  };
+  race.groups[0].channels = [firstChannel, secondChannel];
+  race.groups.push(otherGroup);
+  const content = new ContentStore(":memory:", "demo", [race]);
+  const store = new ManualStore(":memory:", "demo", { multiSource: true });
+  const reviews = new ReviewStore(":memory:");
+  const { server, url } = await startManualServer({ store, reviews, content });
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    content.close();
+    reviews.close();
+    store.close();
+  });
+
+  const at = "2026-12-02T00:00:00.000Z";
+  const official = "https://example.test/fixture";
+  const row = {
+    editionId: race.id,
+    raceName: race.name,
+    year: 2027,
+    groupId: race.groups[0].id,
+    groupName: race.groups[0].name,
+    channelId: firstChannel.id,
+    channelName: firstChannel.name,
+    field: "registrationClosesAt",
+    status: "conflict",
+    previous: "2026-12-09",
+    candidate: null,
+    sources: [{ url: official, status: "read", checkedAt: at }],
+    evidence: [{ url: official, quote: "虛構官方公告", value: "2026-12-11", checkedAt: at }],
+  };
+  const key = fieldKey(row);
+  const monitor = new MonitoringStore(content);
+  const detailPath = "/race-detail?race=" + race.id;
+  async function page(path) {
+    const response = await fetch(url + path);
+    assert.equal(response.status, 200);
+    return response.text();
+  }
+  assert.ok((await page("/races")).includes('href="' + detailPath + '">查看賽事詳細'));
+  assert.match(await page(detailPath), /暫無已同步嘅待覆核欄位/);
+  monitor.ingest("race-monitoring/v1/2026-12/race-detail-fixture.json", {
+    kind: "run",
+    payload: { version: 1, id: "fixture", at, rows: [{ ...row, key }], attempts: [] },
+  });
+  const detail = await page(detailPath);
+  assert.match(detail, /本屆待覆核（1）/);
+  assert.match(detail, /<dt>報名截止<\/dt><dd>2026-12-09<\/dd>/);
+  assert.match(detail, /慈善名額[\s\S]+?<dd>額滿即止<\/dd>/);
+  assert.match(detail, /<dt>報名截止<\/dt><dd>2026-12-10 02:30<\/dd>/);
+  assert.doesNotMatch(detail, /javascript:unsafeFixture/);
+
+  const registration = detail.split('id="race-registration"')[1].split('id="registration-group-2"');
+  assert.ok(registration[0].includes("#" + key));
+  assert.ok(!registration[1].includes("#" + key));
+  const link = detail.match(/href="([^"]+#([a-f0-9]{64}))"/);
+  assert.equal(link[2], key);
+  const today = await page("/race-monitoring?reason=conflict");
+  assert.match(today, /aria-current="page">今日待辦/);
+  const todayLink = today.match(/<h3><a href="([^"]+#([a-f0-9]{64}))">/);
+  assert.equal(todayLink?.[2], key);
+  assert.equal(todayLink[1], link[1]);
+  const target = await page(todayLink[1].replaceAll("&amp;", "&"));
+  assert.ok(target.includes('id="' + key + '"'));
+  assert.match(target, /目錄現值[\s\S]+虛構官方公告[\s\S]+補證或處理欄位/);
+  assert.ok(target.includes('href="' + detailPath + '">返回本屆總覽'));
+
+  await monitor.decide({
+    key,
+    action: "recheck",
+    actor: "fixture",
+    reason: "覆查保留喺全部未結",
+    reviewAt: "2200-12-09",
+  });
+  assert.ok(!(await page("/race-monitoring")).includes("#" + key));
+  assert.ok((await page(detailPath)).includes('href="' + link[1] + '"'));
+  assert.ok((await page(link[1].replaceAll("&amp;", "&"))).includes('id="' + key + '"'));
+});
 
 test("three content areas preserve private drafts, pending versions and existing research", async (t) => {
   const store = new ManualStore(":memory:", "demo", { multiSource: true }),

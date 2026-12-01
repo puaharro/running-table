@@ -296,7 +296,7 @@ export function monitoringDetail(content, search, now = Date.now()) {
     </select></label><label>操作者<input name="actor" required maxlength="120"></label>
     <label>配對原因<input name="reason" required maxlength="2000"></label>
     <button>配對屆次</button> <span role="status"></span></form>`;
-  function renderField({ row, decision: d, publication: p, newEvidence, priority }) {
+  function renderField({ row, edition, decision: d, publication: p, newEvidence, priority }) {
     const history = store
       .history(row.key)
       .map(
@@ -304,8 +304,20 @@ export function monitoringDetail(content, search, now = Date.now()) {
           `<li>${escape(at ?? result?.merge ?? "")} · ${escape(monitoringLabel(old))} · ${escape(valueText(old.candidate))}${documentVersion(old) ? " · 檔案版本 " + escape(documentVersion(old)) : ""}${result ? " · " + publicationStatus(result) : ""}</li>`,
       )
       .join("");
+    const title = [
+      fieldLabel(row),
+      row.groupName || row.groupId,
+      row.channelName || row.channelId,
+      row.routeVersion,
+    ]
+      .filter(Boolean)
+      .map(escape)
+      .join(" · ");
+    const heading = todayView
+      ? `<a href="${href({ view: "all", edition, filter: "" })}#${row.key}">${title}</a>`
+      : title;
     return `<article class="panel" id="${row.key}">
-      <h3>${[fieldLabel(row), row.groupName || row.groupId, row.channelName || row.channelId, row.routeVersion].filter(Boolean).map(escape).join(" · ")}</h3>
+      <h3>${heading}</h3>
       <p>${[monitoringLabel(row), priority?.label, newEvidence, reviewStatus(d, today)].filter(Boolean).map(escape).join(" · ")}</p>
       <dl><dt>上次核實值及日期</dt><dd>${escape(valueText((row.previousVerified ?? row.lastVerified)?.value))} · ${escape((row.previousVerified ?? row.lastVerified)?.at)}</dd>
       <dt>目錄現值</dt><dd>${escape(valueText(row.previous))}</dd><dt>今次候選</dt><dd>${escape(valueText(row.candidate))}</dd><dt>覆查日期（香港）</dt><dd>${escape(d?.reviewAt ?? "未安排")}</dd></dl>
@@ -351,7 +363,11 @@ export function monitoringDetail(content, search, now = Date.now()) {
       ${items.map(renderField).join("")}</section>`;
     })
     .join("");
-  return `<h1>賽事資料 · 待跟進</h1><p><a href="/races">返回賽事資料</a>${race ? ` · <a href="${href({ edition: "" })}">所有屆次</a>` : ""}</p>
+  const overview =
+    race && content.catalog.some((item) => item.id === race)
+      ? ` · <a href="/race-detail?race=${encodeURIComponent(race)}">返回本屆總覽</a>`
+      : "";
+  return `<h1>賽事資料 · 待跟進</h1><p><a href="/races">返回賽事資料</a>${race ? ` · <a href="${href({ edition: "" })}">所有屆次</a>` : ""}${overview}</p>
     ${monitoringDashboard(content)}
     <nav class="actions" aria-label="待跟進檢視">
       <a href="${href({ view: "today" })}"${active(todayView)}>今日待辦</a>

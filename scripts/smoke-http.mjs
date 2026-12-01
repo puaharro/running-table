@@ -61,6 +61,7 @@ try {
   const privatePaths = [
     "/drafts/",
     "/race-monitoring/",
+    "/race-detail/?race=schkm-youth-2027",
     "/api/content/monitoring/sync",
     "/research/",
     "/api/content/drafts/save",
