@@ -692,3 +692,42 @@ test("verified deployment receipts are separate from catalog and merge history",
     content.close();
   }
 });
+
+test("the selected official edition page can reschedule all same-day groups and publish a scoped cancellation", async () => {
+  const [race] = catalog();
+  const day = "2027-01-17";
+  const page = {
+    text: "Fixture",
+    events: [
+      {
+        name: race.name,
+        location: { name: "Hong Kong" },
+        startDate: day,
+        previousStartDate: race.date,
+        eventStatus: "https://schema.org/EventRescheduled",
+      },
+    ],
+  };
+  const result = await scanCatalog([race], {
+    raceId: race.id,
+    source: race.sourceUrl,
+    clock: () => Date.parse(at),
+    load: async () => page,
+  });
+  const schedule = result.rows.find((row) => row.field === "schedule" && row.status === "change");
+  assert.ok(schedule);
+  assert.equal(await applyProposal([race], schedule), "applied");
+  assert.equal(race.date, day);
+  assert.ok(race.groups.every((group) => group.date === day));
+  const cancellation = fixture({
+    groupId: null,
+    channelId: null,
+    field: "status",
+    previous: "scheduled",
+    candidate: "cancelled",
+    evidence: [evidence("cancelled", "虛構取消")],
+  });
+  assert.equal(await applyProposal([race], cancellation), "applied");
+  assert.equal(race.announcement.kind, "cancelled");
+  assert.equal(race.announcement.summary, "虛構取消");
+});

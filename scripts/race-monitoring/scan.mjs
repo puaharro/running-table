@@ -272,13 +272,31 @@ export async function scanCatalog(
   }
 
   for (const race of races) {
-    const url = sourceOverrides[race.id] ?? race.sourceUrl;
-    if (!url || (source && url !== source)) continue;
-    const page = await read(url);
-    if (race.sourceUrl && race.sourceUrl !== url && !source) await read(race.sourceUrl);
-    if (!groupId)
-      for (const [field, { value, quote }] of Object.entries(raceObservations(race, page))) {
+    const urls = [...new Set([sourceOverrides[race.id], race.sourceUrl].filter(Boolean))].filter(
+      (url) => !source || url === source,
+    );
+    if (!urls.length) continue;
+    const pages = await Promise.all(urls.map(read));
+    const page = pages.find((entry) => entry.status === "read") ?? pages[0];
+    const { url } = page;
+    if (!groupId) {
+      const scopeEvidence = new Map();
+      for (const result of pages) {
+        for (const [field, { value, quote }] of Object.entries(raceObservations(race, result))) {
+          const evidence = {
+            value,
+            quote,
+            url: result.finalUrl ?? result.url,
+            checkedAt: result.checkedAt,
+            digest: result.digest,
+          };
+          scopeEvidence.set(field, [...(scopeEvidence.get(field) ?? []), evidence]);
+        }
+      }
+      for (const [field, evidence] of scopeEvidence) {
         const previous = observedValue(race, field);
+        const value = evidence[0].value;
+        const conflict = evidence.some((entry) => !sameValue(entry.value, value));
         const row = {
           editionId: race.id,
           year: Number(race.date.slice(0, 4)),
@@ -289,22 +307,15 @@ export async function scanCatalog(
           channelName: "",
           field,
           previous,
-          candidate: value,
-          status: sameValue(previous, value) ? "same" : "change",
-          evidence: [
-            {
-              value,
-              quote,
-              url: page.finalUrl ?? url,
-              checkedAt: page.checkedAt,
-              digest: page.digest,
-            },
-          ],
-          sources: [{ url, status: page.status, checkedAt: page.checkedAt }],
+          candidate: conflict ? null : value,
+          status: conflict ? "conflict" : sameValue(previous, value) ? "same" : "change",
+          evidence,
+          sources: pages.map(({ url, status, checkedAt }) => ({ url, status, checkedAt })),
         };
         row.key = fieldKey(row);
         rows.push(row);
       }
+    }
     for (const group of race.groups.filter((group) => !groupId || group.id === groupId)) {
       for (const row of await courseRows(race, group, page, loadAsset)) {
         row.key = fieldKey(row);
