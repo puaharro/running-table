@@ -18,7 +18,7 @@
 - 建立只安裝到內容 repo 嘅私人 GitHub App，授予 Contents 同 Pull requests 讀寫及 Metadata 讀取，並停用 webhook。喺內容 repo 設 Actions variable `RACE_MONITOR_APP_CLIENT_ID` 為 App Client ID，將完整 PEM 私鑰存入 Actions secret `RACE_MONITOR_APP_PRIVATE_KEY`。正式工作每次為該 repo 簽發短效 token，由機械人開 PR 並觸發 `pull_request` CI。
 - 若沿用細粒度內容 token，留空 `RACE_MONITOR_APP_CLIENT_ID` 並設 `RACE_MONITOR_PUBLIC_TOKEN`，只授權內容 repo 嘅 Contents 同 Pull requests 讀寫。Actions 內置 token 保持讀取權。
 - Actions → Official race monitoring → Run workflow。預設勾選 Preview。可填 catalog 屆次 ID、年份、組別 ID 同指定來源 URL。正式執行會先保存私人紀錄，再提交可核實變更。排程係香港時間每日 08:17，可改 workflow cron。私人交接或 GitHub 提交錯誤時工作會失敗；由同一次 run 按 Re-run jobs 可沿用同一記錄 ID。
-- 隔離 GitHub 驗收已實測私人 repo 寫入、App 機械人 PR 觸發 checks 同合併回讀。正式 workflow 要喺 `main` 可用及配置憑證後先可試跑。首次啟用先手動跑 preview。
+- 隔離 GitHub 驗收已實測私人 repo 寫入、App 機械人 PR 觸發 checks 同合併回讀。正式 workflow 要喺 `main` 可用及配置憑證後先可試跑。先手動跑 preview。獲營運者批准啟用寫入後，先將 Actions variable `RACE_MONITOR_WRITES_ENABLED` 設為 `true`，以啟用手動正式執行同排程寫入。變數未設定或其他值時，寫入工作會略過。
 
 ## Office 電腦驗收及換機
 
