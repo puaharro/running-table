@@ -11,7 +11,10 @@
     "district": "大嶼山",
     "venue": "港珠澳大橋香港連接路",
     "sport": "路跑",
-    "tags": ["半馬", "公眾抽籤"],
+    "tags": [
+      "半馬",
+      "公眾抽籤"
+    ],
     "status": "scheduled",
     "organizer": "中國香港田徑總會",
     "summary": "設半馬及十公里，兩組時限及集合時間不同。頁內報名狀態對應公眾抽籤，不代表其他特別渠道；參賽者需按大會指示到亞博集合。",
@@ -28,7 +31,9 @@
         "distanceKm": 21.0975,
         "date": "2026-11-15",
         "limit": "全程 3 小時；2026 年按出生年份計須年滿 16 歲，途中截點見官方。",
-        "sourceIds": ["hzmb-info"],
+        "sourceIds": [
+          "hzmb-info"
+        ],
         "venue": "港珠澳大橋香港連接路",
         "region": "離島",
         "channels": [
@@ -49,11 +54,16 @@
             "name": "一般報名（公眾抽籤）",
             "currency": "HKD",
             "eligibility": "須符合此組別年齡及參賽資格，詳見官方。",
-            "sourceIds": ["hzmb-info", "hzmb-half-marathon-2026-registration-recheck-20261110"]
+            "sourceIds": [
+              "hzmb-info",
+              "hzmb-half-marathon-2026-registration-recheck-20261110"
+            ]
           }
         ],
         "ratingEvidence": {
-          "sourceIds": ["hzmb-info"],
+          "sourceIds": [
+            "hzmb-info"
+          ],
           "cutoffMinutes": 180,
           "entry": "open",
           "transport": "organizer-shuttle",
@@ -66,7 +76,9 @@
         "distanceKm": 10,
         "date": "2026-11-15",
         "limit": "全程 1 小時 30 分鐘；2026 年按出生年份計須年滿 16 歲，途中截點見官方。",
-        "sourceIds": ["hzmb-info"],
+        "sourceIds": [
+          "hzmb-info"
+        ],
         "venue": "港珠澳大橋香港連接路",
         "region": "離島",
         "channels": [
@@ -86,12 +98,17 @@
             "name": "一般報名（公眾抽籤）",
             "currency": "HKD",
             "eligibility": "須符合此組別年齡及參賽資格，詳見官方。",
-            "sourceIds": ["hzmb-info", "hzmb-half-marathon-2026-registration-recheck-20261110"],
+            "sourceIds": [
+              "hzmb-info",
+              "hzmb-half-marathon-2026-registration-recheck-20261110"
+            ],
             "registrationNote": "大會仍列公眾抽籤於7月2日中午12時截止；兩組維持已截止。"
           }
         ],
         "ratingEvidence": {
-          "sourceIds": ["hzmb-info"],
+          "sourceIds": [
+            "hzmb-info"
+          ],
           "cutoffMinutes": 90,
           "entry": "open",
           "transport": "organizer-shuttle",
@@ -125,14 +142,18 @@
         "title": "大會主辦方介紹",
         "url": "https://hzmb-halfmarathon.com/about-us",
         "checkedAt": "2026-10-25T13:01:03+08:00",
-        "fields": ["organizer"]
+        "fields": [
+          "organizer"
+        ]
       },
       {
         "id": "hzmb-half-marathon-2026-registration-recheck-20261110",
         "title": "2026年11月10日報名資料覆核",
         "url": "https://hzmb-halfmarathon.com/event-information",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會仍列公眾抽籤於7月2日中午12時截止；兩組維持已截止。"
       }
     ],
@@ -167,7 +188,10 @@
     "district": "沙田／科學園",
     "venue": "香港科學園高錕會議中心廣場（金蛋）",
     "sport": "路跑",
-    "tags": ["多組別", "額滿"],
+    "tags": [
+      "多組別",
+      "額滿"
+    ],
     "status": "scheduled",
     "organizer": "運動版圖有限公司（活動統籌）",
     "summary": "設 3K、5K、10K 個人組，可按距離及年齡組別比較。官方最新消息已公告所有組別額滿，不宜只按活動簡介原有「額滿即止」字眼判斷仍可報名。",
@@ -184,7 +208,10 @@
         "distanceKm": 3,
         "date": "2026-12-06",
         "limit": "按出生年份分組，詳見官方活動簡介。",
-        "sourceIds": ["mizuno-info", "mizuno-news"],
+        "sourceIds": [
+          "mizuno-info",
+          "mizuno-news"
+        ],
         "channels": [
           {
             "price": 320,
@@ -215,7 +242,10 @@
         "distanceKm": 5,
         "date": "2026-12-06",
         "limit": "年齡組別及時間按官方分配。",
-        "sourceIds": ["mizuno-info", "mizuno-news"],
+        "sourceIds": [
+          "mizuno-info",
+          "mizuno-news"
+        ],
         "channels": [
           {
             "price": 360,
@@ -246,7 +276,10 @@
         "distanceKm": 10,
         "date": "2026-12-06",
         "limit": "組別及起步時間見大會安排。",
-        "sourceIds": ["mizuno-info", "mizuno-news"],
+        "sourceIds": [
+          "mizuno-info",
+          "mizuno-news"
+        ],
         "channels": [
           {
             "price": 400,
@@ -283,14 +316,22 @@
         "title": "官方活動簡介",
         "url": "https://mizunohkrun.com/zh-hant/event-information",
         "checkedAt": "2026-10-25T13:01:03+08:00",
-        "fields": ["date", "venue", "groups.distanceKm", "groups.price", "organizer"]
+        "fields": [
+          "date",
+          "venue",
+          "groups.distanceKm",
+          "groups.price",
+          "organizer"
+        ]
       },
       {
         "id": "mizuno-news",
         "title": "官方最新消息：所有組別額滿",
         "url": "https://mizunohkrun.com/zh-hant",
         "checkedAt": "2026-10-25T13:01:03+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "依最新消息處理，不沿用其他列表頁的報名中標籤。"
       },
       {
@@ -298,7 +339,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://mizunohkrun.com/zh-hant",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會最新消息仍列6月24日全部組別額滿；本次讀取未見重開公告。"
       },
       {
@@ -306,14 +349,18 @@
         "title": "官方最新消息",
         "url": "https://mizunohkrun.com/zh-hant",
         "checkedAt": "2026-11-21T13:02:00+08:00",
-        "fields": ["channels.registration"]
+        "fields": [
+          "channels.registration"
+        ]
       },
       {
         "id": "mizuno-hk-run-fest-2026-registration-recheck-20261128-news",
         "title": "2026年11月28日報名資料覆核",
         "url": "https://mizunohkrun.com/zh-hant",
         "checkedAt": "2026-11-28T00:16:49+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方公告確認相關組別額滿。"
       }
     ],
@@ -356,7 +403,11 @@
     "district": "大嶼山",
     "venue": "香港迪士尼樂園旅遊巴士停車場（起終點及集合地點）",
     "sport": "路跑",
-    "tags": ["慈善", "多組別", "主題跑"],
+    "tags": [
+      "慈善",
+      "多組別",
+      "主題跑"
+    ],
     "status": "scheduled",
     "organizer": "香港聯合國兒童基金會",
     "summary": "2027 年 1 月 3 日於香港迪士尼樂園度假區舉行，設半馬、10K、5K 及 3K 少年賽。所列金額為最低籌款額；目前公開個人報名選單可選 10K 一組、5K 及 3K，半馬報名狀態仍待確認。",
@@ -411,7 +462,10 @@
         ],
         "venue": "香港迪士尼樂園旅遊巴士停車場",
         "ratingEvidence": {
-          "sourceIds": ["unicef-race-info", "unicef-transport"],
+          "sourceIds": [
+            "unicef-race-info",
+            "unicef-transport"
+          ],
           "cutoffMinutes": 165,
           "entry": "open",
           "note": "半馬集合為4:45–5:15，早於迪士尼綫欣澳站首班5:40開出；須另查特別巴士。",
@@ -461,7 +515,9 @@
         ],
         "venue": "香港迪士尼樂園旅遊巴士停車場",
         "ratingEvidence": {
-          "sourceIds": ["unicef-race-info"],
+          "sourceIds": [
+            "unicef-race-info"
+          ],
           "cutoffMinutes": 90,
           "entry": "restricted",
           "note": "只評10K一組，除年齡條件外，最佳成績須多於1小時10分01秒，不能概括其他10K組。"
@@ -510,7 +566,9 @@
         ],
         "venue": "香港迪士尼樂園旅遊巴士停車場",
         "ratingEvidence": {
-          "sourceIds": ["unicef-race-info"],
+          "sourceIds": [
+            "unicef-race-info"
+          ],
           "cutoffMinutes": 45,
           "entry": "open",
           "note": "活動日須年滿16歲，總時限45分鐘。"
@@ -559,7 +617,9 @@
         ],
         "venue": "香港迪士尼樂園旅遊巴士停車場",
         "ratingEvidence": {
-          "sourceIds": ["unicef-race-info"],
+          "sourceIds": [
+            "unicef-race-info"
+          ],
           "cutoffMinutes": 35,
           "entry": "youth",
           "note": "只限11–15歲。"
@@ -577,7 +637,11 @@
         "title": "UNICEF HERO RUN 官方活動首頁",
         "url": "https://run.unicef.org.hk/",
         "checkedAt": "2026-10-25T13:01:03+08:00",
-        "fields": ["date", "venue", "groups.distanceKm"],
+        "fields": [
+          "date",
+          "venue",
+          "groups.distanceKm"
+        ],
         "note": "活動首頁用於確認日期及賽事距離；集合、籌款額及報名另見本次新增來源。"
       },
       {
@@ -600,7 +664,11 @@
         "title": "官方超能跑首頁：報名截止日期",
         "url": "https://run.unicef.org.hk/powerun/zh",
         "checkedAt": "2026-10-26T13:03:31+08:00",
-        "fields": ["date", "venue", "channels.registration"],
+        "fields": [
+          "date",
+          "venue",
+          "channels.registration"
+        ],
         "note": "截止日為 2026-11-15，未列精確時刻。"
       },
       {
@@ -608,7 +676,9 @@
         "title": "官方個人報名：公開可選組別",
         "url": "https://run.unicef.org.hk/powerun/zh/individual",
         "checkedAt": "2026-10-27T00:30:00+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "下拉選單列有 10K 一組、5K、3K；未列半馬及 10K 挑戰賽，不據此推斷額滿。只讀取公開選單，無提交報名或個人資料。"
       },
       {
@@ -616,7 +686,9 @@
         "title": "官方當屆交通：港鐵首班列車",
         "url": "https://run.unicef.org.hk/powerun/zh/event-info/transportation/public",
         "checkedAt": "2026-10-26T13:03:31+08:00",
-        "fields": ["transport"],
+        "fields": [
+          "transport"
+        ],
         "note": "已讀當屆列車時間；不把集合位置當成起跑線，半馬集合早於上述迪士尼綫首班。"
       },
       {
@@ -624,7 +696,11 @@
         "title": "官方一般活動FAQ：起點與終點",
         "url": "https://run.unicef.org.hk/powerun/zh/event-info/faq/event-information",
         "checkedAt": "2026-10-26T13:29:09+08:00",
-        "fields": ["groups.venue", "groups.region", "venue"],
+        "fields": [
+          "groups.venue",
+          "groups.region",
+          "venue"
+        ],
         "note": "已實際展開當屆第7題，明確寫起點及終點均在香港迪士尼樂園旅遊巴士停車場，適用本活動各組；不再只以集合地點推斷。"
       },
       {
@@ -632,7 +708,9 @@
         "title": "官方報名FAQ：先到先得及接納條件",
         "url": "https://run.unicef.org.hk/powerun/zh/event-info/faq/enrolment",
         "checkedAt": "2026-10-27T00:30:00+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "第4題只說各組額滿可提早終止，不提供半馬現時餘額；半馬仍未列於個人選單，不能由一般說明判成接受申請或額滿。"
       },
       {
@@ -640,7 +718,9 @@
         "title": "官方團體申請：配額須大會回覆",
         "url": "https://run.unicef.org.hk/powerun/zh/group",
         "checkedAt": "2026-10-26T13:40:20+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "團體須20人或以上，公司／團體提交後由大會回覆，個別配額依報名情況安排。未填寫公司或聯絡資料，未提交、未索取驗證碼；此程序不能佐證個人半馬仍接受申請。"
       },
       {
@@ -648,7 +728,9 @@
         "title": "官方超能跑日程及個人報名頁",
         "url": "https://run.unicef.org.hk/powerun/zh",
         "checkedAt": "2026-11-25T06:03:05.565Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方當屆日程列明 2026 年 11 月 23 日中午 12 時截止；個人報名連結已轉往截止頁。"
       },
       {
@@ -656,12 +738,17 @@
         "title": "超能跑官方個人報名截止頁",
         "url": "https://run.unicef.org.hk/powerun/zh/event-closed?type=individual",
         "checkedAt": "2026-11-30T13:25:00+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方日程列11月23日中午12時截止，個人入口轉到已結束頁。團體頁仍列聯絡程序，個別團體配額未確認。"
       }
     ],
     "changes": [
-      { "date": "2026-10-21", "note": "僅加入官方已核實活動欄位，報名保持待核實。" },
+      {
+        "date": "2026-10-21",
+        "note": "僅加入官方已核實活動欄位，報名保持待核實。"
+      },
       {
         "date": "2026-10-25",
         "note": "補核最低籌款額、集合地點及截止日期；公開個人報名選單可選 10K 一組、5K、3K，半馬未列為可選，狀態保持待核實。"
@@ -700,7 +787,10 @@
     "district": "啟德",
     "venue": "啟德青年運動場",
     "sport": "路跑",
-    "tags": ["親子", "公眾抽籤"],
+    "tags": [
+      "親子",
+      "公眾抽籤"
+    ],
     "status": "scheduled",
     "organizer": "中國香港田徑總會",
     "summary": "於主賽事前一日舉行的約 5 公里非競賽活動。個人及家庭公眾抽籤已截止；第一輪10月29日下午2時公布結果，不代表重新開放申請。輪椅渠道另按官方安排。",
@@ -717,7 +807,10 @@
         "distanceKm": 5,
         "date": "2027-01-16",
         "limit": "60 分鐘；個人抽籤16歲或以上，家庭隊長18歲或以上、隊員6–15歲（均按2027年出生年份計）。",
-        "sourceIds": ["schkm-harbour", "schkm-harbour-entry"],
+        "sourceIds": [
+          "schkm-harbour",
+          "schkm-harbour-entry"
+        ],
         "channels": [
           {
             "price": 300,
@@ -746,7 +839,9 @@
           }
         ],
         "ratingEvidence": {
-          "sourceIds": ["schkm-harbour"],
+          "sourceIds": [
+            "schkm-harbour"
+          ],
           "cutoffMinutes": 60,
           "entry": "mixed",
           "note": "個人及家庭組的年齡資格不同，未作同一個新手分數。"
@@ -778,7 +873,9 @@
         "title": "官方指定報名平台：現有登記渠道",
         "url": "https://hkmarathon.fringebackerevents.com/events/standard-chartered-hong-kong-marathon-2027/register/select-type/",
         "checkedAt": "2026-10-26T13:03:31+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "核對時平台五公里只列輪椅入口，一般個人／家庭抽籤未列；以官方10月26日中午截止時間判斷已截止。"
       },
       {
@@ -786,7 +883,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://www.hkmarathon.com/harbourfront-run",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會列個人及家庭公眾抽籤10月26日中午12時截止；輪椅預留渠道不套用此公眾渠道。"
       }
     ],
@@ -825,7 +924,10 @@
     "district": "啟德",
     "venue": "啟德青年運動場",
     "sport": "路跑",
-    "tags": ["少年", "短途"],
+    "tags": [
+      "少年",
+      "短途"
+    ],
     "status": "scheduled",
     "organizer": "中國香港田徑總會",
     "summary": "約 2 公里少年路跑，按 2027 出生年份計須為 10 至 15 歲。報名採先到先得，官方保留額滿時提早截止的安排。",
@@ -842,7 +944,12 @@
         "distanceKm": 2,
         "date": "2027-01-16",
         "limit": "30 分鐘；2027 年按出生年份計 10–15 歲。",
-        "sourceIds": ["schkm-youth", "schkm-youth-entry"],
+        "sourceIds": [
+          "schkm-youth",
+          "schkm-youth-entry",
+          "schkm-youth-2027-cms-e6cc80d39bcafe9f",
+          "schkm-youth-2027-cms-426f187086534640"
+        ],
         "channels": [
           {
             "price": 200,
@@ -871,15 +978,28 @@
           }
         ],
         "ratingEvidence": {
-          "sourceIds": ["schkm-youth"],
+          "sourceIds": [
+            "schkm-youth"
+          ],
           "cutoffMinutes": 30,
           "entry": "youth",
           "note": "按2027年出生年份計10–15歲，不能當作一般成人新手組別。"
+        },
+        "course": {
+          "version": "edition-2027",
+          "start": {
+            "name": "九龍啟德青年運動場",
+            "englishName": "Kai Tak Youth Sports Ground"
+          },
+          "finish": {
+            "name": "九龍啟德青年運動場",
+            "englishName": "Kai Tak Youth Sports Ground"
+          }
         }
       }
     ],
     "sourceUrl": "https://www.hkmarathon.com/youth-run",
-    "updatedAt": "2026-11-26",
+    "updatedAt": "2026-12-01",
     "verifiedAt": "2026-10-26T13:03:31+08:00",
     "verification": "verified",
     "publication": "published",
@@ -903,7 +1023,9 @@
         "title": "官方指定報名平台：現有登記渠道",
         "url": "https://hkmarathon.fringebackerevents.com/events/standard-chartered-hong-kong-marathon-2027/register/select-type/",
         "checkedAt": "2026-10-26T13:03:31+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "核對所列渠道仍有登記入口；未提交申請，不保證即時名額。"
       },
       {
@@ -911,7 +1033,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://www.hkmarathon.com/youth-run",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會列11月27日23:59截止；已另開指定平台少年跑表格，可見四個場次及參賽者欄位。只讀未提交，不保證即時名額。"
       },
       {
@@ -919,26 +1043,53 @@
         "title": "官方賽事資料",
         "url": "https://www.hkmarathon.com/youth-run",
         "checkedAt": "2026-11-21T13:02:00+08:00",
-        "fields": ["channels.registration"]
+        "fields": [
+          "channels.registration"
+        ]
       },
       {
         "id": "schkm-youth-2027-recheck-20261121-entry",
         "title": "官方報名表",
         "url": "https://hkmarathon.fringebackerevents.com/events/standard-chartered-hong-kong-marathon-2027/register/select-type/",
         "checkedAt": "2026-11-21T13:02:00+08:00",
-        "fields": ["channels.registration"]
+        "fields": [
+          "channels.registration"
+        ]
       },
       {
         "id": "schkm-youth-2027-registration-registrationurl-20261126",
         "title": "當屆官方報名覆核",
         "url": "https://hkmarathon.fringebackerevents.com/events/standard-chartered-hong-kong-marathon-2027/register/select-type/",
         "checkedAt": "2026-11-26T05:03:58.464Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會少年跑頁連至官方平台，少年跑分頁可進入當屆專用表格。"
+      },
+      {
+        "id": "schkm-youth-2027-cms-e6cc80d39bcafe9f",
+        "title": "官方資料覆核",
+        "url": "https://www.hkmarathon.com/zh-hant/youth-run",
+        "checkedAt": "2026-12-01T06:06:09.941Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "schkm-youth-2027-cms-426f187086534640",
+        "title": "官方資料覆核",
+        "url": "https://www.hkmarathon.com/zh-hant/youth-run",
+        "checkedAt": "2026-12-01T06:06:09.941Z",
+        "fields": [
+          "groups.course"
+        ]
       }
     ],
     "changes": [
-      { "date": "2026-10-21", "note": "記錄報名窗口、年齡限制及提前額滿條款。" },
+      {
+        "date": "2026-10-21",
+        "note": "記錄報名窗口、年齡限制及提前額滿條款。"
+      },
       {
         "date": "2026-10-25",
         "note": "核對官方期限及指定報名入口，少年跑仍列有登記入口；名額可提前額滿。"
@@ -959,7 +1110,14 @@
         "date": "2026-11-21",
         "note": "重新核對官方報名截止及指定平台四個場次，名額仍以大會確認為準。"
       },
-      { "date": "2026-11-26", "note": "接入已批准的官方報名覆核（1 項）。" }
+      {
+        "date": "2026-11-26",
+        "note": "接入已批准的官方報名覆核（1 項）。"
+      },
+      {
+        "date": "2026-12-01",
+        "note": "接入已覆核官方資料。"
+      }
     ]
   },
   {
@@ -974,7 +1132,11 @@
     "district": "按組別起點",
     "venue": "多個起點，按組別核對",
     "sport": "路跑",
-    "tags": ["全馬", "半馬", "公眾抽籤"],
+    "tags": [
+      "全馬",
+      "半馬",
+      "公眾抽籤"
+    ],
     "status": "scheduled",
     "organizer": "中國香港田徑總會",
     "summary": "設全馬、半馬及十公里。一般及優先申請已截止；住宿套票登記及付款已於11月6日23:59截止。慈善名額詳情請查閱大會網站。",
@@ -993,7 +1155,10 @@
         "region": "九龍",
         "venue": "尖沙咀彌敦道",
         "limit": "6 小時；2027 年按出生年份計須年滿 20 歲，參賽成績資格及途中截點見官方。",
-        "sourceIds": ["schkm-main", "schkm-dates"],
+        "sourceIds": [
+          "schkm-main",
+          "schkm-dates"
+        ],
         "channels": [
           {
             "price": 600,
@@ -1085,7 +1250,10 @@
             "registrationVerifiedAt": "2026-10-26T13:03:31+08:00",
             "registrationUrl": "https://avs.org.hk/SCHKM2027",
             "registrationNote": "機構招募已截止；獲選者後續大會登記期限不能用作延長招募。 官方未列精確截止時刻；只適用非挑戰組，10月22日或之前通知獲選者。",
-            "sourceIds": ["schkm-avs", "schkm-charity-directory"]
+            "sourceIds": [
+              "schkm-avs",
+              "schkm-charity-directory"
+            ]
           },
           {
             "id": "schkm-2027-marathon-charity-kely",
@@ -1103,7 +1271,10 @@
             "registrationVerifiedAt": "2026-10-26T13:03:31+08:00",
             "registrationUrl": "https://kely.org/cnt/get-involved/kely-support-group-marathon-charity-programme-of-the-standard-chartered-hong-kong-marathon-2027",
             "registrationNote": "機構招募已截止；獲選者後續大會登記期限不能用作延長招募。",
-            "sourceIds": ["schkm-kely", "schkm-charity-directory"],
+            "sourceIds": [
+              "schkm-kely",
+              "schkm-charity-directory"
+            ],
             "registrationClosesAt": "2026-10-16T23:59:00+08:00"
           },
           {
@@ -1122,7 +1293,10 @@
             "registrationVerifiedAt": "2026-10-26T13:29:09+08:00",
             "registrationUrl": "https://rainlily.org.hk/chi/news/2026/scm2027",
             "registrationNote": "機構招募已截止；獲選後的大會登記期限不延長機構招募。官方未列精確截止時刻，故只記日期。",
-            "sourceIds": ["schkm-acsvaw", "schkm-charity-directory"]
+            "sourceIds": [
+              "schkm-acsvaw",
+              "schkm-charity-directory"
+            ]
           },
           {
             "id": "schkm-2027-marathon-charity-laviolet",
@@ -1140,7 +1314,10 @@
             "registrationVerifiedAt": "2026-10-26T13:29:09+08:00",
             "registrationUrl": "https://www.lavioletcharity.org/渣打香港馬拉松慈善計劃2027-runfordream",
             "registrationNote": "機構招募已截止；獲選後的大會登記期限不延長機構招募。官方未列精確截止時刻，故只記日期。獲預留名額後須於通知日起7天內完成最低籌款；該相對付款期限不當成招募截止。",
-            "sourceIds": ["schkm-laviolet", "schkm-charity-directory"]
+            "sourceIds": [
+              "schkm-laviolet",
+              "schkm-charity-directory"
+            ]
           },
           {
             "id": "schkm-2027-marathon-charity-familyvalue",
@@ -1168,7 +1345,9 @@
           }
         ],
         "ratingEvidence": {
-          "sourceIds": ["schkm-main"],
+          "sourceIds": [
+            "schkm-main"
+          ],
           "entry": "mixed",
           "note": "挑戰組與非挑戰組、不同報名渠道的資格不完全相同；先查看對應渠道，暫不合併新手評分。"
         }
@@ -1179,7 +1358,10 @@
         "distanceKm": 21.0975,
         "date": "2027-01-17",
         "limit": "挑戰組 2 小時 15 分鐘，非挑戰組 3 小時；2027 年按出生年份計須年滿 16 歲。",
-        "sourceIds": ["schkm-dates", "schkm-half"],
+        "sourceIds": [
+          "schkm-dates",
+          "schkm-half"
+        ],
         "region": "九龍",
         "venue": "尖沙咀彌敦道",
         "channels": [
@@ -1249,7 +1431,10 @@
             "registrationVerifiedAt": "2026-10-26T13:03:31+08:00",
             "registrationUrl": "https://avs.org.hk/SCHKM2027",
             "registrationNote": "機構招募已截止；獲選者後續大會登記期限不能用作延長招募。 官方未列精確截止時刻；只適用非挑戰組，10月22日或之前通知獲選者。",
-            "sourceIds": ["schkm-avs", "schkm-charity-directory"]
+            "sourceIds": [
+              "schkm-avs",
+              "schkm-charity-directory"
+            ]
           },
           {
             "id": "schkm-2027-half-charity-kely",
@@ -1267,7 +1452,10 @@
             "registrationVerifiedAt": "2026-10-26T13:03:31+08:00",
             "registrationUrl": "https://kely.org/cnt/get-involved/kely-support-group-marathon-charity-programme-of-the-standard-chartered-hong-kong-marathon-2027",
             "registrationNote": "機構招募已截止；獲選者後續大會登記期限不能用作延長招募。",
-            "sourceIds": ["schkm-kely", "schkm-charity-directory"],
+            "sourceIds": [
+              "schkm-kely",
+              "schkm-charity-directory"
+            ],
             "registrationClosesAt": "2026-10-16T23:59:00+08:00"
           },
           {
@@ -1286,7 +1474,10 @@
             "registrationVerifiedAt": "2026-10-26T13:29:09+08:00",
             "registrationUrl": "https://rainlily.org.hk/chi/news/2026/scm2027",
             "registrationNote": "機構招募已截止；獲選後的大會登記期限不延長機構招募。官方未列精確截止時刻，故只記日期。",
-            "sourceIds": ["schkm-acsvaw", "schkm-charity-directory"]
+            "sourceIds": [
+              "schkm-acsvaw",
+              "schkm-charity-directory"
+            ]
           },
           {
             "id": "schkm-2027-half-charity-laviolet",
@@ -1304,7 +1495,10 @@
             "registrationVerifiedAt": "2026-10-26T13:29:09+08:00",
             "registrationUrl": "https://www.lavioletcharity.org/渣打香港馬拉松慈善計劃2027-runfordream",
             "registrationNote": "機構招募已截止；獲選後的大會登記期限不延長機構招募。官方未列精確截止時刻，故只記日期。獲預留名額後須於通知日起7天內完成最低籌款；該相對付款期限不當成招募截止。",
-            "sourceIds": ["schkm-laviolet", "schkm-charity-directory"]
+            "sourceIds": [
+              "schkm-laviolet",
+              "schkm-charity-directory"
+            ]
           },
           {
             "id": "schkm-2027-half-charity-feedinghk",
@@ -1322,7 +1516,10 @@
             "registrationVerifiedAt": "2026-10-26T13:29:09+08:00",
             "registrationUrl": "https://feedinghk.org/fhk_scmhk2027/",
             "registrationNote": "機構招募已截止；獲選後的大會登記期限不延長機構招募。",
-            "sourceIds": ["schkm-feedinghk", "schkm-charity-directory"],
+            "sourceIds": [
+              "schkm-feedinghk",
+              "schkm-charity-directory"
+            ],
             "registrationClosesAt": "2026-10-09T23:59:00+08:00"
           },
           {
@@ -1340,7 +1537,10 @@
             "registrationVerifiedAt": "2026-10-26T13:40:20+08:00",
             "registrationUrl": "https://www.apf.org.hk/消息/marathon27",
             "registrationNote": "非挑戰組；招募已截止，官方未列精確截止時刻。部分獲選者10月30日前達到籌款要求，不代表招募延長。",
-            "sourceIds": ["schkm-apf", "schkm-charity-directory"],
+            "sourceIds": [
+              "schkm-apf",
+              "schkm-charity-directory"
+            ],
             "deadline": "2026-10-12"
           },
           {
@@ -1358,7 +1558,10 @@
             "registrationVerifiedAt": "2026-10-26T13:40:20+08:00",
             "registrationUrl": "https://www.hkbcf.org/zh/media_centre/main/1456/",
             "registrationNote": "機構意向登記已截止；11月6日只是獲選後大會登記，不延長機構招募。",
-            "sourceIds": ["schkm-hkbcf", "schkm-charity-directory"],
+            "sourceIds": [
+              "schkm-hkbcf",
+              "schkm-charity-directory"
+            ],
             "deadline": "2026-10-11",
             "registrationClosesAt": "2026-10-11T23:59:00+08:00"
           },
@@ -1377,7 +1580,11 @@
             "registrationVerifiedAt": "2026-10-27T00:30:00+08:00",
             "registrationUrl": "https://herfund.org.hk/tc/work/events/detail/30002038142140495",
             "registrationNote": "機構慈善跑手招募截止日為 2026 年 11 月 2 日，官方公告未列精確時刻。",
-            "sourceIds": ["schkm-herfund", "schkm-herfund-form", "schkm-charity-directory"],
+            "sourceIds": [
+              "schkm-herfund",
+              "schkm-herfund-form",
+              "schkm-charity-directory"
+            ],
             "deadline": "2026-11-02"
           },
           {
@@ -1406,7 +1613,9 @@
           }
         ],
         "ratingEvidence": {
-          "sourceIds": ["schkm-half"],
+          "sourceIds": [
+            "schkm-half"
+          ],
           "entry": "mixed",
           "note": "挑戰組與非挑戰組、不同報名渠道的資格不完全相同；先查看對應渠道，暫不合併新手評分。"
         }
@@ -1417,7 +1626,10 @@
         "distanceKm": 10,
         "date": "2027-01-17",
         "limit": "2 小時；2027 年按出生年份計須年滿 16 歲。",
-        "sourceIds": ["schkm-dates", "schkm-10k"],
+        "sourceIds": [
+          "schkm-dates",
+          "schkm-10k"
+        ],
         "region": "港島",
         "venue": "東區走廊",
         "channels": [
@@ -1487,7 +1699,10 @@
             "registrationVerifiedAt": "2026-10-26T13:03:31+08:00",
             "registrationUrl": "https://avs.org.hk/SCHKM2027",
             "registrationNote": "機構招募已截止；獲選者後續大會登記期限不能用作延長招募。 官方未列精確截止時刻；只適用非挑戰組，10月22日或之前通知獲選者。",
-            "sourceIds": ["schkm-avs", "schkm-charity-directory"]
+            "sourceIds": [
+              "schkm-avs",
+              "schkm-charity-directory"
+            ]
           },
           {
             "id": "schkm-2027-10k-charity-kely",
@@ -1505,7 +1720,10 @@
             "registrationVerifiedAt": "2026-10-26T13:03:31+08:00",
             "registrationUrl": "https://kely.org/cnt/get-involved/kely-support-group-marathon-charity-programme-of-the-standard-chartered-hong-kong-marathon-2027",
             "registrationNote": "機構招募已截止；獲選者後續大會登記期限不能用作延長招募。",
-            "sourceIds": ["schkm-kely", "schkm-charity-directory"],
+            "sourceIds": [
+              "schkm-kely",
+              "schkm-charity-directory"
+            ],
             "registrationClosesAt": "2026-10-16T23:59:00+08:00"
           },
           {
@@ -1524,7 +1742,10 @@
             "registrationVerifiedAt": "2026-10-26T13:29:09+08:00",
             "registrationUrl": "https://rainlily.org.hk/chi/news/2026/scm2027",
             "registrationNote": "機構招募已截止；獲選後的大會登記期限不延長機構招募。官方未列精確截止時刻，故只記日期。",
-            "sourceIds": ["schkm-acsvaw", "schkm-charity-directory"]
+            "sourceIds": [
+              "schkm-acsvaw",
+              "schkm-charity-directory"
+            ]
           },
           {
             "id": "schkm-2027-10k-charity-laviolet",
@@ -1542,7 +1763,10 @@
             "registrationVerifiedAt": "2026-10-26T13:29:09+08:00",
             "registrationUrl": "https://www.lavioletcharity.org/渣打香港馬拉松慈善計劃2027-runfordream",
             "registrationNote": "機構招募已截止；獲選後的大會登記期限不延長機構招募。官方未列精確截止時刻，故只記日期。獲預留名額後須於通知日起7天內完成最低籌款；該相對付款期限不當成招募截止。",
-            "sourceIds": ["schkm-laviolet", "schkm-charity-directory"]
+            "sourceIds": [
+              "schkm-laviolet",
+              "schkm-charity-directory"
+            ]
           },
           {
             "id": "schkm-2027-10k-charity-apf-individual",
@@ -1559,7 +1783,10 @@
             "registrationVerifiedAt": "2026-10-26T13:40:20+08:00",
             "registrationUrl": "https://www.apf.org.hk/消息/marathon27",
             "registrationNote": "非挑戰組；招募已截止，官方未列精確截止時刻。部分獲選者10月30日前達到籌款要求，不代表招募延長。",
-            "sourceIds": ["schkm-apf", "schkm-charity-directory"],
+            "sourceIds": [
+              "schkm-apf",
+              "schkm-charity-directory"
+            ],
             "deadline": "2026-10-12"
           },
           {
@@ -1577,7 +1804,10 @@
             "registrationVerifiedAt": "2026-10-26T13:40:20+08:00",
             "registrationUrl": "https://www.hkbcf.org/zh/media_centre/main/1456/",
             "registrationNote": "機構意向登記已截止；11月6日只是獲選後大會登記，不延長機構招募。",
-            "sourceIds": ["schkm-hkbcf", "schkm-charity-directory"],
+            "sourceIds": [
+              "schkm-hkbcf",
+              "schkm-charity-directory"
+            ],
             "deadline": "2026-10-11",
             "registrationClosesAt": "2026-10-11T23:59:00+08:00"
           },
@@ -1596,7 +1826,11 @@
             "registrationVerifiedAt": "2026-10-27T00:30:00+08:00",
             "registrationUrl": "https://herfund.org.hk/tc/work/events/detail/30002038142140495",
             "registrationNote": "機構慈善跑手招募截止日為 2026 年 11 月 2 日，官方公告未列精確時刻。",
-            "sourceIds": ["schkm-herfund", "schkm-herfund-form", "schkm-charity-directory"],
+            "sourceIds": [
+              "schkm-herfund",
+              "schkm-herfund-form",
+              "schkm-charity-directory"
+            ],
             "deadline": "2026-11-02"
           },
           {
@@ -1614,7 +1848,10 @@
             "registrationVerifiedAt": "2026-10-26T13:40:20+08:00",
             "registrationUrl": "https://www.apf.org.hk/消息/marathon27",
             "registrationNote": "招募已截止；官方只列截止日期，無精確時刻。",
-            "sourceIds": ["schkm-apf", "schkm-charity-directory"],
+            "sourceIds": [
+              "schkm-apf",
+              "schkm-charity-directory"
+            ],
             "deadline": "2026-10-12"
           },
           {
@@ -1643,7 +1880,9 @@
           }
         ],
         "ratingEvidence": {
-          "sourceIds": ["schkm-10k"],
+          "sourceIds": [
+            "schkm-10k"
+          ],
           "entry": "mixed",
           "note": "挑戰組與非挑戰組、不同報名渠道的資格不完全相同；先查看對應渠道，暫不合併新手評分。"
         }
@@ -1673,7 +1912,10 @@
         "title": "官方重要日期",
         "url": "https://www.hkmarathon.com/important-dates",
         "checkedAt": "2026-10-26T13:03:31+08:00",
-        "fields": ["date", "channels.registration"],
+        "fields": [
+          "date",
+          "channels.registration"
+        ],
         "note": "明確分開公眾抽籤同其他報名渠道。"
       },
       {
@@ -1709,7 +1951,9 @@
         "title": "官方重要日期：各渠道期限",
         "url": "https://www.hkmarathon.com/important-dates",
         "checkedAt": "2026-10-26T13:03:31+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "優先報名、慈善跑手登記與住宿套票分開記錄；公眾抽籤期限不適用於其他渠道。"
       },
       {
@@ -1717,7 +1961,9 @@
         "title": "官方慈善名額計劃",
         "url": "https://www.hkmarathon.com/marathon-charity-programme",
         "checkedAt": "2026-10-27T00:30:00+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "慈善機構可獲分配全馬、半馬及／或10K非挑戰組名額；實際可選距離、最低籌款額與申請期限須向機構確認。機構申請計劃的截止日期並非跑手報名期限。"
       },
       {
@@ -1725,7 +1971,11 @@
         "title": "官方住宿連全馬名額套票",
         "url": "https://www.hkmarathon.com/run-stay-food-room-package",
         "checkedAt": "2026-10-26T13:03:31+08:00",
-        "fields": ["channels.registration", "channels.price", "channels.eligibility"],
+        "fields": [
+          "channels.registration",
+          "channels.price",
+          "channels.eligibility"
+        ],
         "note": "本地套票 HK$2,942，非本地 HK$3,044；一人一晚連一個全馬名額及晚餐，須確認房間及名額。"
       },
       {
@@ -1733,7 +1983,9 @@
         "title": "官方FAQ：優先資格與挑戰組",
         "url": "https://www.hkmarathon.com/faq",
         "checkedAt": "2026-10-26T13:03:31+08:00",
-        "fields": ["channels.eligibility"],
+        "fields": [
+          "channels.eligibility"
+        ],
         "note": "實際開啟Entries頁籤及優先報名問題：須以2025-01-01至2026-08-31獲認可賽事成績申請，只適用所選距離挑戰組。"
       },
       {
@@ -1741,7 +1993,10 @@
         "title": "官方指定平台：本地全馬住宿套票登記",
         "url": "https://hkmarathon.fringebackerevents.com/events/standard-chartered-hong-kong-marathon-2027/register/run-stay-dine-room-package-42195km-marathon-for-holders-of-hkid-only/hotel-marathon_local/?choice=YMNMVZdysckkm0KfBC0Qzj",
         "checkedAt": "2026-10-26T13:03:31+08:00",
-        "fields": ["channels.registration", "channels.eligibility"],
+        "fields": [
+          "channels.registration",
+          "channels.eligibility"
+        ],
         "note": "已打開參賽者表格，三個全馬場次選項可用；只讀，無填資料或提交，未查庫存或完成付款，不保證房間／名額。"
       },
       {
@@ -1749,7 +2004,9 @@
         "title": "大會官方慈善機構名單",
         "url": "https://www.hkmarathon.com/about-the-charitable-organisations",
         "checkedAt": "2026-10-27T00:30:00+08:00",
-        "fields": ["channels.eligibility"],
+        "fields": [
+          "channels.eligibility"
+        ],
         "note": "名單列明義務工作發展局及啟勵扶青會；星號不代表各機構招募仍然開放。"
       },
       {
@@ -1757,7 +2014,11 @@
         "title": "義務工作發展局：2027個人慈善跑手",
         "url": "https://avs.org.hk/SCHKM2027",
         "checkedAt": "2026-10-26T13:03:31+08:00",
-        "fields": ["channels.registration", "channels.price", "channels.eligibility"],
+        "fields": [
+          "channels.registration",
+          "channels.price",
+          "channels.eligibility"
+        ],
         "note": "個人非挑戰組全馬7000、半馬6000、10K5000港元最低捐款；10月15日截止，未列精確時刻。籌款較高者優先，同額先登記者優先；不把11月大會登記期限當成機構招募期限。"
       },
       {
@@ -1765,7 +2026,11 @@
         "title": "啟勵扶青會：2027慈善跑手招募",
         "url": "https://kely.org/cnt/get-involved/kely-support-group-marathon-charity-programme-of-the-standard-chartered-hong-kong-marathon-2027",
         "checkedAt": "2026-10-26T13:03:31+08:00",
-        "fields": ["channels.registration", "channels.price", "channels.eligibility"],
+        "fields": [
+          "channels.registration",
+          "channels.price",
+          "channels.eligibility"
+        ],
         "note": "全馬及半馬5000、10K3000港元最低籌款；機構招募10月16日23:59截止，10月19日通知；11月6日23:59只是獲選跑手後續大會登記。"
       },
       {
@@ -1773,7 +2038,11 @@
         "title": "關注婦女性暴力協會：2027慈善跑手招募",
         "url": "https://rainlily.org.hk/chi/news/2026/scm2027",
         "checkedAt": "2026-10-26T13:29:09+08:00",
-        "fields": ["channels.price", "channels.registration", "channels.eligibility"],
+        "fields": [
+          "channels.price",
+          "channels.registration",
+          "channels.eligibility"
+        ],
         "note": "三距離最低捐款4000／3500／2500港元，較高目標10000／8000／6000另計；10月15日招募截止，無精確時刻，11月6日只屬後續大會登記。"
       },
       {
@@ -1781,7 +2050,11 @@
         "title": "籽識慈善基金：2027慈善跑手招募",
         "url": "https://www.lavioletcharity.org/渣打香港馬拉松慈善計劃2027-runfordream",
         "checkedAt": "2026-10-26T13:29:09+08:00",
-        "fields": ["channels.price", "channels.registration", "channels.eligibility"],
+        "fields": [
+          "channels.price",
+          "channels.registration",
+          "channels.eligibility"
+        ],
         "note": "全馬／半馬公眾跑手最低3800港元；10K只供學校安排代表，每校1–10位，每位最低10000港元；兩渠道均10月14日截止，無精確時刻。"
       },
       {
@@ -1789,7 +2062,11 @@
         "title": "樂餉社：2027慈善跑手招募",
         "url": "https://feedinghk.org/fhk_scmhk2027/",
         "checkedAt": "2026-10-26T13:29:09+08:00",
-        "fields": ["channels.price", "channels.registration", "channels.eligibility"],
+        "fields": [
+          "channels.price",
+          "channels.registration",
+          "channels.eligibility"
+        ],
         "note": "當前頁面只明列半馬最低2500港元；意向登記10月9日23:59截止，11月6日23:59只屬獲選後大會登記；不推斷全馬或10K名額。"
       },
       {
@@ -1797,7 +2074,11 @@
         "title": "APF官方招募及圖片組別價目",
         "url": "https://www.apf.org.hk/消息/marathon27",
         "checkedAt": "2026-10-26T13:40:20+08:00",
-        "fields": ["channels.price", "channels.registration", "channels.eligibility"],
+        "fields": [
+          "channels.price",
+          "channels.registration",
+          "channels.eligibility"
+        ],
         "note": "實際查看三張組別圖片：10K個人最低2600、10K公司／團體每位4000（2–3人）、半馬個人2800港元，另付每位100留位費，不計最低籌款。10月12日招募截止；10月30日是部分獲選者完成籌款期限，非新申請。"
       },
       {
@@ -1805,7 +2086,11 @@
         "title": "香港乳癌基金會官方2027招募",
         "url": "https://www.hkbcf.org/zh/media_centre/main/1456/",
         "checkedAt": "2026-10-26T13:40:20+08:00",
-        "fields": ["channels.price", "channels.registration", "channels.eligibility"],
+        "fields": [
+          "channels.price",
+          "channels.registration",
+          "channels.eligibility"
+        ],
         "note": "實際瀏覽頁面，半馬最低2600、10K最低2200；10月11日23:59意向登記截止，11月6日僅獲選後大會登記。"
       },
       {
@@ -1813,7 +2098,10 @@
         "title": "婦女動力基金官方2027招募",
         "url": "https://herfund.org.hk/tc/work/events/detail/30002038142140495",
         "checkedAt": "2026-10-26T13:40:20+08:00",
-        "fields": ["channels.registration", "channels.eligibility"],
+        "fields": [
+          "channels.registration",
+          "channels.eligibility"
+        ],
         "note": "明列半馬及10K，11月2日或之前填表，未列精確時刻；40名額並非即時餘額，40萬元為整體籌款目標。"
       },
       {
@@ -1821,7 +2109,11 @@
         "title": "機構官網連結的公開招募表格",
         "url": "https://docs.google.com/forms/d/e/1FAIpQLSe35thpOrLu37iwDCvfADXZ1y_L9Eg7WhnZaFr52Qmra-7edw/viewform",
         "checkedAt": "2026-10-27T00:30:00+08:00",
-        "fields": ["channels.price", "channels.registration", "channels.eligibility"],
+        "fields": [
+          "channels.price",
+          "channels.registration",
+          "channels.eligibility"
+        ],
         "note": "讀取已載入表格：每位最低捐款2500港元，半馬／10K選項可用；10000／15000／20000為自行承諾的籌款目標，非最低捐款。未填寫或提交任何資料。"
       },
       {
@@ -1829,7 +2121,11 @@
         "title": "維護家庭基金官方額滿公告",
         "url": "https://www.familyvalue.org.hk/marathon.html",
         "checkedAt": "2026-10-27T00:30:00+08:00",
-        "fields": ["channels.registration", "channels.eligibility", "channels.price"],
+        "fields": [
+          "channels.registration",
+          "channels.eligibility",
+          "channels.price"
+        ],
         "note": "9月30日14:00公告三距離名額均0、全部額滿；每位10000港元列為籌款目標，沒有充分依據將其當作統一最低捐款或報名費，因此price保持null。"
       },
       {
@@ -1837,7 +2133,9 @@
         "title": "維護家庭基金官方報名表：招募完成",
         "url": "https://docs.google.com/forms/d/e/1FAIpQLSci7RMYmNz_RxSP9KQ_HkDWfB-9Z_tsXtbGEg8a77Lipl12iA/closedform",
         "checkedAt": "2026-10-27T00:30:00+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "經官網連結開啟，表格明確顯示所有慈善跑手招募工作已完成；沒有最低費用資料，沒有提交或聯絡擁有者。"
       },
       {
@@ -1845,7 +2143,11 @@
         "title": "大會2027慈善計劃條款：機構籌款與跑手登記分開",
         "url": "https://hkaaa.com/uploader/upload/file/Marathon_Charity_Programme/SCHKM2027/MCP2027_ProgrammeT%26C_ENG.pdf",
         "checkedAt": "2026-10-27T00:30:00+08:00",
-        "fields": ["channels.price", "channels.registration", "channels.eligibility"],
+        "fields": [
+          "channels.price",
+          "channels.registration",
+          "channels.eligibility"
+        ],
         "note": "第7頁要求申請機構設定每名額籌款目標，全馬2300／半馬2000／10K1900港元；這不是個別機構向跑手收取的統一最低費用。第9頁跑手須透過機構連結及代碼登記；不能由計劃文件判斷各機構當前名額或招募期限。"
       },
       {
@@ -1853,7 +2155,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://www.hkmarathon.com/important-dates",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方重要日期確認優先9月7日19:00、公眾抽籤9月20日19:00、住宿套票11月6日23:59截止；分渠道記錄，全部非慈善渠道已截止。"
       },
       {
@@ -1861,7 +2165,9 @@
         "title": "維護家庭基金｜三組慈善跑手名額公告",
         "url": "https://www.familyvalue.org.hk/marathon.html",
         "checkedAt": "2026-11-25T06:03:05.565Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會指定慈善機構 9 月 30 日公告確認，全馬、半馬及十公里全部慈善跑手名額已滿。"
       },
       {
@@ -1869,7 +2175,9 @@
         "title": "當屆官方報名覆核",
         "url": "https://www.hkmarathon.com/zh-hant/terms-and-conditions",
         "checkedAt": "2026-11-26T05:03:58.464Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "條款第 2 節列資格途徑、分齡分性別門檻、成績期及證明豁免。"
       },
       {
@@ -1877,7 +2185,9 @@
         "title": "2026年11月28日報名資料覆核",
         "url": "https://www.familyvalue.org.hk/marathon.html",
         "checkedAt": "2026-11-28T00:20:56+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方公告確認相關組別額滿。"
       }
     ],
@@ -1937,7 +2247,11 @@
         "title": "查閱大會官方慈善機構名單",
         "url": "https://www.hkmarathon.com/about-the-charitable-organisations",
         "description": "想了解其他慈善機構？可從大會名單選定機構，再向該機構確認可報距離、最低籌款額、資格及招募期限。此處只提供查詢入口，名單星號不代表即時餘額；已核對的具名渠道見上方各組報名資料。",
-        "sourceIds": ["schkm-charity-directory", "schkm-charity", "schkm-charity-programme-terms"]
+        "sourceIds": [
+          "schkm-charity-directory",
+          "schkm-charity",
+          "schkm-charity-programme-terms"
+        ]
       }
     ]
   },
@@ -1953,7 +2267,9 @@
     "district": "地區待核實",
     "venue": "地點待核實",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "香港馬拉松推廣社",
     "summary": "田總官方2026賽期表列明11月8日及15公里賽；主辦網站暫未能讀取，費用、起點、資格及報名渠道詳情待核實。",
@@ -1968,7 +2284,9 @@
         "name": "15公里",
         "distanceKm": 15,
         "date": "2026-11-08",
-        "sourceIds": ["rmac-gold-coast-15k-2026-official"],
+        "sourceIds": [
+          "rmac-gold-coast-15k-2026-official"
+        ],
         "channels": [
           {
             "id": "rmac-gold-coast-15k-2026-0-general",
@@ -1982,7 +2300,9 @@
             "status": "unknown",
             "registrationUrl": "https://www.hkaaa.com/tc/template.php?menu_refid=72&refid=131",
             "registrationNote": "未核實即時名額及完整申請安排，不代表接受報名。",
-            "sourceIds": ["rmac-gold-coast-15k-2026-official"]
+            "sourceIds": [
+              "rmac-gold-coast-15k-2026-official"
+            ]
           }
         ],
         "venue": "組別起點待核實",
@@ -2000,7 +2320,11 @@
         "title": "本屆官方賽事資料",
         "url": "https://www.hkaaa.com/tc/template.php?menu_refid=72&refid=131",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["date", "groups.distance", "organizer"],
+        "fields": [
+          "date",
+          "groups.distance",
+          "organizer"
+        ],
         "note": "只核對列明欄位；活動地點不等於組別起點。未知不借用往屆資料。"
       }
     ],
@@ -2023,7 +2347,9 @@
     "district": "香港科學園高錕會議中心廣場",
     "venue": "香港科學園高錕會議中心廣場",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "香港大塚製藥",
     "summary": "收錄10／5／3公里個人路跑；另有隊際及1公里障礙活動，本頁未收錄其費用。所列為正價，早鳥優惠不代表目前仍適用。",
@@ -2038,7 +2364,9 @@
         "name": "10公里 GO RUN 個人賽",
         "distanceKm": 10,
         "date": "2026-11-15",
-        "sourceIds": ["pocari-sweat-run-fest-2026-official"],
+        "sourceIds": [
+          "pocari-sweat-run-fest-2026-official"
+        ],
         "channels": [
           {
             "id": "pocari-sweat-run-fest-2026-0-general",
@@ -2068,7 +2396,9 @@
         "name": "5公里 GO RUN 個人賽",
         "distanceKm": 5,
         "date": "2026-11-15",
-        "sourceIds": ["pocari-sweat-run-fest-2026-official"],
+        "sourceIds": [
+          "pocari-sweat-run-fest-2026-official"
+        ],
         "channels": [
           {
             "id": "pocari-sweat-run-fest-2026-1-general",
@@ -2098,7 +2428,9 @@
         "name": "3公里 GO RUN 個人賽",
         "distanceKm": 3,
         "date": "2026-11-15",
-        "sourceIds": ["pocari-sweat-run-fest-2026-official"],
+        "sourceIds": [
+          "pocari-sweat-run-fest-2026-official"
+        ],
         "channels": [
           {
             "id": "pocari-sweat-run-fest-2026-2-general",
@@ -2135,7 +2467,11 @@
         "title": "本屆官方賽事資料",
         "url": "https://www.pocarisweat.hk/news/detail/?cid=73",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["date", "groups.distance", "groups.price"],
+        "fields": [
+          "date",
+          "groups.distance",
+          "groups.price"
+        ],
         "note": "只核對列明欄位；活動地點不等於組別起點。未知不借用往屆資料。"
       },
       {
@@ -2143,7 +2479,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://psrun2026.sportsoho.com/zh-hant",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "已從品牌官方公告追到指定活動網站；頁面主要為圖片，未能核實各組即時餘額及截止，保留待核實。"
       },
       {
@@ -2151,7 +2489,9 @@
         "title": "2026年11月10日直接報名網站覆核",
         "url": "https://psrun2026.sportsoho.com/zh-hant/form/enrolment-form",
         "checkedAt": "2026-11-10T13:52:28+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "瀏覽器直接開啟指定報名表，頁面明確提示所有組別已截止報名；不推算未列明的截止日期。"
       }
     ],
@@ -2182,7 +2522,10 @@
     "district": "大埔白石角海濱長廊",
     "venue": "大埔白石角海濱長廊",
     "sport": "路跑",
-    "tags": ["官方資料整理", "主題跑"],
+    "tags": [
+      "官方資料整理",
+      "主題跑"
+    ],
     "status": "scheduled",
     "organizer": "聖雅各福群會",
     "summary": "主辦新聞稿列明8公里個人／隊制及2公里親子賽，10月21日截止。本頁先列個人及親子組。",
@@ -2197,7 +2540,9 @@
         "name": "8公里個人賽",
         "distanceKm": 8,
         "date": "2026-11-22",
-        "sourceIds": ["gorun-together-2026-official"],
+        "sourceIds": [
+          "gorun-together-2026-official"
+        ],
         "channels": [
           {
             "id": "gorun-together-2026-0-general",
@@ -2228,7 +2573,9 @@
         "name": "2公里親子二人賽",
         "distanceKm": 2,
         "date": "2026-11-22",
-        "sourceIds": ["gorun-together-2026-official"],
+        "sourceIds": [
+          "gorun-together-2026-official"
+        ],
         "channels": [
           {
             "id": "gorun-together-2026-1-general",
@@ -2280,7 +2627,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://www.sjs.org.hk/TC/media/press-detail.php?id=112",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方新聞稿列10月21日截止，未見延長依據；維持已截止。"
       }
     ],
@@ -2307,7 +2656,10 @@
     "district": "香港迪士尼樂園度假區",
     "venue": "香港迪士尼樂園度假區",
     "sport": "路跑",
-    "tags": ["官方資料整理", "主題跑"],
+    "tags": [
+      "官方資料整理",
+      "主題跑"
+    ],
     "status": "scheduled",
     "organizer": "香港迪士尼樂園度假區",
     "summary": "兩日各有不同項目；所列為正價，不含樂園門票。競賽／歡樂批次、年齡及名額須按大會最新資料核對。",
@@ -2323,7 +2675,9 @@
         "name": "Zootopia 10K",
         "distanceKm": 10,
         "date": "2026-11-29",
-        "sourceIds": ["disney-magic-run-fest-2026-official"],
+        "sourceIds": [
+          "disney-magic-run-fest-2026-official"
+        ],
         "channels": [
           {
             "id": "disney-magic-run-fest-2026-0-general",
@@ -2353,7 +2707,9 @@
         "name": "Pixar 5K",
         "distanceKm": 5,
         "date": "2026-11-28",
-        "sourceIds": ["disney-magic-run-fest-2026-official"],
+        "sourceIds": [
+          "disney-magic-run-fest-2026-official"
+        ],
         "channels": [
           {
             "id": "disney-magic-run-fest-2026-1-general",
@@ -2383,7 +2739,9 @@
         "name": "Duffy and Friends 3K",
         "distanceKm": 3,
         "date": "2026-11-28",
-        "sourceIds": ["disney-magic-run-fest-2026-official"],
+        "sourceIds": [
+          "disney-magic-run-fest-2026-official"
+        ],
         "channels": [
           {
             "id": "disney-magic-run-fest-2026-2-general",
@@ -2413,7 +2771,9 @@
         "name": "Frozen 3K",
         "distanceKm": 3,
         "date": "2026-11-29",
-        "sourceIds": ["disney-magic-run-fest-2026-official"],
+        "sourceIds": [
+          "disney-magic-run-fest-2026-official"
+        ],
         "channels": [
           {
             "id": "disney-magic-run-fest-2026-3-general",
@@ -2450,7 +2810,11 @@
         "title": "本屆官方賽事資料",
         "url": "https://news.hongkongdisneyland.com/en/hong-kong-disneyland-resort-s-acclaimed-running-event-reimagined-as-the-brand-new-magic-run-fest-presented-by-aia-vitality-registration-opens-july-29-2026/",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["date", "groups.distance", "groups.price"],
+        "fields": [
+          "date",
+          "groups.distance",
+          "groups.price"
+        ],
         "note": "只核對列明欄位；活動地點不等於組別起點。未知不借用往屆資料。"
       },
       {
@@ -2458,7 +2822,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://news.hongkongdisneyland.com/en/hong-kong-disneyland-resort-s-acclaimed-running-event-reimagined-as-the-brand-new-magic-run-fest-presented-by-aia-vitality-registration-opens-july-29-2026/",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會新聞稿列公眾報名期為7月29日至9月27日；指定活動頁未能抽取文字，按已公布期限標示截止，不推算精確時刻。"
       }
     ],
@@ -2485,7 +2851,9 @@
     "district": "沙田石門",
     "venue": "沙田石門",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "香港馬拉松推廣社",
     "summary": "田總官方時間表連結此報名表。路線為石門至馬鞍山公園折返；截止只有日期，未代填時刻或聲稱即時有位。",
@@ -2500,7 +2868,9 @@
         "name": "10公里",
         "distanceKm": 10,
         "date": "2026-12-06",
-        "sourceIds": ["pegasus-shek-mun-10k-2026-official"],
+        "sourceIds": [
+          "pegasus-shek-mun-10k-2026-official"
+        ],
         "channels": [
           {
             "id": "pegasus-shek-mun-10k-2026-0-general",
@@ -2537,7 +2907,11 @@
         "title": "本屆官方賽事資料",
         "url": "https://www.jotform.com/262529188333463",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["date", "groups.distance", "groups.price"],
+        "fields": [
+          "date",
+          "groups.distance",
+          "groups.price"
+        ],
         "note": "只核對列明欄位；活動地點不等於組別起點。未知不借用往屆資料。"
       },
       {
@@ -2545,7 +2919,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://www.jotform.com/262529188333463",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方報名表可讀取參加組別及參賽者欄位，列11月16日截止、先到先得；只讀未提交，不保證即時名額，未有精確截止時刻。"
       }
     ],
@@ -2572,7 +2948,9 @@
     "district": "大埔大美督直昇機停機坪",
     "venue": "大埔大美督直昇機停機坪",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "中國香港田徑總會",
     "summary": "官方顯示報名名額已滿。費用按年齡及田總註冊身份不同，不能以單一金額概括。",
@@ -2587,7 +2965,9 @@
         "name": "半馬拉松",
         "distanceKm": 21.0975,
         "date": "2026-12-13",
-        "sourceIds": ["asics-hk-half-2026-official"],
+        "sourceIds": [
+          "asics-hk-half-2026-official"
+        ],
         "channels": [
           {
             "id": "asics-hk-half-2026-0-general",
@@ -2641,7 +3021,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://www.hkaaa.com/tc/comp_details.php?id=293",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "田總當屆頁仍明確公告報名名額已滿；原定10月29日期限亦已過。"
       }
     ],
@@ -2668,7 +3050,9 @@
     "district": "沙田運動場",
     "venue": "沙田運動場",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "沙田體育會有限公司",
     "summary": "官方列出12月20日沙田運動場21／10／3公里個人賽；指定平台列三個個人組額滿，官方報名期限10月31日23:59亦已過。家庭及手錶優惠不混作個人一般報名渠道。",
@@ -2683,7 +3067,10 @@
         "name": "21公里",
         "distanceKm": 21,
         "date": "2026-12-20",
-        "sourceIds": ["garmin-run-hk-2026-official", "garmin-distance"],
+        "sourceIds": [
+          "garmin-run-hk-2026-official",
+          "garmin-distance"
+        ],
         "channels": [
           {
             "id": "garmin-run-hk-2026-0-general",
@@ -2716,7 +3103,10 @@
         "name": "10公里",
         "distanceKm": 10,
         "date": "2026-12-20",
-        "sourceIds": ["garmin-run-hk-2026-official", "garmin-distance"],
+        "sourceIds": [
+          "garmin-run-hk-2026-official",
+          "garmin-distance"
+        ],
         "channels": [
           {
             "id": "garmin-run-hk-2026-1-general",
@@ -2749,7 +3139,10 @@
         "name": "3公里活力跑（個人組）",
         "distanceKm": 3,
         "date": "2026-12-20",
-        "sourceIds": ["garmin-run-hk-2026-official", "garmin-distance"],
+        "sourceIds": [
+          "garmin-run-hk-2026-official",
+          "garmin-distance"
+        ],
         "channels": [
           {
             "id": "garmin-run-hk-2026-2-general",
@@ -2789,7 +3182,11 @@
         "title": "本屆官方賽事資料",
         "url": "https://www.garmin.com.hk/event/2026/garmin-run/news.html",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["date", "venue", "groups.distance"],
+        "fields": [
+          "date",
+          "venue",
+          "groups.distance"
+        ],
         "note": "只核對列明欄位；活動地點不等於組別起點。未知不借用往屆資料。"
       },
       {
@@ -2797,7 +3194,9 @@
         "title": "Garmin 香港官方首頁賽事公告",
         "url": "https://www.garmin.com.hk/",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["groups.distance"],
+        "fields": [
+          "groups.distance"
+        ],
         "note": "官方公告列出3K／10K／21K；不推定21K為認證半馬距離。"
       },
       {
@@ -2805,7 +3204,10 @@
         "title": "田總官方2026賽期表",
         "url": "https://www.hkaaa.com/tc/template.php?menu_refid=72&refid=131",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["organizer", "date"],
+        "fields": [
+          "organizer",
+          "date"
+        ],
         "note": "列明沙田體育會及12月20日賽期。"
       },
       {
@@ -2813,7 +3215,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://www.garmin.com.hk/event/2026/garmin-run/information.html",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "已閱讀官方消息及賽事資訊；頁面只列額滿即止，報名連結未帶到可核實各組餘額的表格。跑聚及線上挑戰日期不可當作主賽截止。"
       },
       {
@@ -2821,7 +3225,9 @@
         "title": "2026年11月10日直接報名網站覆核",
         "url": "https://garminrun.eventx.io/",
         "checkedAt": "2026-11-10T13:52:28+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "從Garmin官網到EventX指定平台，21公里、10公里及3公里個人組均明列名額已滿；官網賽事資訊另列10月31日23:59截止，按已過期限顯示已截止。3公里家庭及手錶限定優惠不概括為個人一般渠道。"
       },
       {
@@ -2829,7 +3235,9 @@
         "title": "Garmin官方賽事資訊：報名期限",
         "url": "https://www.garmin.com.hk/event/2026/garmin-run/information.html",
         "checkedAt": "2026-11-10T13:52:28+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "瀏覽器可見報名日期列2026年10月31日23:59前。"
       }
     ],
@@ -2860,7 +3268,9 @@
     "district": "香港科學園",
     "venue": "香港科學園",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "大埔體育會、運動版圖",
     "summary": "大會11月9日公告半馬額滿；10公里、3公里及1公里親子組仍列於報名表。暫定起步：半馬07:30、10公里07:50、3公里08:00、1公里親子組09:30（香港時間）。隊際盃登記不等於個人賽報名，實際名額以大會確認為準。",
@@ -2875,7 +3285,10 @@
         "name": "半程馬拉松個人組",
         "distanceKm": 21.0975,
         "date": "2026-12-27",
-        "sourceIds": ["tai-po-half-2026-official", "tai-po-half-2026-recheck-20261121-info"],
+        "sourceIds": [
+          "tai-po-half-2026-official",
+          "tai-po-half-2026-recheck-20261121-info"
+        ],
         "channels": [
           {
             "id": "tai-po-half-2026-0-general",
@@ -2912,7 +3325,10 @@
         "name": "10公里個人組",
         "distanceKm": 10,
         "date": "2026-12-27",
-        "sourceIds": ["tai-po-half-2026-official", "tai-po-half-2026-recheck-20261121-info"],
+        "sourceIds": [
+          "tai-po-half-2026-official",
+          "tai-po-half-2026-recheck-20261121-info"
+        ],
         "channels": [
           {
             "id": "tai-po-half-2026-1-general",
@@ -2946,7 +3362,10 @@
         "name": "3公里個人組",
         "distanceKm": 3,
         "date": "2026-12-27",
-        "sourceIds": ["tai-po-half-2026-official", "tai-po-half-2026-recheck-20261121-info"],
+        "sourceIds": [
+          "tai-po-half-2026-official",
+          "tai-po-half-2026-recheck-20261121-info"
+        ],
         "channels": [
           {
             "id": "tai-po-half-2026-2-general",
@@ -2980,7 +3399,10 @@
         "name": "1公里親子組",
         "distanceKm": 1,
         "date": "2026-12-27",
-        "sourceIds": ["tai-po-half-2026-official", "tai-po-half-2026-recheck-20261121-info"],
+        "sourceIds": [
+          "tai-po-half-2026-official",
+          "tai-po-half-2026-recheck-20261121-info"
+        ],
         "channels": [
           {
             "id": "tai-po-half-2026-3-general",
@@ -3021,7 +3443,11 @@
         "title": "本屆官方賽事資料",
         "url": "https://tphm.sportsoho.com/",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["date", "groups.distance", "groups.price"],
+        "fields": [
+          "date",
+          "groups.distance",
+          "groups.price"
+        ],
         "note": "只核對列明欄位；活動地點不等於組別起點。未知不借用往屆資料。"
       },
       {
@@ -3029,7 +3455,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://tphm.sportsoho.com/",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方活動頁列額滿即止；12月4日為隊際盃表格期限，不當成個人賽截止。各組即時餘額未獲確認。"
       },
       {
@@ -3037,7 +3465,9 @@
         "title": "2026年11月10日直接報名網站覆核",
         "url": "https://tphm.sportsoho.com/form/enrolment-form",
         "checkedAt": "2026-11-10T13:52:28+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "報名表可見10公里、3公里及1公里親子組可選項；未填資料或提交，不保證名額。半馬未列於表格，另已讀大會11月9日最新消息明確公告半程馬拉松額滿。無固定報名截止日期，隊際盃期限不套用個人報名。"
       },
       {
@@ -3045,7 +3475,9 @@
         "title": "大會11月9日消息：半馬額滿",
         "url": "https://tphm.sportsoho.com/latest-news",
         "checkedAt": "2026-11-10T13:52:28+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "當屆官方最新消息公告半程馬拉松名額已滿。"
       },
       {
@@ -3053,28 +3485,37 @@
         "title": "官方賽事資料",
         "url": "https://tphm.sportsoho.com/",
         "checkedAt": "2026-11-21T13:02:00+08:00",
-        "fields": ["groups.startTime", "channels.registration"]
+        "fields": [
+          "groups.startTime",
+          "channels.registration"
+        ]
       },
       {
         "id": "tai-po-half-2026-recheck-20261121-news",
         "title": "官方最新消息",
         "url": "https://tphm.sportsoho.com/latest-news",
         "checkedAt": "2026-11-21T13:02:00+08:00",
-        "fields": ["channels.registration"]
+        "fields": [
+          "channels.registration"
+        ]
       },
       {
         "id": "tai-po-half-2026-recheck-20261121-entry",
         "title": "官方報名表",
         "url": "https://tphm.sportsoho.com/form/enrolment-form",
         "checkedAt": "2026-11-21T13:02:00+08:00",
-        "fields": ["channels.registration"]
+        "fields": [
+          "channels.registration"
+        ]
       },
       {
         "id": "tai-po-half-2026-registration-recheck-20261128-news",
         "title": "2026年11月28日報名資料覆核",
         "url": "https://tphm.sportsoho.com/latest-news",
         "checkedAt": "2026-11-28T00:17:51+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方公告確認相關組別額滿。"
       },
       {
@@ -3082,7 +3523,9 @@
         "title": "2026年11月28日報名資料覆核",
         "url": "https://tphm.sportsoho.com/form/enrolment-form",
         "checkedAt": "2026-11-28T00:16:49+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方報名表仍列相關組別為可選；名額以大會確認為準。"
       }
     ],
@@ -3107,7 +3550,10 @@
         "date": "2026-11-28",
         "note": "重新核對選定組別的報名狀態。"
       },
-      { "date": "2026-11-29", "note": "補登一般報名的額滿即止條件。" }
+      {
+        "date": "2026-11-29",
+        "note": "補登一般報名的額滿即止條件。"
+      }
     ]
   },
   {
@@ -3122,7 +3568,9 @@
     "district": "上水彩園路",
     "venue": "上水彩園路",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "香港糖尿聯會",
     "summary": "官網顯示公開組名額暫滿，預告11月10日再公布安排。沒有因此自動標示候補或重新開放；報名費與籌款要求須分開確認。",
@@ -3137,7 +3585,9 @@
         "name": "5公里",
         "distanceKm": 5,
         "date": "2027-01-03",
-        "sourceIds": ["dhk-healthy-run-2027-official"],
+        "sourceIds": [
+          "dhk-healthy-run-2027-official"
+        ],
         "channels": [
           {
             "id": "dhk-healthy-run-2027-0-general",
@@ -3169,7 +3619,9 @@
         "name": "10公里",
         "distanceKm": 10,
         "date": "2027-01-03",
-        "sourceIds": ["dhk-healthy-run-2027-official"],
+        "sourceIds": [
+          "dhk-healthy-run-2027-official"
+        ],
         "channels": [
           {
             "id": "dhk-healthy-run-2027-1-general",
@@ -3208,7 +3660,12 @@
         "title": "本屆官方賽事資料",
         "url": "https://diabetes-hk.org/healthy_run_2027/",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["date", "groups.distance", "groups.startTime", "channels.registration"],
+        "fields": [
+          "date",
+          "groups.distance",
+          "groups.startTime",
+          "channels.registration"
+        ],
         "note": "只核對列明欄位；活動地點不等於組別起點。未知不借用往屆資料。"
       },
       {
@@ -3216,7 +3673,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://diabetes-hk.org/healthy_run_2027/",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會頁仍列公開組名額暫滿，並提示11月10日留意釋出安排；本次未見已釋出名額公告。12月11日為郵寄報名期限，不當作網上名額重開證據。"
       },
       {
@@ -3224,7 +3683,9 @@
         "title": "2026年11月28日報名資料覆核",
         "url": "https://diabetes-hk.org/healthy_run_2027/",
         "checkedAt": "2026-11-28T00:16:49+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方公告確認相關組別額滿。"
       }
     ],
@@ -3255,7 +3716,10 @@
     "district": "香港科學園",
     "venue": "香港科學園",
     "sport": "路跑",
-    "tags": ["官方資料整理", "主題跑"],
+    "tags": [
+      "官方資料整理",
+      "主題跑"
+    ],
     "status": "scheduled",
     "organizer": "主辦機構待核實（詳見官方網站）",
     "summary": "先收錄10公里及3公里個人路跑；親子接力、寵物行及隊際組不混作個人路跑費用。官方起跑時間暫定，相關組別仍列於報名表，實際名額以大會確認為準。",
@@ -3270,7 +3734,9 @@
         "name": "10公里個人組",
         "distanceKm": 10,
         "date": "2027-01-10",
-        "sourceIds": ["world-heart-day-run-2027-official"],
+        "sourceIds": [
+          "world-heart-day-run-2027-official"
+        ],
         "channels": [
           {
             "id": "world-heart-day-run-2027-0-general",
@@ -3302,7 +3768,9 @@
         "name": "3公里個人跑",
         "distanceKm": 3,
         "date": "2027-01-10",
-        "sourceIds": ["world-heart-day-run-2027-official"],
+        "sourceIds": [
+          "world-heart-day-run-2027-official"
+        ],
         "channels": [
           {
             "id": "world-heart-day-run-2027-1-general",
@@ -3341,7 +3809,11 @@
         "title": "本屆官方賽事資料",
         "url": "https://worldheartdayrun.hk/zh-hant/event-details",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["date", "groups.distance", "groups.price"],
+        "fields": [
+          "date",
+          "groups.distance",
+          "groups.price"
+        ],
         "note": "只核對列明欄位；活動地點不等於組別起點。未知不借用往屆資料。"
       },
       {
@@ -3349,7 +3821,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://worldheartdayrun.hk/zh-hant/event-details",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "活動詳情可讀，未取得各組即時報名狀態或報名截止依據；工作坊日期不當成主賽報名期限。"
       },
       {
@@ -3357,7 +3831,9 @@
         "title": "2026年11月10日直接報名網站覆核",
         "url": "https://worldheartdayrun.hk/zh-hant/form/enrolment-form",
         "checkedAt": "2026-11-10T13:52:28+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "瀏覽器直接打開大會報名表，10公里及3公里個人組均列為可選項，無截止或額滿提示；未填寫、提交或付款，不保證即時名額。未核實確實截止日期。"
       },
       {
@@ -3365,7 +3841,9 @@
         "title": "2026年11月28日報名資料覆核",
         "url": "https://worldheartdayrun.hk/zh-hant/form/enrolment-form",
         "checkedAt": "2026-11-28T00:16:50+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方報名表仍列相關組別為可選；名額以大會確認為準。"
       },
       {
@@ -3373,7 +3851,9 @@
         "title": "3公里個人跑官方報名表覆核",
         "url": "https://worldheartdayrun.hk/zh-hant/form/enrolment-form",
         "checkedAt": "2026-11-28T22:41:18+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方報名表暫未列出3公里個人組，報名狀態有待確認。"
       },
       {
@@ -3381,7 +3861,9 @@
         "title": "健心跑官方報名表覆核",
         "url": "https://worldheartdayrun.hk/zh-hant/form/enrolment-form",
         "checkedAt": "2026-11-30T13:25:00+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "10公里個人組可選；3公里個人跑未列為可選，官方最新消息未見3公里個人跑額滿或截止公告。"
       }
     ],
@@ -3420,7 +3902,10 @@
     "district": "香港科學園高錕會議中心",
     "venue": "香港科學園高錕會議中心",
     "sport": "路跑",
-    "tags": ["官方資料整理", "主題跑"],
+    "tags": [
+      "官方資料整理",
+      "主題跑"
+    ],
     "status": "scheduled",
     "organizer": "明愛之友",
     "summary": "2027首頁列明日期、集合地點及四個距離。詳情頁仍有2026出生年份及往屆內容，故不沿用其費用、起跑時間或資格。",
@@ -3435,7 +3920,9 @@
         "name": "10公里個人挑戰賽",
         "distanceKm": 10,
         "date": "2027-01-31",
-        "sourceIds": ["run-with-love-2027-official"],
+        "sourceIds": [
+          "run-with-love-2027-official"
+        ],
         "channels": [
           {
             "id": "run-with-love-2027-0-general",
@@ -3470,7 +3957,9 @@
         "name": "5公里個人挑戰賽",
         "distanceKm": 5,
         "date": "2027-01-31",
-        "sourceIds": ["run-with-love-2027-official"],
+        "sourceIds": [
+          "run-with-love-2027-official"
+        ],
         "channels": [
           {
             "id": "run-with-love-2027-1-general",
@@ -3505,7 +3994,9 @@
         "name": "3公里個人挑戰賽",
         "distanceKm": 3,
         "date": "2027-01-31",
-        "sourceIds": ["run-with-love-2027-official"],
+        "sourceIds": [
+          "run-with-love-2027-official"
+        ],
         "channels": [
           {
             "id": "run-with-love-2027-2-general",
@@ -3540,7 +4031,9 @@
         "name": "1公里個人挑戰賽",
         "distanceKm": 1,
         "date": "2027-01-31",
-        "sourceIds": ["run-with-love-2027-official"],
+        "sourceIds": [
+          "run-with-love-2027-official"
+        ],
         "channels": [
           {
             "id": "run-with-love-2027-3-general",
@@ -3582,7 +4075,11 @@
         "title": "本屆官方賽事資料",
         "url": "https://runwithlove.org.hk/zh-hant/",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["date", "venue", "groups.distance"],
+        "fields": [
+          "date",
+          "venue",
+          "groups.distance"
+        ],
         "note": "只核對列明欄位；活動地點不等於組別起點。未知不借用往屆資料。"
       },
       {
@@ -3590,7 +4087,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://runwithlove.org.hk/zh-hant/registration/step/1/",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "已開啟大會報名第一步，1K、3K、5K及10K個人組均列可選項；未提交或付款，未核實精確截止，不保證名額。"
       },
       {
@@ -3598,7 +4097,9 @@
         "title": "大會重要日程｜報名截止日",
         "url": "https://runwithlove.org.hk/zh-hant/",
         "checkedAt": "2026-11-25T05:50:02.958Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方日程列 2026 年 12 月 31 日截止。"
       },
       {
@@ -3606,7 +4107,9 @@
         "title": "官方報名表｜個人組報名費",
         "url": "https://runwithlove.org.hk/zh-hant/registration/step/1/",
         "checkedAt": "2026-11-25T05:50:02.958Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "四個個人組每人 HK$380。"
       },
       {
@@ -3614,7 +4117,9 @@
         "title": "2026年11月28日報名資料覆核",
         "url": "https://runwithlove.org.hk/zh-hant/registration/step/1/",
         "checkedAt": "2026-11-28T00:16:47+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方報名表仍列相關組別為可選；名額以大會確認為準。"
       }
     ],
@@ -3645,7 +4150,9 @@
     "district": "將軍澳運動場",
     "venue": "將軍澳運動場",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "西貢區體育會",
     "summary": "官方列明12月27日於將軍澳運動場舉行。10／5公里按年齡及身份收費，不以單一金額概括；親子競賽及歡樂跑分列，報名表仍列相關組別，實際名額以大會確認為準。",
@@ -3661,7 +4168,9 @@
         "distanceKm": 10,
         "date": "2026-12-27",
         "region": "新界",
-        "sourceIds": ["sai-kung-official"],
+        "sourceIds": [
+          "sai-kung-official"
+        ],
         "channels": [
           {
             "id": "sai-kung-district-run-2026-0-general",
@@ -3692,7 +4201,9 @@
         "distanceKm": 5,
         "date": "2026-12-27",
         "region": "新界",
-        "sourceIds": ["sai-kung-official"],
+        "sourceIds": [
+          "sai-kung-official"
+        ],
         "channels": [
           {
             "id": "sai-kung-district-run-2026-1-general",
@@ -3723,7 +4234,9 @@
         "distanceKm": 2,
         "date": "2026-12-27",
         "region": "新界",
-        "sourceIds": ["sai-kung-official"],
+        "sourceIds": [
+          "sai-kung-official"
+        ],
         "channels": [
           {
             "id": "sai-kung-district-run-2026-2-general",
@@ -3753,7 +4266,9 @@
         "distanceKm": 2,
         "date": "2026-12-27",
         "region": "新界",
-        "sourceIds": ["sai-kung-official"],
+        "sourceIds": [
+          "sai-kung-official"
+        ],
         "channels": [
           {
             "id": "sai-kung-district-run-2026-3-general",
@@ -3789,7 +4304,12 @@
         "title": "西貢區體育會本屆官方公告",
         "url": "https://www.sksa.com.hk/5544/",
         "checkedAt": "2026-11-06T16:43:15Z",
-        "fields": ["date", "venue", "groups.distance", "groups.price"],
+        "fields": [
+          "date",
+          "venue",
+          "groups.distance",
+          "groups.price"
+        ],
         "note": "截止只有日期；親子費用按每位計。"
       },
       {
@@ -3797,7 +4317,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://www.sksa.com.hk/5544/",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會頁列11月18日截止，連結到指定Njuko平台但平台未返回可讀文字；維持待核實，不以連結存在判定有餘額。"
       },
       {
@@ -3805,7 +4327,9 @@
         "title": "2026年11月10日直接報名網站覆核",
         "url": "https://in.njuko.com/saikung2026",
         "checkedAt": "2026-11-10T13:52:28+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會指定Njuko平台成功載入10公里、5公里及兩個2公里親子組報名選項；10公里及5公里可進入個人資料表，親子組列有團隊報名入口。未填資料、建立隊伍、同意條款或提交，不保證名額。原大會頁11月18日截止仍為依據。"
       },
       {
@@ -3813,12 +4337,17 @@
         "title": "當屆官方報名覆核",
         "url": "https://www.sksa.com.hk/5544/%E6%85%B6%E7%A5%9D%E4%B8%AD%E8%8F%AF%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9C%8B%E6%88%90%E7%AB%8B76%E5%91%A8%E5%B9%B4-%E8%A5%BF%E8%B2%A2%E5%8D%8010%E5%85%AC%E9%87%8C%E5%85%AC%E9%96%8B%E9%95%B7/",
         "checkedAt": "2026-11-26T05:03:58.464Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "當屆主辦方列標準 HK$200（20 至 59 歲）；19 歲或以下、60 歲或以上及殘疾人士 HK$160。"
       }
     ],
     "changes": [
-      { "date": "2026-11-06", "note": "按本屆官方資料新增；未核實欄位及即時報名餘額保持待核實。" },
+      {
+        "date": "2026-11-06",
+        "note": "按本屆官方資料新增；未核實欄位及即時報名餘額保持待核實。"
+      },
       {
         "date": "2026-11-10",
         "note": "重新閱讀官方報名來源：大會頁列11月18日截止，連結到指定Njuko平台但平台未返回可讀文字；維持待核實，不以連結存在判定有餘額。"
@@ -3827,7 +4356,10 @@
         "date": "2026-11-10",
         "note": "深入報名頁覆核：大會指定Njuko平台成功載入10公里、5公里及兩個2公里親子組報名選項；10公里及5公里可進入個人資料表，親子組列有團隊報名入口。未填資料、建立隊伍、同意條款或提交，不保證名額。原大會頁11月18日截止仍為依據。"
       },
-      { "date": "2026-11-26", "note": "接入已批准的官方報名覆核（2 項）。" }
+      {
+        "date": "2026-11-26",
+        "note": "接入已批准的官方報名覆核（2 項）。"
+      }
     ]
   },
   {
@@ -3842,7 +4374,9 @@
     "district": "馬鞍山",
     "venue": "馬鞍山",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "力行社有限公司",
     "summary": "名稱雖為「跨越2026」，官方固定路線比賽日為2027年1月1日。一般報名額滿即止；早鳥減價已過，不套用。確實集合位置、即時名額及部分中英文條款差異仍須向大會確認。",
@@ -4065,7 +4599,10 @@
         "checkedAt": "2026-11-06T16:57:08.805Z",
         "title": "主辦本屆組別表",
         "url": "https://www.acthk.org/event/p/3970",
-        "fields": ["groups.distance", "groups.eligibility"],
+        "fields": [
+          "groups.distance",
+          "groups.eligibility"
+        ],
         "note": "核對全馬42.195KM及半馬21.0975KM。年齡顯示與出生年份可能有差異，資格須向大會確認。"
       },
       {
@@ -4073,7 +4610,9 @@
         "title": "2026年11月10日直接報名網站覆核",
         "url": "https://www.acthk.org/formStandard/start/332",
         "checkedAt": "2026-11-10T13:52:28+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "瀏覽器成功閱讀當屆活動頁並點入網上報名，系統要求會員登入／註冊才能報名。未登入、註冊或提交，無法核實五組當前餘額，全部保持待核實。10月26日是早鳥優惠、12月1日是更改項目期限，不當作報名截止。"
       },
       {
@@ -4081,7 +4620,9 @@
         "title": "2026年11月28日直接報名網站覆核",
         "url": "https://www.acthk.org/formStandard/start/332",
         "checkedAt": "2026-11-28T00:28:30+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方報名表仍列相關組別為可選；名額以大會確認為準。"
       }
     ],
@@ -4094,8 +4635,14 @@
         "date": "2026-11-10",
         "note": "深入報名頁覆核：瀏覽器成功閱讀當屆活動頁並點入網上報名，系統要求會員登入／註冊才能報名。未登入、註冊或提交，無法核實五組當前餘額，全部保持待核實。10月26日是早鳥優惠、12月1日是更改項目期限，不當作報名截止。"
       },
-      { "date": "2026-11-28", "note": "重新核對選定組別的報名狀態。" },
-      { "date": "2026-11-29", "note": "將現有官方賽事資料已記錄的額滿即止條件補入各一般報名渠道。" }
+      {
+        "date": "2026-11-28",
+        "note": "重新核對選定組別的報名狀態。"
+      },
+      {
+        "date": "2026-11-29",
+        "note": "將現有官方賽事資料已記錄的額滿即止條件補入各一般報名渠道。"
+      }
     ]
   },
   {
@@ -4110,7 +4657,10 @@
     "district": "烏溪沙青年新村",
     "venue": "烏溪沙青年新村",
     "sport": "路跑",
-    "tags": ["官方資料整理", "主題跑"],
+    "tags": [
+      "官方資料整理",
+      "主題跑"
+    ],
     "status": "scheduled",
     "organizer": "香港中華基督教青年會",
     "summary": "本頁收錄12月20日12.5公里個人實體跑。另設4×1.25公里及2×625米親子接力，未混入個人距離篩選；125公里虛擬跑及12月19–20日市集不當作比賽組別。起步時間暫定，相關組別仍列於報名表，實際名額以大會確認為準。",
@@ -4127,7 +4677,9 @@
         "date": "2026-12-20",
         "region": "新界",
         "venue": "組別起點待核實",
-        "sourceIds": ["ymca-125-physical-run-2026-official"],
+        "sourceIds": [
+          "ymca-125-physical-run-2026-official"
+        ],
         "channels": [
           {
             "id": "ymca-125-physical-run-2026-0-general",
@@ -4180,7 +4732,10 @@
         "checkedAt": "2026-11-06T16:57:08.805Z",
         "title": "YMCA主辦公告",
         "url": "https://ymca.org.hk/2026/10/28/281026/",
-        "fields": ["date", "groups.distance"],
+        "fields": [
+          "date",
+          "groups.distance"
+        ],
         "note": "主辦公告分列實體跑、接力、虛擬跑及市集。"
       },
       {
@@ -4188,7 +4743,9 @@
         "title": "2026年11月10日直接報名網站覆核",
         "url": "https://ymca125.sportsoho.com/zh-hant/form/enrolment-form",
         "checkedAt": "2026-11-10T13:52:28+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "瀏覽器已讀取實體跑詳情及指定報名表，選實體跑後可見12.5公里個人長跑選項。截止條件為額滿即止；10月14日23:59只屬早鳥優惠。未填個人資料或提交，不保證名額。"
       },
       {
@@ -4196,7 +4753,9 @@
         "title": "當屆官方報名覆核",
         "url": "https://ymca125.sportsoho.com/zh-hant/physical-run/event-details",
         "checkedAt": "2026-11-26T05:03:58.464Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "實體跑章程列截止報名日期為額滿即止。"
       },
       {
@@ -4204,7 +4763,9 @@
         "title": "2026年11月28日報名資料覆核",
         "url": "https://ymca125.sportsoho.com/zh-hant/form/enrolment-form",
         "checkedAt": "2026-11-28T00:16:49+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方報名表仍列相關組別為可選；名額以大會確認為準。"
       }
     ],
@@ -4239,7 +4800,10 @@
     "district": "香港海洋公園",
     "venue": "香港海洋公園",
     "sport": "路跑",
-    "tags": ["官方資料整理", "主題跑"],
+    "tags": [
+      "官方資料整理",
+      "主題跑"
+    ],
     "status": "scheduled",
     "organizer": "香港海洋公園",
     "summary": "活動參賽頁分列跑步及定向健步行；本頁只收錄5K計時、4K體驗及1K家庭跑，不收錄定向行。只有5K計時；園內有上落斜，路線圖尚待公布，地面及詳細路線待核實。分時段起步，不以準備時間代替個別起跑時間。",
@@ -4256,7 +4820,9 @@
         "date": "2026-12-13",
         "region": "港島",
         "venue": "組別起點待核實",
-        "sourceIds": ["ocean-park-run-for-survival-2026-official"],
+        "sourceIds": [
+          "ocean-park-run-for-survival-2026-official"
+        ],
         "channels": [
           {
             "id": "ocean-park-run-for-survival-2026-0-general",
@@ -4291,7 +4857,9 @@
         "date": "2026-12-13",
         "region": "港島",
         "venue": "組別起點待核實",
-        "sourceIds": ["ocean-park-run-for-survival-2026-official"],
+        "sourceIds": [
+          "ocean-park-run-for-survival-2026-official"
+        ],
         "channels": [
           {
             "id": "ocean-park-run-for-survival-2026-1-general",
@@ -4326,7 +4894,9 @@
         "date": "2026-12-13",
         "region": "港島",
         "venue": "組別起點待核實",
-        "sourceIds": ["ocean-park-run-for-survival-2026-official"],
+        "sourceIds": [
+          "ocean-park-run-for-survival-2026-official"
+        ],
         "channels": [
           {
             "id": "ocean-park-run-for-survival-2026-2-general",
@@ -4362,7 +4932,9 @@
         "date": "2026-12-13",
         "region": "港島",
         "venue": "組別起點待核實",
-        "sourceIds": ["ocean-park-run-for-survival-2026-official"],
+        "sourceIds": [
+          "ocean-park-run-for-survival-2026-official"
+        ],
         "channels": [
           {
             "id": "ocean-park-run-for-survival-2026-3-general",
@@ -4418,7 +4990,9 @@
         "checkedAt": "2026-11-06T16:57:08.805Z",
         "title": "海洋公園官方活動宣傳",
         "url": "https://www.oceanpark.com.hk/tc",
-        "fields": ["event.identity"],
+        "fields": [
+          "event.identity"
+        ],
         "note": "官方首頁有本屆生態保衛賽宣傳；組別、費用及條款依活動參賽頁。路線圖、地面類型及即時名額仍待核實。"
       },
       {
@@ -4426,7 +5000,9 @@
         "title": "2026年11月10日報名資料覆核",
         "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
         "checkedAt": "2026-11-10T13:42:07+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "官方活動頁列11月27日香港時間23:59報名結束，並有各組參加連結；未核實各組實際可用選項或餘額，狀態保留待核實。"
       },
       {
@@ -4434,7 +5010,9 @@
         "title": "2026年11月10日直接報名網站覆核",
         "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
         "checkedAt": "2026-11-10T13:52:28+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "已逐一打開5公里、4公里個人、4公里家庭及1公里小英雄跑獨立報名頁，均有相符票種、數量及參賽者欄位，報名按鈕可用；未填資料、勾同意或提交，不保證餘額。實際瀏覽器主頁及組別頁列11月29日23:59截止，取代先前文字讀取的11月27日。"
       },
       {
@@ -4442,7 +5020,9 @@
         "title": "2026年11月28日報名資料覆核",
         "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
         "checkedAt": "2026-11-28T00:17:46+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會活動頁及四個組別頁列12月1日23:59（香港時間）截止。即時名額仍待核實。"
       },
       {
@@ -4450,7 +5030,9 @@
         "title": "5公里個人計時賽官方報名表",
         "url": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-5%E5%85%AC%E9%87%8C%E8%A8%88%E6%99%82%E8%B3%BD%EF%B9%99%E7%94%B7%E5%AD%90%E5%A5%B3%E5%AD%90%E5%80%8B%E4%BA%BA%E7%B5%84",
         "checkedAt": "2026-11-28T22:41:18+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "分組報名表的主要票種可選，平台顯示仍有名額。"
       },
       {
@@ -4458,7 +5040,9 @@
         "title": "4公里體驗跑（個人）官方報名表",
         "url": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-4%E5%85%AC%E9%87%8C%E9%AB%94%E9%A9%97%E8%B7%91%EF%B9%99%E5%80%8B%E4%BA%BA%EF%B9%9A",
         "checkedAt": "2026-11-28T22:41:18+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "分組報名表的主要票種可選，平台顯示仍有名額。"
       },
       {
@@ -4466,7 +5050,9 @@
         "title": "4公里體驗跑（家庭3人）官方報名表",
         "url": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-4%E5%85%AC%E9%87%8C%E9%AB%94%E9%A9%97%E7%B5%84%EF%B9%99%E5%AE%B6%E5%BA%AD3-4%E4%BA%BA%EF%B9%9A",
         "checkedAt": "2026-11-28T22:41:18+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "分組報名表的主要票種可選，平台顯示仍有名額。"
       },
       {
@@ -4474,7 +5060,9 @@
         "title": "1公里小英雄跑（家庭3人）官方報名表",
         "url": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-%E9%A6%99%E6%B8%AF%E5%BF%A0%E6%84%8F%E4%BF%9D%E9%9A%AA%E5%91%88%E7%8D%BB-1%E5%85%AC%E9%87%8C%E5%B0%8F%E8%8B%B1%E9%9B%84%E8%B7%91",
         "checkedAt": "2026-11-28T22:41:18+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "分組報名表的主要票種可選，平台顯示仍有名額。"
       },
       {
@@ -4482,7 +5070,9 @@
         "title": "4公里家庭組費用覆核",
         "url": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-4%E5%85%AC%E9%87%8C%E9%AB%94%E9%A9%97%E7%B5%84%EF%B9%99%E5%AE%B6%E5%BA%AD3-4%E4%BA%BA%EF%B9%9A",
         "checkedAt": "2026-11-30T13:06:00+08:00",
-        "fields": ["channels.price"],
+        "fields": [
+          "channels.price"
+        ],
         "note": "活動價目表列三人家庭標準價HK$1,950，早鳥價HK$1,800至12月1日23:59（香港時間）；報名表一張家庭票總額為HK$1,800。"
       },
       {
@@ -4490,7 +5080,9 @@
         "title": "1公里小英雄跑家庭組費用覆核",
         "url": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-%E9%A6%99%E6%B8%AF%E5%BF%A0%E6%84%8F%E4%BF%9D%E9%9A%AA%E5%91%88%E7%8D%BB-1%E5%85%AC%E9%87%8C%E5%B0%8F%E8%8B%B1%E9%9B%84%E8%B7%91",
         "checkedAt": "2026-11-30T13:06:00+08:00",
-        "fields": ["channels.price"],
+        "fields": [
+          "channels.price"
+        ],
         "note": "活動價目表列三人家庭標準價HK$1,950，早鳥價HK$1,800至12月1日23:59（香港時間）；報名表三位合計HK$1,800，一名額外成員列HK$600。"
       }
     ],
@@ -4529,7 +5121,9 @@
     "district": "沙田",
     "venue": "香港科學園",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "香港青少年發展聯會",
     "summary": "香港科學園設10公里及5公里個人賽，公開組及學生組分開收費。2公里主席盾為邀請賽。",
@@ -4541,7 +5135,9 @@
         "name": "10公里個人賽",
         "distanceKm": 10,
         "date": "2026-12-13",
-        "sourceIds": ["hkayd-run-with-us-2026-official"],
+        "sourceIds": [
+          "hkayd-run-with-us-2026-official"
+        ],
         "channels": [
           {
             "id": "hkayd-run-with-us-2026-10k-public",
@@ -4590,7 +5186,9 @@
         "name": "5公里個人賽",
         "distanceKm": 5,
         "date": "2026-12-13",
-        "sourceIds": ["hkayd-run-with-us-2026-official"],
+        "sourceIds": [
+          "hkayd-run-with-us-2026-official"
+        ],
         "channels": [
           {
             "id": "hkayd-run-with-us-2026-5k-public",
@@ -4660,7 +5258,9 @@
         "title": "當屆官方報名覆核",
         "url": "https://hkaydrunwithus.sportsoho.com/zh-hant/form/enrolment-form",
         "checkedAt": "2026-11-26T05:03:58.464Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "當屆選組頁列出 5K、10K 公開及學生組四個可選項。"
       },
       {
@@ -4668,7 +5268,9 @@
         "title": "當屆官方報名覆核",
         "url": "https://hkaydrunwithus.sportsoho.com/zh-hant/form/enrolment-form",
         "checkedAt": "2026-11-26T05:03:58.464Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會詳情頁的立即報名連至這份當屆表格。"
       },
       {
@@ -4676,14 +5278,25 @@
         "title": "十八區陽光活力跑官方報名表覆核",
         "url": "https://hkaydrunwithus.sportsoho.com/zh-hant/form/enrolment-form",
         "checkedAt": "2026-11-30T13:25:00+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "不輸入報名代碼進入選組頁，10公里及5公里的公開組與學生組均可選。活動詳情列總名額3,500人、額滿即止，未列固定截止日。"
       }
     ],
     "changes": [
-      { "date": "2026-11-21", "note": "按本屆官方資料新增賽事。" },
-      { "date": "2026-11-26", "note": "接入已批准的官方報名覆核（8 項）。" },
-      { "date": "2026-11-29", "note": "依官方活動名額說明補登10公里及5公里公開、學生組的額滿即止條件。" }
+      {
+        "date": "2026-11-21",
+        "note": "按本屆官方資料新增賽事。"
+      },
+      {
+        "date": "2026-11-26",
+        "note": "接入已批准的官方報名覆核（8 項）。"
+      },
+      {
+        "date": "2026-11-29",
+        "note": "依官方活動名額說明補登10公里及5公里公開、學生組的額滿即止條件。"
+      }
     ]
   },
   {
@@ -4698,7 +5311,9 @@
     "district": "西九文化區",
     "venue": "西九文化區藝術公園",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "香港世界宣明會",
     "summary": "西九文化區藝術公園設6公里個人競賽、Jerrycan隊際賽及3公里開心跑。另有1公里漫步及寵物項目。",
@@ -4710,7 +5325,9 @@
         "name": "6公里個人跑",
         "distanceKm": 6,
         "date": "2027-01-10",
-        "sourceIds": ["world-vision-global-6k-2027-official"],
+        "sourceIds": [
+          "world-vision-global-6k-2027-official"
+        ],
         "channels": [
           {
             "id": "world-vision-global-6k-2027-6k-general",
@@ -4737,7 +5354,9 @@
         "name": "6公里Jerrycan隊際賽（非企業組）",
         "distanceKm": 6,
         "date": "2027-01-10",
-        "sourceIds": ["world-vision-global-6k-2027-official"],
+        "sourceIds": [
+          "world-vision-global-6k-2027-official"
+        ],
         "channels": [
           {
             "id": "world-vision-global-6k-2027-6k-jerrycan-general",
@@ -4765,7 +5384,9 @@
         "name": "3公里個人開心跑",
         "distanceKm": 3,
         "date": "2027-01-10",
-        "sourceIds": ["world-vision-global-6k-2027-official"],
+        "sourceIds": [
+          "world-vision-global-6k-2027-official"
+        ],
         "channels": [
           {
             "id": "world-vision-global-6k-2027-3k-individual-general",
@@ -4792,7 +5413,9 @@
         "name": "3公里親子／組合開心跑",
         "distanceKm": 3,
         "date": "2027-01-10",
-        "sourceIds": ["world-vision-global-6k-2027-official"],
+        "sourceIds": [
+          "world-vision-global-6k-2027-official"
+        ],
         "channels": [
           {
             "id": "world-vision-global-6k-2027-3k-family-general",
@@ -4841,7 +5464,9 @@
         "title": "2026年11月28日官方報名表覆核",
         "url": "https://in.eventeticket.com/g6k2027?currentPage=select-competition",
         "checkedAt": "2026-11-28T23:00:00+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "營運者在指定報名表確認6公里個人跑、6公里Jerrycan隊際賽（非企業組）、3公里個人開心跑及3公里親子／組合開心跑均可按 Register。"
       }
     ],
@@ -4868,7 +5493,9 @@
     "district": "啟德",
     "venue": "啟德青年運動場",
     "sport": "路跑",
-    "tags": ["官方資料整理"],
+    "tags": [
+      "官方資料整理"
+    ],
     "status": "scheduled",
     "organizer": "飛越啟德、九龍城民政事務處",
     "summary": "啟德青年運動場舉行，設10公里及3公里公開組別。另有九龍城學界盃。",
@@ -4880,7 +5507,9 @@
         "name": "10公里挑戰組",
         "distanceKm": 10,
         "date": "2027-02-21",
-        "sourceIds": ["kai-tak-run-2027-official"],
+        "sourceIds": [
+          "kai-tak-run-2027-official"
+        ],
         "channels": [
           {
             "id": "kai-tak-run-2027-10k-challenge-general",
@@ -4910,7 +5539,9 @@
         "name": "3公里青少年挑戰組",
         "distanceKm": 3,
         "date": "2027-02-21",
-        "sourceIds": ["kai-tak-run-2027-official"],
+        "sourceIds": [
+          "kai-tak-run-2027-official"
+        ],
         "channels": [
           {
             "id": "kai-tak-run-2027-3k-youth-general",
@@ -4942,7 +5573,9 @@
         "name": "10公里繽紛組",
         "distanceKm": 10,
         "date": "2027-02-21",
-        "sourceIds": ["kai-tak-run-2027-official"],
+        "sourceIds": [
+          "kai-tak-run-2027-official"
+        ],
         "channels": [
           {
             "id": "kai-tak-run-2027-10k-fun-general",
@@ -4974,7 +5607,9 @@
         "name": "3公里繽紛組（1–2人）",
         "distanceKm": 3,
         "date": "2027-02-21",
-        "sourceIds": ["kai-tak-run-2027-official"],
+        "sourceIds": [
+          "kai-tak-run-2027-official"
+        ],
         "channels": [
           {
             "id": "kai-tak-run-2027-3k-fun-general",
@@ -5013,14 +5648,22 @@
         "title": "本屆官方賽事資料",
         "url": "https://kaitaksportspark.com.hk/tc/community-programmes/124",
         "checkedAt": "2026-11-21T05:16:26.844Z",
-        "fields": ["date", "venue", "groups.distanceKm", "groups.limit", "channels.registration"]
+        "fields": [
+          "date",
+          "venue",
+          "groups.distanceKm",
+          "groups.limit",
+          "channels.registration"
+        ]
       },
       {
         "id": "kai-tak-run-2027-registration-fee-20261125",
         "title": "大會活動簡介｜公開組報名費",
         "url": "https://kaitakrun27.sportsoho.com/",
         "checkedAt": "2026-11-25T05:50:02.958Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "兩個 10 公里公開組每人 HK$260，兩個 3 公里公開組每人 HK$160。"
       },
       {
@@ -5028,7 +5671,9 @@
         "title": "大會活動簡介｜公開組報名截止條件",
         "url": "https://kaitakrun27.sportsoho.com/",
         "checkedAt": "2026-11-25T05:50:02.958Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "大會列明公開組先到先得，額滿即止。"
       },
       {
@@ -5036,7 +5681,9 @@
         "title": "當屆官方報名覆核",
         "url": "https://kaitakrun27.sportsoho.com/form/enrolment-form",
         "checkedAt": "2026-11-26T05:03:58.464Z",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "第二步可選 3 公里青少年挑戰、10 公里繽紛及 3 公里繽紛；參加者須先成為啟德體育園會員。"
       },
       {
@@ -5044,14 +5691,25 @@
         "title": "啟德飛步跑官方報名表覆核",
         "url": "https://kaitakrun27.sportsoho.com/form/enrolment-form",
         "checkedAt": "2026-11-30T13:25:00+08:00",
-        "fields": ["channels.registration"],
+        "fields": [
+          "channels.registration"
+        ],
         "note": "公開表格可選3公里青少年挑戰組、10公里繽紛組及3公里繽紛組（1–2人）。未見10公里挑戰組選項；官方最新消息未列該組額滿或截止。參加者須按大會要求登記啟德體育園會員。"
       }
     ],
     "changes": [
-      { "date": "2026-11-21", "note": "按本屆官方資料新增賽事。" },
-      { "date": "2026-11-26", "note": "接入已批准的官方報名覆核（3 項）。" },
-      { "date": "2026-11-29", "note": "依已核對的官方公開組截止條件補充報名方式。" }
+      {
+        "date": "2026-11-21",
+        "note": "按本屆官方資料新增賽事。"
+      },
+      {
+        "date": "2026-11-26",
+        "note": "接入已批准的官方報名覆核（3 項）。"
+      },
+      {
+        "date": "2026-11-29",
+        "note": "依已核對的官方公開組截止條件補充報名方式。"
+      }
     ]
   }
 ]
