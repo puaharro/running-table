@@ -338,6 +338,7 @@ export async function scanCatalog(
         const target = isDocumentAsset(link.url)
           ? await readDocument(link.url)
           : await read(link.url);
+        const priorDigest = last?.digest ?? last?.lastSuccessfulDigest;
         if (isDocumentAsset(link.url)) {
           const { url, status, checkedAt, digest } = target;
           documentChecks.set(key, {
@@ -347,6 +348,7 @@ export async function scanCatalog(
             status,
             checkedAt,
             digest,
+            lastSuccessfulDigest: digest ?? priorDigest,
           });
         }
         if (!isDocumentAsset(link.url) && target.status === "read" && !pages.includes(target))
@@ -364,6 +366,7 @@ export async function scanCatalog(
           status: target.status === "read" ? "unverified" : target.status,
           previous: null,
           candidate: link.url,
+          ...(priorDigest && target.digest && priorDigest !== target.digest && { priorDigest }),
           evidence: [
             {
               url: link.url,

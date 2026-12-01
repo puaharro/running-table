@@ -58,6 +58,7 @@ function validateRow(row) {
         !safeUrl(entry?.url) ||
         !bounded(entry?.quote, 4000) ||
         !iso(entry.checkedAt) ||
+        (entry.digest !== undefined && !bounded(entry.digest, 256)) ||
         [entry.historicalUrl, entry.unverifiedAssetUrl].some(
           (link) => link !== undefined && !safeUrl(link),
         ),

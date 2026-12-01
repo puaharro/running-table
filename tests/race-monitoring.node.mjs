@@ -850,7 +850,17 @@ test("a PDF at the same URL is rechecked independently before the 14-day window"
   assert.equal(reads, 2);
   const updated = nextWeek.rows.find((row) => row.field.startsWith("document."));
   assert.equal(updated.evidence[0].digest, "replacement version");
+  assert.equal(updated.priorDigest, "first version");
   assert.equal(updated.key, first.rows.find((row) => row.field.startsWith("document.")).key);
+  const content = new ContentStore(":memory:", "demo", data);
+  try {
+    const monitor = new MonitoringStore(content);
+    monitor.ingest(path("old-document"), { kind: "run", payload: first });
+    monitor.ingest(path("new-document"), { kind: "run", payload: nextWeek });
+    assert.match(monitoringDetail(content, new URLSearchParams()), /同一網址附件版本已更新/);
+  } finally {
+    content.close();
+  }
   clock = Date.parse("2027-01-03T04:00:00Z");
   const nearRace = await scanCatalog(data, { ...options, previousRun: nextWeek });
   clock += 86400000;

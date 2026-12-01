@@ -208,7 +208,7 @@ export function monitoringDetail(content, search) {
         .history(row.key)
         .map(
           ({ at, row: old, result }) =>
-            `<li>${escape(at ?? result?.merge ?? "")} · ${escape(labels[old.status] ?? old.status)} · ${escape(valueText(old.candidate))}${result ? " · " + escape(publicationLabels[result.state] ?? result.state) : ""}</li>`,
+            `<li>${escape(at ?? result?.merge ?? "")} · ${escape(labels[old.status] ?? old.status)} · ${escape(valueText(old.candidate))}${old.field.startsWith("document.") && old.evidence[0]?.digest ? " · 檔案版本 " + escape(old.evidence[0].digest.slice(0, 12)) : ""}${result ? " · " + escape(publicationLabels[result.state] ?? result.state) : ""}</li>`,
         )
         .join("");
       return `<article class="panel" id="${row.key}">
@@ -216,6 +216,7 @@ export function monitoringDetail(content, search) {
       <p>${escape(labels[row.status])} · ${escape(row.routeVersion ?? "")}</p>
       <dl><dt>上次核實值及日期</dt><dd>${escape(valueText((row.previousVerified ?? row.lastVerified)?.value))} · ${escape((row.previousVerified ?? row.lastVerified)?.at)}</dd>
       <dt>目錄現值</dt><dd>${escape(valueText(row.previous))}</dd><dt>今次候選</dt><dd>${escape(valueText(row.candidate))}</dd></dl>
+      ${row.field.startsWith("document.") && row.evidence[0]?.digest ? `<p>${typeof row.priorDigest === "string" ? "同一網址附件版本已更新 · " + escape(row.priorDigest.slice(0, 12)) + " → " : "文件版本 "}${escape(row.evidence[0].digest.slice(0, 12))}</p>` : ""}
       <ul>${row.sources
         .filter((s) => s.url)
         .map(
