@@ -1052,3 +1052,299 @@ test("private sync resumes and sees an insertion into an older month without re-
     content.close();
   }
 });
+
+test("today groups by edition and sorts official changes, scoped deadlines, race week and due reviews", async (t) => {
+  const races = catalog();
+  const race = races[0];
+  race.date = race.endDate = race.groups[0].date = "2027-01-16";
+  const half = race.groups[0];
+  half.name = "半馬";
+  const channel = half.channels[0];
+  delete channel.registrationClosesAt;
+  channel.deadline = "2027-01-04";
+  channel.registrationVerifiedAt = at;
+  half.channels.push({
+    ...channel,
+    id: "until-full",
+    name: "額滿即止渠道",
+    deadline: undefined,
+    registrationDeadlineCondition: "until-full",
+  });
+  const ten = { ...half, id: "10k", name: "10K", channels: [] };
+  race.groups.push(ten);
+  const other = { ...race, id: "other-race", name: "另一場", groups: [] };
+  const content = new ContentStore(":memory:", "manual", [...races, other]);
+  t.after(() => content.close());
+  const store = new MonitoringStore(content);
+  const page = (query = "", clock = "2027-01-02T15:59:00Z") =>
+    monitoringDetail(content, new URLSearchParams(query), Date.parse(clock));
+  const order = (html) =>
+    [...html.matchAll(/<article class="panel" id="([^"]+)"/g)].map((m) => m[1]);
+  const schedule = fixture({
+    groupId: null,
+    channelId: null,
+    groupName: "",
+    channelName: "",
+    field: "schedule",
+    previous: race.date,
+    candidate: "2027-01-17",
+    evidence: [evidence("2027-01-17")],
+  });
+  const registration = fixture({
+    groupName: half.name,
+    field: "registrationClosesAt",
+    status: "conflict",
+    previous: channel.deadline,
+    candidate: null,
+    evidence: [evidence("2027-01-04"), evidence("2027-01-09")],
+  });
+  const untilFull = fixture({
+    groupName: half.name,
+    channelId: "until-full",
+    channelName: "額滿即止渠道",
+    field: "registrationClosesAt",
+    previous: "額滿即止",
+    status: "unverified",
+    candidate: null,
+    evidence: [],
+  });
+  const route = fixture({
+    groupId: ten.id,
+    groupName: ten.name,
+    channelId: null,
+    channelName: "",
+    routeVersion: "v2",
+    field: "course.aid",
+    candidate: "補給站",
+    evidence: [evidence("補給站")],
+  });
+  const elevation = fixture({
+    groupId: ten.id,
+    groupName: ten.name,
+    channelId: null,
+    channelName: "",
+    routeVersion: "v1",
+    field: "course.elevation",
+    status: "not-found",
+    previous: null,
+    candidate: null,
+    evidence: [],
+  });
+  const blocked = fixture({
+    editionId: other.id,
+    raceName: other.name,
+    groupId: null,
+    channelId: null,
+    groupName: "",
+    channelName: "",
+    field: "status",
+    previous: "scheduled",
+    status: "blocked",
+    candidate: null,
+    evidence: [],
+    sources: [{ url, checkedAt: at, status: "blocked" }],
+  });
+  assert.match(page(), /尚未同步.*今日冇待處理項目/s);
+  assert.match(page(), /view=all.*全部未結.*history=1.*巡查歷史/s);
+  store.ingest(
+    path("today-1"),
+    run([blocked, untilFull, elevation, route, registration, schedule]),
+  );
+  await store.decide({
+    key: elevation.key,
+    action: "recheck",
+    reviewAt: "2027-01-10",
+    actor: "fixture",
+    reason: "下星期覆查",
+  });
+  assert.deepEqual(order(page()), [
+    schedule.key,
+    registration.key,
+    route.key,
+    untilFull.key,
+    blocked.key,
+  ]);
+  assert.match(page(), /2027-01-04 截止（香港時間）/);
+  assert.match(page("", "2026-12-28T04:00:00Z"), /2027-01-04 截止（香港時間）/);
+  assert.doesNotMatch(page("", "2026-12-27T04:00:00Z"), /2027-01-04 截止（香港時間）/);
+  assert.doesNotMatch(page(), /2027-01-04 \d\d:/);
+  assert.match(page(), /賽前路線或重要安排/);
+  assert.match(page(), /額滿即止/);
+  assert.match(page(), /2027 屆（4）/);
+  assert.match(page(), /自動查閱受阻 ·|自動查閱受阻<\/p>/);
+  assert.match(page("view=all"), new RegExp(elevation.key));
+  assert.deepEqual(order(page("reason=conflict")), [registration.key]);
+  assert.match(page("reason=conflict"), new RegExp("race=" + id + "&amp;reason=conflict"));
+  assert.deepEqual(order(page("race=" + id + "&reason=conflict")), [registration.key]);
+  assert.match(
+    renderRaces(content, "fixture"),
+    new RegExp("view=all&amp;race=" + id + "#" + elevation.key),
+  );
+  assert.doesNotMatch(page("", "2027-01-09T15:59:00Z"), new RegExp(elevation.key));
+  assert.match(page("", "2027-01-09T16:00:00Z"), /高低圖.*今日到期/s);
+  assert.match(page("", "2027-01-10T16:00:00Z"), /高低圖.*已逾期/s);
+});
+
+test("today uses saved official evidence across PDF replacements, repeat sync and legacy SQLite decisions", async (t) => {
+  const content = new ContentStore(":memory:", "manual", catalog());
+  t.after(() => content.close());
+  const store = new MonitoringStore(content);
+  const pdf = "https://www.hkmarathon.com/guide.pdf";
+  const original = fixture({
+    groupId: null,
+    groupName: "",
+    channelId: null,
+    channelName: "",
+    field: "document.guide",
+    status: "unverified",
+    candidate: pdf,
+    previous: null,
+    evidence: [{ ...evidence(pdf), url: pdf, digest: "a".repeat(64) }],
+  });
+  const disputed = fixture({
+    field: "status",
+    status: "conflict",
+    previous: "open",
+    candidate: null,
+    evidence: [evidence("full"), { ...evidence("waitlist"), digest: "html-1" }],
+  });
+  store.ingest(path("legacy-1"), run([original, disputed]));
+  for (const row of [original, disputed]) {
+    await store.decide({
+      key: row.key,
+      action: "recheck",
+      reviewAt: "2026-12-12",
+      actor: "fixture",
+      reason: "等下次覆查",
+    });
+  }
+  // Simulate the saved JSON from the pre-queue SQLite schema.
+  content.db
+    .prepare(
+      "UPDATE monitoring_decisions SET payload=json_remove(payload, '$.reviewEvidence') WHERE key=?",
+    )
+    .run(original.key);
+  const page = (query = "") =>
+    monitoringDetail(content, new URLSearchParams(query), Date.parse("2026-12-04T04:00:00Z"));
+  const changed = (proof, checkedAt) => ({
+    ...proof,
+    checkedAt,
+  });
+  const again = "2026-12-03T12:00:00Z";
+  const blocked = {
+    ...original,
+    status: "blocked",
+    evidence: [],
+    sources: [{ url: pdf, status: "blocked", checkedAt: again }],
+  };
+  const reordered = {
+    ...disputed,
+    evidence: disputed.evidence
+      .toReversed()
+      .map((proof) => ({ ...proof, digest: "html-2", checkedAt: again })),
+    sources: [...disputed.sources, { url: pdf, status: "blocked", checkedAt: again }],
+  };
+  store.ingest(path("legacy-2"), run([blocked, reordered], "2", again));
+  assert.match(page(), /今日冇待處理項目/);
+  assert.match(page("view=all&reason=blocked"), /自動查閱受阻.*2026-12-12/s);
+  const version = {
+    ...original,
+    evidence: [{ ...changed(original.evidence[0], again), digest: "b".repeat(64) }],
+  };
+  const newConflict = { ...disputed, evidence: [...reordered.evidence, evidence("closed")] };
+  store.ingest(path("legacy-3"), run([version, newConflict], "3", "2026-12-03T13:00:00Z"));
+  assert.match(
+    page(),
+    /官方 PDF 有新版本.*(?:aaaaaaaaaaaa.*bbbbbbbbbbbb|bbbbbbbbbbbb.*aaaaaaaaaaaa)/s,
+  );
+  assert.match(page(), /新證據與現值有衝突/);
+  assert.match(page(), /等下次覆查/);
+  const repeated = "2026-12-03T14:00:00Z";
+  store.ingest(
+    path("legacy-repeat"),
+    run([{ ...version, evidence: [changed(version.evidence[0], repeated)] }], "repeat", repeated),
+  );
+  assert.match(page(), /官方 PDF 有新版本/);
+  await store.decide({
+    key: original.key,
+    action: "recheck",
+    reviewAt: "2026-12-12",
+    actor: "fixture",
+    reason: "已看新版",
+  });
+  const reread = "2026-12-04T00:00:00Z";
+  store.ingest(
+    path("legacy-4"),
+    run([{ ...version, evidence: [changed(version.evidence[0], reread)] }], "4", reread),
+  );
+  assert.doesNotMatch(page(), new RegExp(original.key));
+  assert.equal(store.history(original.key).length, 5);
+});
+
+test("today preserves a matched field ID and distinguishes closure, review, and submission conflicts", async (t) => {
+  const content = new ContentStore(":memory:", "manual", catalog());
+  t.after(() => content.close());
+  const store = new MonitoringStore(content);
+  const candidate = fixture({
+    editionId: "candidate-test-2027",
+    candidateEdition: true,
+    field: "course.start",
+    channelId: null,
+    channelName: "",
+    candidate: "新起點",
+    evidence: [evidence("新起點")],
+  });
+  const closed = fixture({ field: "price" });
+  const linked = fixture({
+    field: "status",
+    previous: "open",
+    candidate: "full",
+    evidence: [evidence("full")],
+  });
+  const conflict = fixture({
+    field: "registrationOpensAt",
+    previous: null,
+    candidate: "2026-12-04",
+  });
+  const merged = fixture({
+    field: "priceNote",
+    previous: null,
+    candidate: "測試",
+    evidence: [evidence("測試")],
+  });
+  const entry = {
+    path: path("states"),
+    read: async () => run([candidate, closed, linked, conflict, merged]),
+  };
+  const journal = { records: async () => [entry] };
+  await store.sync(journal);
+  for (const row of [candidate, closed]) {
+    await store.decide({
+      key: row.key,
+      actor: "fixture",
+      reason: "原有判斷",
+      ...(row === closed
+        ? { action: "not-applicable" }
+        : { action: "recheck", reviewAt: "2026-12-02" }),
+    });
+  }
+  store.match({ candidate: candidate.editionId, edition: id, actor: "fixture", reason: "同場" });
+  assert.equal((await store.sync(journal)).imported, 0);
+  store.saveResult(linked, { state: "linked", number: 101 });
+  store.saveResult(merged, { state: "merged", number: 102 });
+  store.saveResult(conflict, { state: "conflict", current: "2026-12-05" });
+  const page = (query = "") =>
+    monitoringDetail(content, new URLSearchParams(query), Date.parse("2026-12-02T04:00:00Z"));
+  assert.equal(page().match(new RegExp('id="' + candidate.key + '"', "g")).length, 1);
+  assert.match(page("race=" + candidate.editionId), /原有判斷.*巡查歷史/s);
+  assert.match(page("reason=submission"), /現值已變，請重新核對/);
+  assert.doesNotMatch(page(), new RegExp([closed.key, linked.key, merged.key].join("|")));
+  assert.match(page("view=all"), /PR #101/);
+  assert.match(page("history=1"), /PR #102/);
+  assert.match(page("history=1"), new RegExp(closed.key));
+  store.ingest(
+    path("states-new"),
+    run([{ ...closed, candidate: 300, evidence: [evidence(300)] }], "2", "2026-12-02T01:00:00Z"),
+  );
+  assert.match(page(), new RegExp(closed.key));
+});

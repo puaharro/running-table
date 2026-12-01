@@ -260,7 +260,7 @@ export function renderEditorial(content, token, params) {
   });
   const needsAction = all.filter((job) => ["review", "awaiting_login"].includes(displayState(job)));
   const tools = {
-    scan: '<p><a href="/races?view=attention">已收錄賽事待跟進</a> · <a href="/race-editor">新增私人賽事</a> · <a href="/materials#registration-review">報名覆核</a></p>',
+    scan: '<p><a href="/race-monitoring">賽事待跟進</a> · <a href="/race-editor">新增私人賽事</a> · <a href="/materials#registration-review">報名覆核</a></p>',
     details:
       '<p><a href="/races">賽事資料</a> · <a href="/drafts?kind=race-data">詳細資料更新草稿</a></p>',
     research: '<p><a href="/materials">私人材料庫</a></p>',
