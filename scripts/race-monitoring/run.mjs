@@ -2,7 +2,7 @@ import { parseArgs } from "node:util";
 import { raceCatalog } from "../content-management/store.mjs";
 import { preview, scanCatalog } from "./scan.mjs";
 import { GitHubMonitor, recordPrefix } from "./github.mjs";
-import { publicationResult, submitProposal, suggestionId } from "./publish.mjs";
+import { runMonitoring } from "./runner.mjs";
 
 const { values } = parseArgs({
   options: {
@@ -38,56 +38,6 @@ if (values.preview) {
   if (!/^\d+$/.test(id ?? "") || !/^\d{4}-\d{2}$/.test(started ?? ""))
     throw new Error("缺少 Actions 巡查識別碼或月份");
   const prefix = recordPrefix + started + "/" + id;
-  const repo = await journal.privateBranch();
-  const existing = await journal.api(
-    "/contents/" + prefix + ".run.json?ref=" + encodeURIComponent(repo),
-    { raw: true, missing: true },
-  );
-  const run =
-    existing ??
-    (await journal.putRecord(prefix + ".run.json", {
-      kind: "run",
-      payload: await scanCatalog(await publication.catalog(await publication.ref("main")), {
-        ...select,
-        id,
-      }),
-    }));
-  const existingFiles = await journal.records();
-  const submitted = new Set(
-    existingFiles
-      .filter(({ path }) => path.endsWith(".submitted.json"))
-      .map(({ path }) => path.split("/").at(-1).split(".").at(-3)),
-  );
-  for (const row of run.payload.rows.filter((row) => row.status === "change")) {
-    const suggestion = suggestionId(row);
-    if (submitted.has(suggestion)) continue;
-    const result = await submitProposal(publication, row);
-    const suffix = ["linked", "already-current"].includes(result.state)
-      ? ".submitted.json"
-      : ".attempted.json";
-    await journal.putRecord(prefix + "." + suggestion + suffix, {
-      kind: "publication",
-      row,
-      result,
-    });
-  }
-  const reconciled = new Set(
-    existingFiles
-      .filter(({ path }) => path.endsWith(".resolved.json"))
-      .map(({ path }) => path.split("/").at(-1).split(".").at(-3)),
-  );
-  for (const entry of existingFiles.filter(({ path }) => path.endsWith(".submitted.json"))) {
-    const key = entry.path.split("/").at(-1).split(".").at(-3);
-    if (reconciled.has(key)) continue;
-    const { row, result } = await entry.read();
-    if (result.state !== "linked") continue;
-    const outcome = await publicationResult(publication, result.number, row);
-    if (outcome)
-      await journal.putRecord(prefix + "." + key + ".resolved.json", {
-        kind: "publication",
-        row,
-        result: outcome,
-      });
-  }
+  await runMonitoring({ journal, publication, prefix, id, select });
   console.log("已保存私人巡查記錄。");
 }

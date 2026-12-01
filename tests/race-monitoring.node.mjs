@@ -169,8 +169,13 @@ test("private sync preserves field history, candidate matching, manual decisions
       monitoringDetail(content, new URLSearchParams("reason=conflict")),
       /站點甲.*站點乙/s,
     );
-    data.decide({ key: gap.key, actor: "fixture", reason: "虛構拒絕原因", action: "rejected" });
-    data.decide({
+    await data.decide({
+      key: gap.key,
+      actor: "fixture",
+      reason: "虛構拒絕原因",
+      action: "rejected",
+    });
+    await data.decide({
       key: medical.key,
       actor: "fixture",
       reason: "虛構補證",
@@ -325,4 +330,339 @@ test("offline sync queues day 2 and day 7 separately and deduplicates repeat run
   } finally {
     content.close();
   }
+});
+
+test("official structured data discovers new editions and scopes a sellout to the named channel", async () => {
+  const data = catalog();
+  const race = data[0];
+  const group = race.groups[0];
+  const [channel] = group.channels;
+  group.channels.push({ ...channel, id: "second-general", name: "其他渠道" });
+  const event = {
+    "@type": "SportsEvent",
+    name: race.name,
+    alternateName: race.englishName,
+    startDate: race.date,
+    location: { address: { addressCountry: "HK" } },
+    offers: {
+      "@type": "Offer",
+      name: group.name + channel.name,
+      url: channel.registrationUrl,
+      availability: "https://schema.org/SoldOut",
+    },
+  };
+  const newcomer = {
+    "@type": "SportsEvent",
+    name: "Fixture Hong Kong Road Race 2027",
+    alternateName: "虛構香港路跑2027",
+    startDate: "2027-02-01",
+    location: { name: "Hong Kong" },
+  };
+  const source = race.sourceUrl;
+  const fixed = (events) => async () => ({ text: "虛構賽事", anchors: [], events });
+  const run = await scanCatalog(data, {
+    raceId: race.id,
+    source,
+    clock: () => Date.parse(at),
+    load: fixed([event, newcomer]),
+  });
+  const sellout = run.rows.filter((row) => row.field === "status" && row.candidate === "full");
+  assert.deepEqual(
+    sellout.map((row) => row.channelId),
+    [channel.id],
+  );
+  const candidate = run.rows.find((row) => row.candidate === newcomer.startDate);
+  assert.equal(candidate.candidateEdition, true);
+  const swapped = { ...newcomer, name: newcomer.alternateName, alternateName: newcomer.name };
+  const repeat = await scanCatalog(data, {
+    raceId: race.id,
+    source,
+    clock: () => Date.parse(at),
+    load: fixed([{ ...event, offers: { ...event.offers, name: "一般渠道" } }, swapped]),
+  });
+  assert.ok(!repeat.rows.some((row) => row.candidate === "full"));
+  assert.equal(repeat.rows.find((row) => row.candidate === newcomer.startDate).key, candidate.key);
+});
+
+test("grouped edition submissions append independent fields and keep reviewer edits", async () => {
+  const { submitEdition, suggestionId } = await import("../scripts/race-monitoring/publish.mjs");
+  const base = catalog();
+  const heads = new Map([["main", "root"]]);
+  const snapshots = new Map([["root", base]]);
+  const commits = new Map([["root", { message: "" }]]);
+  const pulls = [];
+  let failResponse = true;
+  const api = {
+    repo: "fixture/repo",
+    async ref(branch) {
+      return heads.get(branch) ?? null;
+    },
+    async catalog(rev) {
+      return structuredClone(snapshots.get(rev));
+    },
+    async commitCatalog(branch, head, rows, message) {
+      assert.equal(heads.get(branch), head);
+      const sha = "commit-" + snapshots.size;
+      heads.set(branch, sha);
+      snapshots.set(sha, structuredClone(rows));
+      commits.set(sha, { message });
+    },
+    async api(path, request) {
+      if (path.startsWith("/pulls?")) return pulls.slice();
+      if (path.startsWith("/git/commits/")) return commits.get(path.split("/").at(-1));
+      if (path === "/git/refs") {
+        heads.set(request.body.ref.slice("refs/heads/".length), request.body.sha);
+        return {};
+      }
+      if (path === "/pulls") {
+        pulls.push({
+          number: 1,
+          state: "open",
+          body: request.body.body,
+          head: { ref: request.body.head },
+        });
+        if (failResponse) {
+          failResponse = false;
+          throw Error("response dropped");
+        }
+        return pulls[0];
+      }
+      if (path === "/pulls/1") {
+        if (request?.method === "PATCH") pulls[0].body = request.body.body;
+        return pulls[0];
+      }
+      throw Error(path);
+    },
+  };
+  const price = fixture();
+  const start = fixture({
+    field: "course.start",
+    channelId: null,
+    channelName: "",
+    routeVersion: "v1",
+    previous: null,
+    candidate: { name: "測試起點" },
+    evidence: [evidence({ name: "測試起點" })],
+  });
+  await assert.rejects(submitEdition(api, [price, start]), /response dropped/);
+  const replay = await submitEdition(api, [price, start]);
+  assert.equal(pulls.length, 1);
+  assert.equal(replay.get(suggestionId(price)).number, 1);
+  assert.equal(replay.get(suggestionId(start)).number, 1);
+  const branch = pulls[0].head.ref;
+  const edited = await api.catalog(await api.ref(branch));
+  edited[0].groups[0].channels[0].price = 275;
+  await api.commitCatalog(branch, await api.ref(branch), edited, "editor update");
+  const finish = fixture({
+    ...start,
+    field: "course.finish",
+    candidate: { name: "測試終點" },
+    evidence: [evidence({ name: "測試終點" })],
+  });
+  const update = await submitEdition(api, [finish]);
+  assert.equal(update.get(suggestionId(finish)).number, 1);
+  assert.equal(pulls.length, 1);
+  const current = await api.catalog(await api.ref(branch));
+  assert.equal(current[0].groups[0].channels[0].price, 275);
+  assert.deepEqual(current[0].groups[0].course.finish, { name: "測試終點" });
+  const { runMonitoring } = await import("../scripts/race-monitoring/runner.mjs");
+  const persisted = new Map();
+  const journal = {
+    async privateBranch() {
+      return "main";
+    },
+    async api(resource) {
+      return persisted.get(resource.slice("/contents/".length).split("?")[0]) ?? null;
+    },
+    async records() {
+      return [...persisted].map(([path, event]) => ({ path, read: async () => event }));
+    },
+    async putRecord(path, event) {
+      if (!persisted.has(path)) persisted.set(path, event);
+      return persisted.get(path);
+    },
+  };
+  const item = fixture({
+    field: "course.medical",
+    channelId: null,
+    channelName: "",
+    routeVersion: "v1",
+    previous: null,
+    candidate: { serviceAnnounced: true },
+    evidence: [evidence({ serviceAnnounced: true })],
+  });
+  let scans = 0;
+  const options = {
+    journal,
+    publication: api,
+    id: "10",
+    prefix: "race-monitoring/v1/2026-12/10",
+    scan: async () => {
+      scans++;
+      return run([item], "10").payload;
+    },
+  };
+  await runMonitoring(options);
+  await runMonitoring(options);
+  assert.equal(scans, 1);
+  assert.equal(persisted.size, 2);
+  assert.equal(pulls.length, 1);
+  const content = new ContentStore(":memory:", "demo", base);
+  try {
+    assert.equal((await new MonitoringStore(content).sync(journal)).imported, 2);
+    assert.equal((await new MonitoringStore(content).sync(journal)).imported, 0);
+    assert.equal(new MonitoringStore(content).publication(item).number, 1);
+  } finally {
+    content.close();
+  }
+});
+
+test("federation calendar supports split date and name cells without borrowing a year", async () => {
+  const { discoverEvents } = await import("../scripts/race-monitoring/discovery.mjs");
+  const page = {
+    url: "https://www.hkaaa.com/en/template.php?menu_refid=72&refid=98",
+    checkedAt: at,
+    text: "Event Calendar",
+    status: "read",
+    tableRows: [
+      ["21 Feb (Sun)", "Fixture China Coast Marathon 2027", "Fixture"],
+      ["7 Mar (Sun)", "A Road Race with unknown edition", "Fixture"],
+      ["21 Feb (Sun)", "Hong Kong Trail Marathon 2027", "Fixture"],
+    ],
+  };
+  const rows = discoverEvents([], page, "2026-12-01");
+  assert.deepEqual(
+    rows.map(({ candidate }) => candidate),
+    ["2027-02-21"],
+  );
+});
+
+test("candidate must have a full valid public listing supported by its own official date", async () => {
+  const race = catalog()[0];
+  const content = new ContentStore(":memory:", "manual", []);
+  try {
+    const monitor = new MonitoringStore(content);
+    const row = fixture({
+      editionId: "candidate-fixture-2027",
+      raceName: race.name,
+      candidateEdition: true,
+      field: "date",
+      groupId: null,
+      groupName: "",
+      channelId: null,
+      channelName: "",
+      status: "unverified",
+      previous: null,
+      candidate: race.date,
+      evidence: [evidence(race.date)],
+    });
+    monitor.ingest(path("fixture-listing"), run([row], "fixture-listing"));
+    const listing = {
+      ...race,
+      name: "虛構刊登測試",
+      englishName: "Fixture race",
+      sources: [
+        { id: "fixture-date", title: "虛構官方日期", url, checkedAt: at, fields: ["date"] },
+        ...race.sources,
+      ],
+    };
+    const decision = {
+      key: row.key,
+      action: "listing",
+      actor: "fixture",
+      reason: "已補齊",
+      url,
+      quote: "虛構日期及組別已核對",
+      publicEvidence: true,
+    };
+    await assert.rejects(
+      monitor.decide({ ...decision, value: { ...listing, date: "2027-02-02" } }),
+      /日期證據/,
+    );
+    await assert.rejects(
+      monitor.decide({ ...decision, value: { ...listing, groups: [] } }),
+      /groups required/,
+    );
+    const saved = await monitor.decide({ ...decision, value: listing });
+    const proposal = { ...row, field: "new_race", candidate: listing, evidence: [saved.evidence] };
+    const publicCatalog = [];
+    assert.equal(await applyProposal(publicCatalog, proposal), "applied");
+    assert.equal(publicCatalog[0].id, listing.id);
+    assert.equal(content.baseCatalog.length, 0);
+  } finally {
+    content.close();
+  }
+});
+
+test("official course properties preserve PDF page, same URL replacements, separate categories and unknown stations", async () => {
+  const race = catalog()[0];
+  const [half] = race.groups;
+  half.name = "Half marathon";
+  const ten = { ...half, id: "fixture-10k", name: "10K" };
+  race.groups.push(ten);
+  const property = (name, value, extra) => ({ "@type": "PropertyValue", name, value, ...extra });
+  const start = property("Start", { name: "公園" });
+  const finish = property("Finish", { name: "公園" });
+  const halfAsset = "https://www.hkmarathon.com/fixture-half.pdf#page=4";
+  const tenAsset = "https://www.hkmarathon.com/fixture-10k.pdf#page=2";
+  const oldAsset = "https://www.hkmarathon.com/fixture-2026.pdf";
+  const event = {
+    name: race.name,
+    startDate: race.date,
+    location: { name: "Hong Kong" },
+    subEvent: [
+      {
+        name: half.name,
+        additionalProperty: [
+          property("Course map", { url: halfAsset }),
+          start,
+          finish,
+          property("Aid station", { name: "共站", kilometre: "約 5 公里", pass: "首圈" }),
+          property("Aid station", { name: "共站", kilometre: "約 5 公里", pass: "次圈" }),
+          property("Medical station", { name: "共站", kilometre: "約 5 公里" }),
+          property("Elevation profile", "待公布"),
+        ],
+      },
+      {
+        name: ten.name,
+        additionalProperty: [
+          property("Course map", { url: tenAsset }),
+          property("Elevation profile", { url: oldAsset, edition: 2026 }),
+          property("Medical support", true),
+        ],
+      },
+    ],
+  };
+  let digest = "a".repeat(64);
+  const page = {
+    status: "read",
+    url: race.sourceUrl,
+    checkedAt: at,
+    events: [event],
+    text: "Fixture",
+  };
+  const { courseRows } = await import("../scripts/race-monitoring/course-source.mjs");
+  const forGroup = async (group) =>
+    new Map(
+      (await courseRows(race, group, page, async () => digest)).map((row) => [row.field, row]),
+    );
+  const h = await forGroup(half);
+  const t = await forGroup(ten);
+  assert.equal(h.get("course.map").candidate.page, 4);
+  assert.equal(t.get("course.map").candidate.page, 2);
+  assert.deepEqual(h.get("course.start").candidate, h.get("course.finish").candidate);
+  assert.deepEqual(
+    h.get("course.aid").candidate.map(({ pass }) => pass),
+    ["首圈", "次圈"],
+  );
+  assert.equal(h.get("course.medical").candidate.stations[0].name, "共站");
+  assert.deepEqual(t.get("course.medical").candidate, { serviceAnnounced: true });
+  assert.equal(h.get("course.elevation").status, "announced-later");
+  assert.equal(t.get("course.elevation").evidence[0].historicalUrl, oldAsset);
+  half.course = { version: "fixture", map: h.get("course.map").candidate };
+  digest = "b".repeat(64);
+  const replacement = (await forGroup(half)).get("course.map");
+  assert.equal(replacement.status, "change");
+  assert.equal(replacement.candidate.url, replacement.previous.url);
+  assert.notEqual(replacement.candidate.digest, replacement.previous.digest);
 });

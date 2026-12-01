@@ -42,6 +42,7 @@ const categories = {
       "limit",
       "charityEntry",
       "course",
+      "logistics",
     ],
     channel: [
       "price",
@@ -106,7 +107,9 @@ function newValue(target, field, after) {
   if (
     typeof target[field] === "number" ||
     ["distanceKm", "price"].includes(field) ||
-    ["announcement", "highlights", "charityEntry", "enquiryLinks", "course"].includes(field)
+    ["announcement", "highlights", "charityEntry", "enquiryLinks", "course", "logistics"].includes(
+      field,
+    )
   ) {
     try {
       return JSON.parse(after);
@@ -155,7 +158,7 @@ const listingKeys = new Set(
   ),
 );
 const groupKeys = new Set(
-  "id name distanceKm date endDate limit startTime region venue sourceIds channels charityEntry ratingEvidence course".split(
+  "id name distanceKm date endDate limit startTime region venue sourceIds channels charityEntry ratingEvidence course logistics".split(
     " ",
   ),
 );

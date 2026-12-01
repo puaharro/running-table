@@ -1,8 +1,9 @@
 import { queuePostRaceResearch } from "./research-jobs.mjs";
 import { ReviewError } from "../threads/review-store.mjs";
+import { applyFinding, validateCatalog } from "../content-management/catalog-release.mjs";
 import { publicHash } from "../../src/lib/cms-runtime-schema.mjs";
 import { fieldKey, sameValue } from "./scan.mjs";
-import { publicationResult, submitProposal, suggestionId } from "./publish.mjs";
+import { publicationResult, submitEdition, suggestionId } from "./publish.mjs";
 
 const fail = (message, status = 400) => {
   throw new ReviewError(status, message);
@@ -265,14 +266,16 @@ export class MonitoringStore {
     return { imported, at };
   }
 
-  decide({ key, actor, reason, action, value, url, quote, publicEvidence, reviewAt }) {
+  async decide({ key, actor, reason, action, value, url, quote, publicEvidence, reviewAt }) {
     if (
       !id(key) ||
       !bounded(actor, 120) ||
       !actor.trim() ||
       !bounded(reason, 2000) ||
       !reason.trim() ||
-      !["evidence", "rejected", "not-applicable", "recheck", "unchanged"].includes(action)
+      !["evidence", "listing", "rejected", "not-applicable", "recheck", "unchanged"].includes(
+        action,
+      )
     )
       fail("請填操作、操作者及原因");
     const row = this.get(key);
@@ -283,16 +286,36 @@ export class MonitoringStore {
         fail("請填覆查日期");
       decision.reviewAt = reviewAt;
     }
-    if (action === "evidence" || action === "unchanged") {
+    if (["evidence", "listing", "unchanged"].includes(action)) {
       if (
         !safeUrl(url) ||
         !bounded(quote, 4000) ||
         !quote.trim() ||
         value === undefined ||
-        JSON.stringify(value).length > 12000
+        JSON.stringify(value).length > (action === "listing" ? 44000 : 12000)
       )
         fail("請提供候選值及 HTTPS 證據");
       if (action === "unchanged" && !sameValue(row.previous, value)) fail("結案現值同已收錄值不符");
+      if (action === "listing") {
+        if (
+          !row.candidateEdition ||
+          row.field !== "date" ||
+          this.matches().has(row.editionId) ||
+          !value ||
+          typeof value !== "object" ||
+          !row.evidence.some((item) => item.value === value.date && item.url === url) ||
+          publicEvidence !== true
+        )
+          fail("完整刊登資料需要同一候選屆次嘅官方日期證據");
+        const catalog = structuredClone(this.content.baseCatalog);
+        applyFinding(
+          catalog,
+          { step: "scan" },
+          { field: "new_race", race: value.name, url },
+          value,
+        );
+        await validateCatalog(catalog);
+      }
       decision.evidence = { value, url, quote, checkedAt: at, public: publicEvidence === true };
     }
     return this.transaction(() => {
@@ -313,7 +336,7 @@ export class MonitoringStore {
     if (this.content.mode !== "manual") fail("示範工作只供測試", 403);
     const row = this.get(key);
     const decision = this.decision(key);
-    if (decision?.action !== "evidence" || !decision.evidence.public)
+    if (!["evidence", "listing"].includes(decision?.action) || !decision.evidence.public)
       fail("請先儲存可公開嘅官方補證");
     const matched = this.matches().get(row.editionId);
     const proposal = {
@@ -321,13 +344,21 @@ export class MonitoringStore {
       candidate: decision.evidence.value,
       evidence: [decision.evidence],
       editionId: matched ?? row.editionId,
+      ...(decision.action === "listing" ? { field: "new_race", previous: null } : {}),
     };
     const existing = this.publication(proposal);
     if (decision.basis !== observationBasis(row) && !existing)
       fail("巡查依據已更新，請重新覆核", 409);
     if (existing?.number) {
       const resolved = await publicationResult(api, existing.number, proposal);
-      if (resolved) this.saveResult(proposal, resolved);
+      if (resolved)
+        this.transaction(() => {
+          this.saveResult(proposal, resolved);
+          if (proposal.field === "new_race" && resolved.state === "merged")
+            this.db
+              .prepare("INSERT OR IGNORE INTO monitoring_matches VALUES(?,?)")
+              .run(row.editionId, proposal.candidate.id);
+        });
       return resolved ?? existing;
     }
     this.saveResult(proposal, {
@@ -336,7 +367,7 @@ export class MonitoringStore {
       main: existing?.main ?? null,
       baseline: proposal.previous,
     });
-    const result = await submitProposal(api, proposal);
+    const result = (await submitEdition(api, [proposal])).get(suggestionId(proposal));
     this.saveResult(proposal, result);
     return result;
   }

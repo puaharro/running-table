@@ -4,7 +4,7 @@ import { language } from "@/lib/english-races";
 import { englishRaceTerm } from "@/lib/race-terms.en";
 
 export function OfficialRaceCourse({ race, english }: { race: Race; english: boolean }) {
-  const groups = race.groups.filter((group) => group.course);
+  const groups = race.groups.filter((group) => group.course || group.logistics);
   if (!groups.length) return null;
   const t = language(english);
   function document(title: string, file: CourseDocument) {
@@ -67,51 +67,71 @@ export function OfficialRaceCourse({ race, english }: { race: Race; english: boo
     <section id="official-course" className="race-runner-copy">
       <h2>{t("官方路線及沿途設施", "Official course and facilities")}</h2>
       {groups.map((group) => {
-        const course = group.course!;
+        const { course, logistics } = group;
+        const arrangements = [
+          [t("起跑批次", "Start waves"), logistics?.waves],
+          [t("交通", "Transport"), logistics?.transport],
+          [t("寄存", "Bag drop"), logistics?.bagDrop],
+          [t("領取選手包", "Race pack collection"), logistics?.racePack],
+        ].filter(([, value]) => !!value);
         return (
           <section className="experience-compact" key={group.id} id={`course-${group.id}`}>
             <h3>{englishRaceTerm(group.name, english)}</h3>
-            <p>
-              {t("路線版本", "Course version")} · {course.version}
-            </p>
-            {course.map && document(t("官方路線圖", "Official course map"), course.map)}
-            {course.map?.trackUrl && (
-              <p>
-                <a href={course.map.trackUrl} target="_blank" rel="noopener noreferrer">
-                  GPX / KML
-                </a>
-              </p>
-            )}
-            {course.elevation &&
-              document(t("官方高低圖", "Official elevation profile"), course.elevation)}
-            {course.elevation?.ascent !== undefined && (
-              <p>
-                {t("累計爬升", "Elevation gain")} · {course.elevation.ascent}{" "}
-                {course.elevation.unit}
-              </p>
-            )}
-            {course.elevation?.descent !== undefined && (
-              <p>
-                {t("累計下降", "Elevation loss")} · {course.elevation.descent}{" "}
-                {course.elevation.unit}
-              </p>
-            )}
-            <dl>
-              {course.start && location(t("起點", "Start"), course.start)}
-              {course.finish && location(t("終點", "Finish"), course.finish)}
-              {course.assembly && location(t("集合區", "Assembly area"), course.assembly)}
-            </dl>
-            {course.aid?.length ? stations(t("補給點", "Aid stations"), course.aid) : null}
-            {course.medical?.stations?.length
-              ? stations(t("醫療點", "Medical stations"), course.medical.stations)
-              : course.medical?.serviceAnnounced && (
+            {course && (
+              <>
+                <p>
+                  {t("路線版本", "Course version")} · {course.version}
+                </p>
+                {course.map && document(t("官方路線圖", "Official course map"), course.map)}
+                {course.map?.trackUrl && (
                   <p>
-                    {t(
-                      "大會已公布有醫療支援，固定站點位置待核實。",
-                      "The organiser has announced medical support. Fixed station locations are unverified.",
-                    )}
+                    <a href={course.map.trackUrl} target="_blank" rel="noopener noreferrer">
+                      GPX / KML
+                    </a>
                   </p>
                 )}
+                {course.elevation &&
+                  document(t("官方高低圖", "Official elevation profile"), course.elevation)}
+                {course.elevation?.ascent !== undefined && (
+                  <p>
+                    {t("累計爬升", "Elevation gain")} · {course.elevation.ascent}{" "}
+                    {course.elevation.unit}
+                  </p>
+                )}
+                {course.elevation?.descent !== undefined && (
+                  <p>
+                    {t("累計下降", "Elevation loss")} · {course.elevation.descent}{" "}
+                    {course.elevation.unit}
+                  </p>
+                )}
+                <dl>
+                  {course.start && location(t("起點", "Start"), course.start)}
+                  {course.finish && location(t("終點", "Finish"), course.finish)}
+                  {course.assembly && location(t("集合區", "Assembly area"), course.assembly)}
+                </dl>
+                {course.aid?.length ? stations(t("補給點", "Aid stations"), course.aid) : null}
+                {course.medical?.stations?.length
+                  ? stations(t("醫療點", "Medical stations"), course.medical.stations)
+                  : course.medical?.serviceAnnounced && (
+                      <p>
+                        {t(
+                          "大會已公布有醫療支援，固定站點位置待核實。",
+                          "The organiser has announced medical support. Fixed station locations are unverified.",
+                        )}
+                      </p>
+                    )}
+              </>
+            )}
+            {arrangements.length > 0 && (
+              <dl>
+                {arrangements.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </section>
         );
       })}

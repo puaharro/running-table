@@ -168,6 +168,7 @@ const hosts = new Set([
   "kaitakrun27.sportsoho.com",
   "www.familyvalue.org.hk",
   "www.hkaaa.com",
+  "hkaaa.com",
   "www.sksa.com.hk",
   "www.jotform.com",
 ]);
@@ -179,6 +180,31 @@ export class OfficialSourceError extends Error {
   }
 }
 const sourceFailure = (kind, message) => new OfficialSourceError(kind, message);
+
+function readEventMetadata(html) {
+  const nodes = [];
+  for (const [, markup] of html.matchAll(
+    /<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+  )) {
+    if (markup.length > 200000) continue;
+    try {
+      const data = JSON.parse(markup);
+      for (const item of Array.isArray(data) ? data : [data]) {
+        const list = Array.isArray(item?.["@graph"]) ? item["@graph"] : [item];
+        nodes.push(
+          ...list
+            .slice(0, 100)
+            .filter((node) =>
+              [node?.["@type"]].flat().some((type) => ["Event", "SportsEvent"].includes(type)),
+            ),
+        );
+      }
+    } catch {
+      // Malformed optional metadata is not evidence.
+    }
+  }
+  return nodes.slice(0, 100);
+}
 
 export async function readSource(url) {
   return (await readOfficialPage(url)).text;
@@ -276,6 +302,14 @@ export async function readOfficialPage(url, { request = fetch, wait = delay } = 
     url: initial,
     finalUrl: url.href,
     anchors,
+    tableRows: [...markup.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)]
+      .slice(0, 1000)
+      .map(([, row]) =>
+        [...row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(([, cell]) =>
+          visibleText(cell).slice(0, 1000),
+        ),
+      ),
+    events: readEventMetadata(html),
     text: text + "\n" + [...new Set(links)].join("\n"),
     digest: createHash("sha256").update(html).digest("hex"),
   };
@@ -597,7 +631,9 @@ export function extractRegistration(race, group, channel, page, url, now = Date.
 export async function readOfficialCourseAsset(value, request = fetch) {
   const url = new URL(value);
   if (
-    url.origin !== "https://resources.hkmarathon.com" ||
+    url.protocol !== "https:" ||
+    !hosts.has(url.hostname) ||
+    url.port ||
     url.username ||
     url.password ||
     !/\.(?:pdf|jpg|jpeg|png|webp)$/i.test(url.pathname)

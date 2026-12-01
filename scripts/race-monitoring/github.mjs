@@ -89,13 +89,47 @@ export class GitHubMonitor {
   }
 
   async ref(branch, missing = false) {
-    const ref = await this.api("/git/ref/heads/" + encodeURIComponent(branch), { missing });
+    const ref = await this.api(
+      "/git/ref/heads/" + branch.split("/").map(encodeURIComponent).join("/"),
+      { missing },
+    );
     return ref?.object.sha ?? null;
   }
 
   catalog(ref) {
     if (!shaPattern.test(ref)) throw new Error("無效 catalog ref");
     return this.api("/contents/" + catalogPath + "?ref=" + ref, { raw: true });
+  }
+
+  async commitCatalog(branch, head, catalog, message) {
+    const { tree: base } = await this.api("/git/commits/" + head);
+    const tree = await this.api("/git/trees", {
+      method: "POST",
+      body: {
+        base_tree: base.sha,
+        tree: [
+          {
+            path: catalogPath,
+            mode: "100644",
+            type: "blob",
+            content: JSON.stringify(catalog, null, 2) + "\n",
+          },
+        ],
+      },
+    });
+    const commit = await this.api("/git/commits", {
+      method: "POST",
+      body: {
+        message,
+        tree: tree.sha,
+        parents: [head],
+      },
+    });
+    await this.api("/git/refs/heads/" + branch, {
+      method: "PATCH",
+      body: { sha: commit.sha, force: false },
+    });
+    return commit.sha;
   }
 
   async writeCatalog(branch, head, catalog, message) {

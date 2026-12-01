@@ -1,6 +1,7 @@
+import { scopedCourse } from "./course-properties.mjs";
 import { publicHash } from "../../src/lib/cms-runtime-schema.mjs";
 
-const targetFields = ["map", "elevation", "start", "finish", "aid", "medical"];
+const targetFields = ["map", "elevation", "start", "finish", "assembly", "aid", "medical"];
 const youthDate = /比賽日期\s*(20\d\d)年(\d{1,2})月(\d{1,2})日/;
 const comparable = (value) => publicHash(value);
 
@@ -110,6 +111,20 @@ export async function courseRows(race, group, page, loadAsset) {
           status = "announced-later";
           cite(promise[0], null);
         } else status = "not-found";
+      }
+      const scoped = await scopedCourse(race, group, page, field, loadAsset);
+      if (scoped) {
+        const value = scoped.value ?? null;
+        cite(scoped.quote.slice(0, 300), value, scoped.extra);
+        if (candidate !== null && value !== null && comparable(candidate) !== comparable(value)) {
+          status = "conflict";
+          candidate = null;
+        } else if (value !== null) {
+          candidate = value;
+          status = comparable(previous) === comparable(value) ? "same" : "change";
+          // Choose the proof that supports the field actually proposed.
+          if (evidence[0].value === null) evidence.reverse();
+        } else if (candidate === null) status = scoped.status;
       }
       return {
         ...base,

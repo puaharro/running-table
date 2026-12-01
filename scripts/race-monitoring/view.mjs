@@ -28,6 +28,25 @@ const labels = {
   "announced-later": "待公布",
   "past-edition": "只有往屆資料",
 };
+export const monitoringReasons = {
+  incomplete: { label: "資料不全", states: ["not-found", "announced-later", "past-edition"] },
+  login: { label: "需登入", states: ["login"] },
+  verify: { label: "待核實", states: ["unverified", "conflict", "change", "unsupported"] },
+  access: {
+    label: "來源受阻／失效",
+    states: ["blocked", "missing", "rate-limited", "network", "empty"],
+  },
+};
+export function monitoringMatchesReason(row, reason) {
+  return (
+    !reason ||
+    (Object.hasOwn(monitoringReasons, reason)
+      ? monitoringReasons[reason].states.includes(row.status)
+      : row.status === reason)
+  );
+}
+export const monitoringLabel = (row) => labels[row.status] ?? row.status;
+
 const publicationLabels = {
   pending: "待提交",
   linked: "已連結 PR",
@@ -44,6 +63,7 @@ const publicationLabels = {
 };
 const decisions = {
   evidence: "本機已儲存",
+  listing: "本機已儲存完整新屆次",
   rejected: "拒絕候選",
   "not-applicable": "不適用",
   recheck: "已安排覆查",
@@ -91,8 +111,11 @@ export function monitoringDashboard(content) {
 
 function isOpen(store, row) {
   if (row.status === "same") return false;
-  if (["merged", "already-current"].includes(store.publication(row)?.state)) return false;
   const d = store.decision(row.key);
+  const submitted = d?.evidence
+    ? { ...row, candidate: d.evidence.value, ...(d.action === "listing" ? { previous: null } : {}) }
+    : row;
+  if (["merged", "already-current"].includes(store.publication(submitted)?.state)) return false;
   return !(
     d?.basis === observationBasis(row) &&
     ["rejected", "not-applicable", "unchanged"].includes(d.action)
@@ -120,7 +143,7 @@ export function monitoringDetail(content, search) {
     .filter((row) => !race || (matches.get(row.editionId) ?? row.editionId) === race);
   const rows = all.filter(
     (row) =>
-      (!reason || row.status === reason) && (search.get("history") === "1" || isOpen(store, row)),
+      monitoringMatchesReason(row, reason) && (search.get("history") === "1" || isOpen(store, row)),
   );
   const query = new URLSearchParams(search);
   const filters = [["", "全部原因"], ...Object.entries(labels)]
@@ -148,7 +171,15 @@ export function monitoringDetail(content, search) {
   const sections = rows
     .map((row) => {
       const d = store.decision(row.key);
-      const p = store.publication(d?.evidence ? { ...row, candidate: d.evidence.value } : row);
+      const p = store.publication(
+        d?.evidence
+          ? {
+              ...row,
+              candidate: d.evidence.value,
+              ...(d.action === "listing" ? { previous: null } : {}),
+            }
+          : row,
+      );
       const history = store
         .history(row.key)
         .map(
@@ -169,11 +200,16 @@ export function monitoringDetail(content, search) {
         )
         .join("")}
       ${row.evidence.map((s) => `<li><a href="${escape(s.url)}" rel="noopener noreferrer" target="_blank">${escape(s.quote)}</a> · ${escape(s.checkedAt)} · ${escape(valueText(s.value))}${s.historicalUrl ? ` · <a href="${escape(s.historicalUrl)}" rel="noopener noreferrer" target="_blank">往屆圖</a>` : ""}</li>`).join("")}</ul>
-      ${d ? `<p>${escape(decisions[d.action])} · ${escape(d.actor)} · ${escape(d.at)} · ${escape(d.reason)}${d.basis !== observationBasis(row) ? " · 依據已更新" : ""}</p>` : ""}
+      ${d ? `<p>${escape(decisions[d.action])} · ${escape(d.actor)} · ${escape(d.at)} · ${escape(d.reason)}${d.reviewAt ? " · 覆查 " + escape(d.reviewAt) : ""}${d.basis !== observationBasis(row) ? " · 依據已更新" : ""}</p>` : ""}
       ${p ? `<p>${escape(publicationLabels[p.state] ?? p.state)}${p.number ? ` · <a href="https://github.com/puaharro/running-table/pull/${p.number}" rel="noopener noreferrer" target="_blank">PR #${p.number}</a>` : ""}${"current" in p ? " · 最新值 " + escape(valueText(p.current)) : ""}</p>` : ""}
       <details><summary>補證或處理欄位</summary><form data-monitoring="decide">
       <input type="hidden" name="key" value="${row.key}">
       <label>處理<select name="action">${Object.entries(decisions)
+        .filter(
+          ([key]) =>
+            key !== "listing" ||
+            (row.candidateEdition && row.field === "date" && !matches.has(row.editionId)),
+        )
         .map(([key, text]) => `<option value="${key}">${escape(text)}</option>`)
         .join("")}</select></label>
       <label>操作者<input name="actor" maxlength="120" required></label>
@@ -184,7 +220,7 @@ export function monitoringDetail(content, search) {
       <label><input type="checkbox" name="publicEvidence">證據可放入公開 PR</label>
       <label>覆查日期<input type="date" name="reviewAt"></label>
       <button>儲存處理</button> <span role="status"></span></form></details>
-      ${d?.evidence?.public && d.action === "evidence" ? `<form data-monitoring="submit"><input type="hidden" name="key" value="${row.key}"><button>${p?.number ? "查詢 PR 結果" : p?.state === "pending" ? "重試提交" : "提交至內容 PR"}</button> <span role="status"></span></form>` : ""}
+      ${d?.evidence?.public && ["evidence", "listing"].includes(d.action) ? `<form data-monitoring="submit"><input type="hidden" name="key" value="${row.key}"><button>${p?.number ? "查詢 PR 結果" : p?.state === "pending" ? "重試提交" : "提交至內容 PR"}</button> <span role="status"></span></form>` : ""}
       <details><summary>巡查歷史</summary><ul>${history}</ul></details></article>`;
     })
     .join("");

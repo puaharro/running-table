@@ -150,6 +150,20 @@ export function assertCatalog(input: unknown): asserts input is Race[] {
       if (group.startTime && !validTimestamp(group.startTime)) fail(group.id, "invalid timestamp");
       if (group.course !== undefined && !validCourseDetails(group.course))
         fail(group.id, "invalid official course details");
+      if (
+        group.logistics !== undefined &&
+        (!group.logistics ||
+          typeof group.logistics !== "object" ||
+          Array.isArray(group.logistics) ||
+          Object.entries(group.logistics).some(
+            ([key, value]) =>
+              !["waves", "transport", "bagDrop", "racePack"].includes(key) ||
+              typeof value !== "string" ||
+              !value.trim() ||
+              value.length > 400,
+          ))
+      )
+        fail(group.id, "invalid race-day logistics");
       const rating = group.ratingEvidence;
       if (rating !== undefined) {
         if (

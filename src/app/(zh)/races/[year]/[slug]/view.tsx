@@ -64,7 +64,7 @@ export default async function RacePage({ params, english = false }: Props & { en
   const chapters = [
     { id: "race-about", label: t("賽事概覽", "Race overview") },
     { id: "registration-groups", label: t("組別及報名", "Categories and entry") },
-    ...(race.groups.some((group) => group.course)
+    ...(race.groups.some((group) => group.course || group.logistics)
       ? [
           {
             id: "official-course",

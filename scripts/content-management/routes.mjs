@@ -64,7 +64,7 @@ export async function serveContent({
     const input = await readBody(request);
     const monitor = new MonitoringStore(content);
     const command = url.pathname.split("/").at(-1);
-    if (command === "decide") json(monitor.decide(input));
+    if (command === "decide") json(await monitor.decide(input));
     else if (command === "match") json(monitor.match(input));
     else {
       if (content.mode !== "manual") throw new ReviewError(403, "示範工作只供測試。");
@@ -374,7 +374,15 @@ export async function serveContent({
   }
   if (request.method !== "GET") return false;
   if (url.pathname === "/races") {
-    html(renderRaces(content, token, url.searchParams.get("view")));
+    html(
+      renderRaces(
+        content,
+        token,
+        url.searchParams.get("view"),
+        Date.now(),
+        url.searchParams.get("reason"),
+      ),
+    );
     return true;
   }
   if (url.pathname === "/drafts") {

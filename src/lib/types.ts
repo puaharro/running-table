@@ -77,6 +77,7 @@ export interface RaceGroup {
   charityEntry?: { officialUrl: string };
   ratingEvidence?: RatingEvidence;
   course?: CourseDetails;
+  logistics?: { waves?: string; transport?: string; bagDrop?: string; racePack?: string };
 }
 export interface Race {
   id: string;
