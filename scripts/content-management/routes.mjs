@@ -23,6 +23,7 @@ import { ReviewError } from "../threads/review-store.mjs";
 import { GitHubMonitor } from "../race-monitoring/github.mjs";
 import { MonitoringStore } from "../race-monitoring/store.mjs";
 import { monitoringDetail, monitoringScript } from "../race-monitoring/view.mjs";
+import { renderRaceDetail } from "./race-detail-view.mjs";
 import { shell, renderRaces, renderDrafts } from "./views.mjs";
 
 // Called behind the manual server's Host/Origin/token and JSON checks.
@@ -56,6 +57,7 @@ export async function serveContent({
         token,
         monitoringDetail(content, url.searchParams),
         monitoringScript,
+        "article.panel:target{outline:2px solid #166746;outline-offset:2px;scroll-margin-top:18px}",
       ),
     );
     return true;
@@ -271,6 +273,11 @@ export async function serveContent({
         workspace: true,
       }),
     );
+    return true;
+  }
+  if (request.method === "GET" && url.pathname === "/race-detail") {
+    const race = workflow.race(url.searchParams.get("race"));
+    html(renderRaceDetail(content, token, race));
     return true;
   }
   if (request.method === "GET" && url.pathname === "/race-editor") {

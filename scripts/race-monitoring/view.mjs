@@ -255,7 +255,10 @@ export function monitoringDetail(content, search) {
       <details><summary>巡查歷史</summary><ul>${history}</ul></details></article>`;
     })
     .join("");
-  return `<h1>賽事資料 · 待跟進</h1><p><a href="/races">返回賽事資料</a></p>
+  const overview = race && content.catalog.some((item) => item.id === race)
+    ? ` · <a href="/race-detail?race=${encodeURIComponent(race)}">返回本屆總覽</a>`
+    : "";
+  return `<h1>賽事資料 · 待跟進</h1><p><a href="/races">返回賽事資料</a>${overview}</p>
     ${monitoringDashboard(content)}<nav aria-label="跟進原因">${filters}</nav>
     <p><a href="/race-monitoring?history=1${race ? "&amp;race=" + encodeURIComponent(race) : ""}">顯示包括已核實欄位嘅歷史</a></p>
     ${matchForm}
