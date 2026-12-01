@@ -129,13 +129,21 @@ it("preserves multi-day race group dates and produces folded, escaped, single-ev
   expect(unfolded).toContain("不會自動同步改期");
   expect(foldCalendarLine("中文🏃".repeat(30)).replace(/\r\n /g, "")).toBe("中文🏃".repeat(30));
 });
-it("renders without browser storage during static export and explains import and local-only scope", () => {
+it("keeps calendar import guidance with available dates and hides unavailable calendar actions", () => {
   const html = renderToStaticMarkup(
     createElement(RaceSaveActions, { race: fixture(), initialNow: now }),
   );
   expect(html).toContain("加入日曆");
-  expect(html).toContain("收藏只存於此瀏覽器");
+  expect(html).not.toContain("收藏只存於此瀏覽器");
   expect(html).toContain("自行匯入");
+  const finished = renderToStaticMarkup(
+    createElement(RaceSaveActions, {
+      race: { ...fixture(), status: "completed" },
+      initialNow: now,
+    }),
+  );
+  expect(finished).not.toContain("加入日曆");
+  expect(finished).toContain("分享賽事");
 });
 
 it("offers an inline saved-list link only after a confirmed save, without a dialog", () => {
@@ -147,6 +155,7 @@ it("offers an inline saved-list link only after a confirmed save, without a dial
   expect(html).not.toContain("已收藏");
   expect(html).toContain(`href="${favoriteResultsHref}"`);
   expect(html).toContain("查看收藏");
+  expect(html).toContain("收藏只存於此瀏覽器");
   expect(html).not.toContain('role="dialog"');
 });
 it("does not claim a new save or offer a success link on initial load, cancellation or failed storage", () => {

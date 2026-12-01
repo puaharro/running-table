@@ -88,13 +88,16 @@ export function RaceRecommendation({
           {source} · {runners} {t("位跑手", "runners")} · {year} {t("半馬組", "half marathon")}
         </span>
       </div>
-      <p className="race-recommendation-source">
-        {t("文字推算", "Inferred from text")} · {interpretedReview.stars}/5 {t("星", "stars")} ·{" "}
-        {interpretedReview.runners} {t("位跑手（樣本不足）", "runner (insufficient sample)")} ·{" "}
-        <a href={interpretedReview.url} target="_blank" rel="noopener noreferrer">
-          YouTube ↗
-        </a>
-      </p>
+      <details className="race-recommendation-source">
+        <summary>{t("查看評分補充來源", "View additional rating source")}</summary>
+        <p>
+          {t("文字推算", "Inferred from text")} · {interpretedReview.stars}/5 {t("星", "stars")} ·{" "}
+          {interpretedReview.runners} {t("位跑手（樣本不足）", "runner (insufficient sample)")} ·{" "}
+          <a href={interpretedReview.url} target="_blank" rel="noopener noreferrer">
+            YouTube ↗
+          </a>
+        </p>
+      </details>
     </div>
   );
 }

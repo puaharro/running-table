@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { RegistrationChannel } from "@/lib/types";
 import { englishDate, englishTimestamp } from "@/lib/english-races";
 import { englishRaceTerm } from "@/lib/race-terms.en";
@@ -10,7 +11,7 @@ export function RegistrationDeadline({
 }: {
   channel: RegistrationChannel;
   english?: boolean;
-  fallback: string;
+  fallback: ReactNode;
 }) {
   const deadline = channel.registrationClosesAt ?? channel.deadline;
   if (deadline) return <RegistrationTimestamp value={deadline} english={english} />;

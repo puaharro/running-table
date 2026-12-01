@@ -2,6 +2,7 @@ import { englishRaceTerm } from "@/lib/race-terms.en";
 import { scoredRunnerCopies } from "@/lib/runner-copy";
 import { RunnerAccountTopics } from "./runner-account-topics";
 import { publishedRaceExperience, publishedReviewsForGroup } from "@/lib/published-race-experience";
+import { runnerOpinionsForGroup, unscopedRunnerOpinionsForRace } from "@/data/runner-opinions";
 import { language } from "@/lib/english-races";
 import { localRatingAssessment } from "@/lib/local-rating-preview";
 import type { Race } from "@/lib/types";
@@ -12,11 +13,20 @@ import { RaceRunnerCopy } from "./race-runner-copy";
 import { RunnerAccountHelp } from "./runner-account-topics";
 import { UnscopedRunnerOpinions } from "./runner-opinions";
 
-export function raceExperience(race: Race, english: boolean) {
-  const t = language(english);
+export function raceExperience(race: Race) {
   const published = publishedRaceExperience(race);
   const scored = scoredRunnerCopies(race);
-  const { runnerCopy, combinedRunnerCopy, confirmed, laterReview } = published;
+  const { runnerCopy, confirmed } = published;
+  const hasAccounts = Boolean(
+    scored.length ||
+    runnerCopy ||
+    confirmed ||
+    unscopedRunnerOpinionsForRace(race).length ||
+    race.groups.some((group) => {
+      const { current, historical } = publishedReviewsForGroup(race, group);
+      return current.length || historical.length || runnerOpinionsForGroup(race, group).length;
+    }),
+  );
   const archivedPrevious = scored.some(
     (copy) =>
       (runnerCopy &&
@@ -24,46 +34,11 @@ export function raceExperience(race: Race, english: boolean) {
         copy.groupId === published.runnerCopyGroup?.id) ||
       (confirmed && copy.year === confirmed.year && copy.groupId === confirmed.groupId),
   );
-  const chapters: { id: string; label: string }[] = [];
-  let overviewLabel: string;
-  if (runnerCopy || laterReview) {
-    chapters.push({
-      id: combinedRunnerCopy || !laterReview ? "runner-copy" : "runner-account-latest",
-      label: t("跑手分享", "Runner accounts"),
-    });
-    overviewLabel = t("跑手分享", "Runner accounts");
-  } else {
-    const reviewedGroup = confirmed
-      ? undefined
-      : race.groups.find((group) => {
-          const { current, historical } = publishedReviewsForGroup(race, group);
-          return current.length || historical.length;
-        });
-    chapters.push({
-      id: confirmed
-        ? "race-confirmed-experience"
-        : `ratings-${(reviewedGroup ?? race.groups[0]).id}`,
-      label: t("參賽體驗", "Race experience"),
-    });
-    overviewLabel = confirmed
-      ? t(`${confirmed.year} 往屆體驗`, `${confirmed.year} race experience`)
-      : t("參賽體驗", "Race experience");
-  }
-
-  if (scored.length) {
-    chapters.unshift({
-      id: "scored-runner-accounts",
-      label: t("跑手評價及評分", "Runner accounts and scores"),
-    });
-    overviewLabel = chapters[0].label;
-  }
   return {
     ...published,
     scored,
+    hasAccounts,
     archivedPrevious,
-    chapters,
-    overviewHref: `#${chapters[0].id}`,
-    overviewLabel,
     ratingAssessment: localRatingAssessment(race.id),
   };
 }

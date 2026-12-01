@@ -671,10 +671,6 @@
   color: var(--badge-text);
   font-weight: 650;
 }
-.calendar-race-registration .status-badge.closed {
-  --badge-text: var(--status-error-text);
-  --badge-surface: var(--status-error-surface);
-}
 .calendar-race-registration .status-badge.unknown {
   --badge-text: #52525b;
   --badge-surface: #f1f1f3;

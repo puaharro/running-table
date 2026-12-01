@@ -5,14 +5,13 @@ import { englishRaceTerm } from "@/lib/race-terms.en";
 import { useEffect, useState, type ReactNode } from "react";
 import { useClock } from "@/lib/use-clock";
 import {
+  channelStatus,
   displayDate,
   distanceLabel,
-  channelStatus,
-  individualCharityEntryClosed,
+  hongKongToday,
   registrationCountdown,
-  statusSummary,
+  validDate,
 } from "@/lib/races";
-import { isHttpsUrl } from "@/lib/catalog";
 import { groupLocations } from "@/lib/group-locations";
 import type { Race } from "@/lib/types";
 import { StatusBadge } from "./status-badge";
@@ -25,32 +24,38 @@ export function PublicRegistrationCountdown({
   race,
   initialNow,
   english = false,
+  children,
 }: {
   race: Race;
   initialNow: string;
   english?: boolean;
+  children?: ReactNode;
 }) {
   const t = language(english);
   const now = useClock(initialNow);
   const [selectedGroup, setSelectedGroup] = useState("");
-  const groups = race.groups
-    .map((group) => ({
-      ...group,
-      channels: group.channels.filter(
-        (channel) =>
-          channel.type === "general" && channelStatus(race, group, channel, now) === "open",
-      ),
-    }))
-    .filter(({ channels }) => channels.length > 0);
+  const groups = race.groups.map((group) => ({
+    ...group,
+    channels: group.channels.filter((channel) => channel.type === "general"),
+  }));
   const firstDeadline = registrationCountdown(race, groups, now);
   const group =
     groups.find(({ id }) => id === selectedGroup) ??
     groups.find(({ channels }) => channels.some(({ id }) => id === firstDeadline?.channelId)) ??
+    groups.find((item) =>
+      item.channels.some((channel) => channelStatus(race, item, channel, now) === "open"),
+    ) ??
+    groups.find(({ channels }) => channels.length) ??
     groups[0];
   const countdown = group ? registrationCountdown(race, [group], now) : null;
 
   return (
-    <section className="public-registration-card" aria-labelledby="public-registration-heading">
+    <section
+      className="public-registration-card"
+      id="registration-groups"
+      aria-labelledby="public-registration-heading"
+      tabIndex={-1}
+    >
       <h2 id="public-registration-heading">
         <Icon name="clock" size={18} /> {t("一般公眾報名", "General public entry")}
       </h2>
@@ -74,12 +79,13 @@ export function PublicRegistrationCountdown({
       {group?.channels.length ? (
         <ul className="public-registration-options" role="list">
           {group.channels.map((channel) => {
+            const status = channelStatus(race, group, channel, now);
             const timed = countdown?.channelId === channel.id && countdown.deadline.includes("T");
             return (
               <li key={channel.id}>
                 <div className="public-registration-option-heading">
                   <strong>{englishRaceTerm(channel.name, english)}</strong>
-                  <StatusBadge status="open" english={english} />
+                  <StatusBadge status={status} english={english} />
                 </div>
                 {timed && (
                   <p className="public-registration-remaining" data-urgent={countdown.urgent}>
@@ -92,55 +98,26 @@ export function PublicRegistrationCountdown({
                     <RegistrationDeadline
                       channel={channel}
                       english={english}
-                      fallback={t("待核實", "Unverified")}
+                      fallback={
+                        <StatusBadge status="unknown">{t("待核實", "Unverified")}</StatusBadge>
+                      }
                     />
                   </dd>
                 </dl>
-                {isHttpsUrl(channel.registrationUrl) && (
-                  <a
-                    className="public-registration-official"
-                    href={channel.registrationUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t("前往官方報名", "Enter on the official site")} ↗
-                  </a>
-                )}
-                <a className="public-registration-details" href={`#channel-${channel.id}`}>
-                  {t("查看渠道詳情", "View entry details")} <span aria-hidden="true">↓</span>
-                </a>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p>{t("暫無已確認可報名嘅一般組別", "No general entry categories confirmed open")}</p>
+        <p>
+          {t("此組未有一般公眾報名資料", "No general public entry information for this category")}
+        </p>
       )}
-      <a className="public-registration-details" href="#registration-groups">
-        {t("查看所有組別及渠道", "See all categories and entry options")}{" "}
-        <span aria-hidden="true">↓</span>
-      </a>
+      {children}
     </section>
   );
 }
 
-function LiveRaceStatus({
-  race,
-  initialNow,
-  english = false,
-}: {
-  race: Race;
-  initialNow: string;
-  english?: boolean;
-}) {
-  const now = useClock(initialNow),
-    summary = statusSummary(race, race.groups, now);
-  return (
-    <StatusBadge english={english} status={summary.key}>
-      {englishRaceTerm(summary.label, english)}
-    </StatusBadge>
-  );
-}
 export function RegistrationGroups({
   race,
   initialNow,
@@ -266,28 +243,47 @@ export function RegistrationGroups({
   );
 }
 
-export function RaceOverview({
-  race,
+export function RaceDayCountdown({
+  date,
   initialNow,
   english = false,
-  experienceHref,
-  experienceLabel,
+}: {
+  date: string;
+  initialNow: string;
+  english?: boolean;
+}) {
+  const now = useClock(initialNow);
+  if (!validDate(date)) return null;
+
+  const today = hongKongToday(new Date(now));
+  // Compare calendar dates as UTC midnights so partial days do not affect the count.
+  const days = (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
+  if (days < 0) return null;
+
+  const label = english
+    ? `${days} ${days === 1 ? "day" : "days"} until race day`
+    : `距離比賽日還有 ${days} 日`;
+  return (
+    <div className="race-day-countdown" role="timer" aria-label={label}>
+      <span aria-hidden="true">{english ? "Countdown" : "倒數"}</span>
+      <strong aria-hidden="true">{days}</strong>
+      <span aria-hidden="true" lang="en">DAYS</span>
+    </div>
+  );
+}
+
+export function RaceOverview({
+  race,
+  english = false,
   recommendation,
 }: {
   race: Race;
-  initialNow: string;
   english?: boolean;
-  experienceHref: string;
-  experienceLabel: string;
   recommendation?: ReactNode;
 }) {
   const t = language(english);
-  const now = useClock(initialNow);
-  const statuses = race.groups.flatMap((g) =>
-    g.channels.map((c) => channelStatus(race, g, c, now)),
-  );
   return (
-    <section className="race-overview" aria-label={t("賽事重點", "Race at a glance")}>
+    <section className="race-overview" aria-label={t("賽事概況", "Race overview")}>
       <dl>
         <div className="race-overview-feature">
           <dt>{t("比賽日期", "Race date")}</dt>
@@ -319,43 +315,7 @@ export function RaceOverview({
           <dt>{t("地區／起點", "Region / start location")}</dt>
           <dd>{englishRaceTerm(race.venue, english)}</dd>
         </div>
-        <div>
-          <dt>{t("報名概況", "Registration")}</dt>
-          <dd>
-            {statuses.length ? (
-              <LiveRaceStatus english={english} race={race} initialNow={now} />
-            ) : individualCharityEntryClosed(race, now) ? (
-              t("個人報名已截止", "Individual entries closed")
-            ) : (
-              t("詳情請參閱大會網站", "See the organiser’s website")
-            )}
-            {!!statuses.length && (
-              <small>
-                {statuses.filter((s) => s === "open").length}{" "}
-                {t("個渠道接受申請 ·", "options accepting entries ·")}{" "}
-                {statuses.filter((s) => s === "unknown").length} {t("個待核實", "unverified")}
-              </small>
-            )}
-          </dd>
-        </div>
       </dl>
-      <p>
-        {t(
-          "報名狀態按渠道分開，接受申請不代表獲得名額。",
-          "Entry status is shown separately for each option. Applying does not guarantee a place.",
-        )}
-      </p>
-      <nav aria-label={t("賽事重點入口", "Race quick links")}>
-        <a href="#registration-groups">
-          {t("組別及報名", "Race entry")} <span aria-hidden="true">↓</span>
-        </a>
-        <a href="#race-transport">
-          {t("交通安排", "Transport")} <span aria-hidden="true">↓</span>
-        </a>
-        <a href={experienceHref}>
-          {experienceLabel} <span aria-hidden="true">↓</span>
-        </a>
-      </nav>
       {recommendation}
     </section>
   );

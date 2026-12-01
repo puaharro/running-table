@@ -203,12 +203,14 @@ export function GroupRatings({
   group,
   excludedEditionYear,
   relocatedReviewId,
+  hideEmpty = false,
   english = false,
 }: {
   race: Race;
   group: RaceGroup;
   excludedEditionYear?: number;
   relocatedReviewId?: string;
+  hideEmpty?: boolean;
   english?: boolean;
 }) {
   const t = language(english);
@@ -229,6 +231,14 @@ export function GroupRatings({
       n.editionYear <= Number(group.date.slice(0, 4)) &&
       !editorialReviews.some((r) => r.id === n.reviewId),
   );
+  if (
+    hideEmpty &&
+    !current.length &&
+    !historical.length &&
+    !opinions.length &&
+    !groupNotices.length
+  )
+    return <span id={`ratings-${group.id}`} className="race-legacy-anchor" aria-hidden="true" />;
   return (
     <section
       id={`ratings-${group.id}`}
@@ -284,14 +294,20 @@ export function GroupRatings({
           </details>
         </>
       )}
-      {relocatedReviewId && (
+      {relocatedReviewId && !hideEmpty && (
         <a className="text-link" href={"#review-" + relocatedReviewId}>
           {t("查看跑手分享", "Read runner accounts")}
         </a>
       )}
-      {!relocatedReviewId && !current.length && !historical.length && !opinions.length && (
-        <p>{t("暫未有已發布參賽評論。", "No race experience reviews have been published here.")}</p>
-      )}
+      {!hideEmpty &&
+        !relocatedReviewId &&
+        !current.length &&
+        !historical.length &&
+        !opinions.length && (
+          <p>
+            {t("暫未有已發布參賽評論。", "No race experience reviews have been published here.")}
+          </p>
+        )}
       {!!groupNotices.length && (
         <p className="editorial-notice">
           {groupNotices.map((n) => `${n.editionYear} 年：${n.summary}`).join(" ")}{" "}

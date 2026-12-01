@@ -338,6 +338,16 @@
   color: var(--badge-text);
   background: var(--badge-surface);
 }
+.calendar-race-registration .status-badge.closed,
+.public-registration-card .status-badge:is(.closed, .unknown) {
+  --badge-text: var(--status-error-text);
+  --badge-surface: var(--status-error-surface);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-badge);
+  background: var(--badge-surface);
+  color: var(--badge-text);
+  font-weight: 650;
+}
 .option-row button,
 .date-shortcuts button {
   border-color: var(--border-control);
@@ -1419,20 +1429,6 @@ time,
   font-size: 12px;
   margin: var(--space-3) 0;
 }
-.race-overview nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-.race-overview nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  font-weight: 700;
-}
 .registration-comparison > summary {
   min-height: 44px;
   padding: var(--space-3) 0;
@@ -1445,11 +1441,6 @@ time,
   }
   .race-overview dl > div:last-child {
     grid-column: 1/-1;
-  }
-  .race-overview nav a {
-    flex: 1;
-    justify-content: center;
-    padding: var(--space-2);
   }
   .detail-heading {
     margin-bottom: var(--space-3);

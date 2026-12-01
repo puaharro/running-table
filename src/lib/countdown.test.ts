@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { PublicRegistrationCountdown } from "@/components/live-registration";
+import { PublicRegistrationCountdown, RaceDayCountdown } from "@/components/live-registration";
 import { races } from "../../tests/fixtures/races";
 import { registrationCountdown } from "./races";
 import type { Race, RegistrationChannel } from "./types";
@@ -36,6 +36,17 @@ function event(overrides: Partial<RegistrationChannel> = {}): Race {
 }
 const countdown = (race: Race, time = now) => registrationCountdown(race, race.groups, time);
 
+it("counts calendar days until race day and rolls over at Hong Kong midnight", () => {
+  const render = (initialNow: string) =>
+    renderToStaticMarkup(
+      createElement(RaceDayCountdown, { date: "2026-11-15", initialNow, english: true }),
+    );
+
+  expect(render("2026-11-14T15:59:59Z")).toContain("1 day until race day");
+  expect(render("2026-11-14T16:00:00Z")).toContain("0 days until race day");
+  expect(render("2026-11-15T16:00:00Z")).toBe("");
+});
+
 it("counts down only a confirmed public channel and keeps date-only deadlines date-only", () => {
   const race = event({ type: "general" });
   race.groups[0].channels.push(
@@ -53,11 +64,11 @@ it("counts down only a confirmed public channel and keeps date-only deadlines da
   expect(render()).toContain('dateTime="2026-10-27"');
   expect(render()).not.toContain("尚餘");
   race.groups[0].channels[0].status = "closed";
-  expect(render()).toContain("暫無已確認可報名嘅一般組別");
+  expect(render()).toContain("已截止");
   expect(render()).not.toContain("尚餘");
 });
 
-it("shows the earliest available category and offers only its verified official entry link", () => {
+it("shows the earliest available category without linking to entry channels", () => {
   const race = event({ type: "general", registrationUrl: "https://example.com/late" });
   const earlier = event({
     id: "earlier-public",
@@ -68,15 +79,9 @@ it("shows the earliest available category and offers only its verified official 
   race.groups.push({ ...earlier, id: "earlier-category", name: "較早截止組別" });
   const render = () =>
     renderToStaticMarkup(createElement(PublicRegistrationCountdown, { race, initialNow: now }));
-  expect(render()).toContain('href="https://example.com/early"');
-  expect(render()).toContain('href="#channel-earlier-public"');
-  expect(render()).not.toContain('href="https://example.com/late"');
-  earlier.channels[0].registrationUrl = "javascript:alert(1)";
-  expect(render()).not.toContain("javascript:");
-
-  earlier.channels[0].status = "unknown";
-  expect(render()).not.toContain("較早截止組別");
-  expect(render()).toContain('href="https://example.com/late"');
+  const html = render();
+  expect(html).toContain("尚餘 1 日截止");
+  expect(html).not.toContain("href=");
 });
 
 describe("registration deadline countdown", () => {
@@ -112,9 +117,7 @@ describe("registration deadline countdown", () => {
     for (const status of ["full", "closed", "unknown", "waitlist", "upcoming"] as const) {
       expect(countdown(event({ status }))).toBeNull();
     }
-    expect(
-      countdown(event({ registrationVerifiedAt: "2026-10-20T11:00:00+08:00" })),
-    ).not.toBeNull();
+    expect(countdown(event({ registrationVerifiedAt: "2026-10-20T11:00:00+08:00" }))).not.toBeNull();
     expect(countdown(event({ registrationVerifiedAt: "2026-10-25T11:00:00+08:00" }))).toBeNull();
     expect(countdown(event({ registrationOpensAt: "2026-10-25T10:00:00+08:00" }))).toBeNull();
   });

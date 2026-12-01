@@ -93,19 +93,25 @@ for (const file of files) {
     )
   )
     errors.push(`${file}: missing registration scope disclosure`);
-  if (
-    raceMatch &&
-    !html.includes(english ? "Sources and scope of verification" : "資料來源及核實範圍")
-  )
-    errors.push(`${file}: missing race provenance`);
-  if (path === "en/races/2027/standard-chartered-hk-marathon-2027/index.html") {
-    for (const id of ["race-sources", "race-changes"]) {
-      const section = new RegExp(`<section[^>]*id="${id}"[^>]*>([\\s\\S]*?)</section>`).exec(
-        html,
-      )?.[1];
-      if (!section || /\p{Script=Han}/u.test(section.replace(/<[^>]*>/g, "")))
-        errors.push(`${file}: ${id} must be present and translated into English`);
+  if (raceMatch) {
+    for (const id of [
+      "race-about",
+      "registration-groups",
+      "race-transport",
+      "race-runner-accounts",
+    ]) {
+      if (!html.includes(`id="${id}"`)) errors.push(`${file}: missing race section ${id}`);
     }
+    if (!/<a\b[^>]*class="[^"]*\brace-primary-cta\b[^"]*"[^>]*href="https:\/\//.test(html))
+      errors.push(`${file}: missing HTTPS official race website link`);
+    if (!html.includes('class="public-registration-card"'))
+      errors.push(`${file}: missing public registration card`);
+    if (
+      /class="(?:race-page-nav|group-card|registration-timeline|channel-details|public-registration-details)"|>Download PDF<|>儲存 PDF</.test(
+        html,
+      )
+    )
+      errors.push(`${file}: obsolete race details or PDF action appears in the compact race page`);
   }
   for (const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
     const href = match[1].replaceAll("&amp;", "&");
@@ -197,11 +203,6 @@ for (const [slug, distance] of [
     const relatedRaces = [...html.matchAll(/class="guides-race-card" href="([^"#?]+)"/g)].map(
       ([, href]) => href.slice(locale.length),
     );
-    for (const racePath of relatedRaces) {
-      const race = readFileSync(join(root, `.${locale}`, `.${racePath}`, "index.html"), "utf8");
-      if (!race.includes(`href="${locale}/${guidePath}"`))
-        errors.push(`Missing reciprocal guide link: ${locale}${racePath} -> ${guidePath}`);
-    }
     return relatedRaces;
   });
   if (JSON.stringify(racePaths[0]) !== JSON.stringify(racePaths[1]))
@@ -211,10 +212,12 @@ const sampleRace = "races/2027/schkm-youth-2027";
 const englishRace = readFileSync(join(root, "en", sampleRace, "index.html"), "utf8");
 for (const label of [
   "Race overview",
-  "Eligibility and conditions",
-  "Race experience",
-  "10 to 15",
-  "Download PDF",
+  "General public entry",
+  "Visit the official race website",
+  "Course map",
+  "Transport and assembly",
+  "Runner accounts",
+  "Report a correction",
 ]) {
   if (!englishRace.includes(label)) errors.push(`English race page is missing: ${label}`);
 }

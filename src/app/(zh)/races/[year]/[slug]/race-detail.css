@@ -1,6 +1,9 @@
 /* Hallmark · built: NXTGO · redesign: polish */
 /* NXTGO race information: scoped to race detail routes. */
 .race-detail-page {
+  --race-card-padding: clamp(var(--space-4), 3vw, var(--space-8));
+  --race-page-background: #fafcfa;
+  --race-card-background: #fff;
   --text-primary: var(--home-ink);
   --text-secondary: var(--home-muted);
   --action-primary: var(--home-action);
@@ -17,7 +20,7 @@
   --coral: var(--home-action);
   --coral-dark: var(--home-action-pressed);
   color: var(--home-ink);
-  background: var(--home-paper);
+  background: var(--race-page-background);
   padding-block: var(--space-6) var(--space-14);
 }
 .race-detail-page > .shell > .return-link {
@@ -28,15 +31,222 @@
   color: var(--home-action);
   font-size: 14px;
 }
-.race-detail-page .breadcrumbs {
-  margin: 0 0 var(--space-6);
-  font-size: 12px;
-  gap: var(--space-2);
+.race-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 27%);
+  align-items: start;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
 }
-.race-detail-page .breadcrumbs a {
+.race-summary-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--race-card-padding)) calc(-1 * var(--race-card-padding))
+    var(--space-6);
+  padding: var(--race-card-padding);
+  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+  background: var(--surface-dark);
+  color: var(--home-on-dark);
+}
+.race-summary-heading .detail-heading {
+  flex: 1;
+  min-width: 0;
+}
+.race-detail-page .race-summary-heading h1 {
+  margin: 0 0 var(--space-2);
+  color: inherit;
+  line-height: 1.23;
+}
+.race-detail-page .race-summary-heading .english-title {
+  color: var(--home-on-dark-muted);
+  overflow-wrap: anywhere;
+}
+.race-day-countdown {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: 4.25rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: #fcca00;
+  color: #171710;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.race-day-countdown strong {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 750;
+}
+.race-day-countdown span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.race-day-countdown [lang="en"] {
+  letter-spacing: 0.08em;
+}
+.race-summary-grid .race-save-actions {
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--home-line);
+}
+.race-page-card,
+.public-registration-card {
+  position: relative;
+  min-width: 0;
+  padding: var(--race-card-padding);
+  border: 1px solid var(--home-line);
+  border-radius: var(--radius-card);
+  background: var(--race-card-background);
+  box-shadow: var(--elevation-raised);
+}
+.public-registration-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: clamp(var(--space-4), 2.3vw, var(--space-6));
+  overflow-wrap: anywhere;
+}
+.public-registration-card > p {
+  margin: 0;
+}
+.race-day-item h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.race-legacy-anchor {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+.race-page-section {
+  margin-bottom: var(--space-6);
+}
+.race-page-section > h2,
+.race-page-section .runner-account-editions-header h2,
+.race-page-section #scored-accounts-title {
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.race-page-section > h2,
+.race-page-section #scored-accounts-title {
+  margin: 0 0 var(--space-4);
+}
+#race-runner-accounts .race-page-empty {
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  border-top: 1px solid var(--home-line);
+  color: var(--home-muted);
+}
+.race-recommendation-source > summary {
+  min-height: 44px;
+  padding-block: var(--space-2);
+  cursor: pointer;
+}
+.race-day-grid {
+  border-block: 1px solid var(--home-line);
+}
+.race-day-item {
+  display: grid;
+  min-width: 0;
+  align-items: start;
+  gap: var(--space-1);
+  padding-block: var(--space-4);
+}
+.race-day-item + .race-day-item {
+  border-block-start: 1px solid var(--home-line);
+}
+.race-day-item p,
+.race-day-item .race-start-points {
+  margin-block: 0;
+}
+.race-day-item .race-start-points li {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.race-day-item a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 44px;
+  color: var(--home-action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.race-official-course > summary {
+  min-height: 44px;
+  padding-block: var(--space-2);
+  color: var(--home-action);
+  font-weight: 650;
+  cursor: pointer;
+}
+.race-official-course dd {
+  margin-inline-start: 0;
+  overflow-wrap: anywhere;
+}
+.race-official-course .experience-compact + .experience-compact {
+  border-top: 1px solid var(--home-line);
+}
+.race-day-sources,
+.race-day-weather {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.race-day-weather li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-2);
+  padding-block: var(--space-2);
+}
+.race-day-weather li + li {
+  border-top: 1px solid var(--home-line);
+}
+.race-day-weather strong {
+  color: var(--home-action-pressed);
+  font-variant-numeric: tabular-nums;
+}
+.race-day-weather p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.race-day-item small {
+  color: var(--home-muted);
+}
+@media (min-width: 768px) {
+  .race-day-item {
+    grid-template-columns: minmax(9rem, 23%) minmax(0, 1fr);
+    column-gap: var(--space-6);
+  }
+  .race-day-item h3 {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: var(--space-2);
+  }
+  .race-day-item > :not(h3) {
+    grid-column: 2;
+    justify-self: start;
+    max-width: 100%;
+  }
+}
+.race-page-correction {
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--home-line);
+}
+.race-page-correction a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 767px) {
+  .race-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .race-summary-heading {
+    margin-bottom: var(--space-4);
+  }
 }
 .race-hero {
   display: grid;
@@ -75,15 +285,16 @@
 }
 .race-detail-page .race-overview {
   grid-column: 1;
-  padding: var(--space-6);
+  padding: 0;
   margin: 0;
-  border: 1px solid var(--home-line);
-  border-radius: 10px;
-  background: var(--home-card);
+  border: 0;
 }
 .race-detail-page .race-overview dl {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
+}
+.race-detail-page .race-overview dl > div:last-child {
+  grid-column: 1 / -1;
 }
 .race-detail-page .race-overview-feature {
   padding-block-end: var(--space-3);
@@ -100,49 +311,10 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.race-detail-page .race-overview dd small {
-  font-size: 14px;
-  line-height: 1.7;
-}
 .race-detail-page .race-overview-feature dd {
   color: var(--home-action-pressed);
   font-size: clamp(17px, 2vw, 21px);
   font-variant-numeric: tabular-nums;
-}
-.race-detail-page .race-overview > p {
-  margin: var(--space-3) 0 var(--space-4);
-  color: var(--home-muted);
-  font-size: 14px;
-  line-height: 1.7;
-}
-.race-detail-page .race-overview nav {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-.race-detail-page .race-overview nav a {
-  justify-content: center;
-  gap: var(--space-1);
-  color: var(--home-action);
-  border: 1px solid var(--home-line);
-  background: var(--home-tint);
-  font-size: 14px;
-  font-weight: 500;
-  padding: var(--space-2);
-  min-height: 44px;
-  border-radius: 6px;
-  line-height: 1.4;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.race-detail-page .race-overview nav a:is(:hover, :focus-visible) {
-  background: var(--home-card);
-  border-color: var(--home-action);
-}
-@media (max-width: 379px) {
-  .race-detail-page .race-overview nav a > span {
-    display: none;
-  }
 }
 .race-entry-actions {
   display: grid;
@@ -155,24 +327,19 @@
     grid-row: 1 / span 3;
   }
 }
-.public-registration-card {
-  min-width: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--home-line);
-  border-radius: var(--radius-card);
-  background: var(--home-card);
-  box-shadow: var(--elevation-feature);
-  overflow-wrap: anywhere;
-}
 .public-registration-card h2 {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0 0 var(--space-3);
+  min-height: 44px;
+  margin: 0;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--home-line);
   color: var(--home-ink);
-  font-size: 17px;
+  font-size: clamp(18px, 2vw, 21px);
+  line-height: 1.35;
 }
-.public-registration-card svg {
+.public-registration-card h2 svg {
   flex: none;
   color: var(--home-action);
 }
@@ -197,15 +364,13 @@
 .public-registration-options {
   display: grid;
   gap: var(--space-2);
-  margin: var(--space-3) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .public-registration-options > li {
-  padding: var(--space-3);
-  border: 1px solid var(--home-line);
-  border-radius: var(--radius-control);
-  background: var(--home-tint);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--home-line);
 }
 .public-registration-option-heading {
   display: flex;
@@ -236,45 +401,6 @@
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.public-registration-details,
-.public-registration-official {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 44px;
-  color: var(--home-action);
-  font-size: 14px;
-  text-underline-offset: 3px;
-}
-.public-registration-details {
-  text-decoration: underline;
-}
-.public-registration-official {
-  justify-content: center;
-  margin-top: var(--space-2);
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-control);
-  background: var(--home-action);
-  color: var(--home-on-dark);
-  text-align: center;
-  font-weight: 650;
-}
-.public-registration-official:is(:hover, :active) {
-  background: var(--home-action-pressed);
-  color: var(--home-on-dark);
-}
-.race-primary-panel {
-  background: var(--home-ink);
-  border: 0;
-  border-radius: 10px;
-  padding: var(--space-6);
-  color: var(--home-on-dark);
-}
-.race-primary-panel h2 {
-  font-size: 22px;
-  line-height: 1.45;
-  margin: 0 0 var(--space-3);
-}
 .race-detail-page .race-primary-cta {
   display: flex;
   align-items: center;
@@ -283,15 +409,15 @@
   min-height: 52px;
   width: 100%;
   padding: var(--space-3);
-  background: var(--home-accent);
-  color: var(--home-ink);
+  background: var(--home-action);
+  color: var(--home-on-dark);
   font-size: 16px;
   border-radius: 6px;
   text-align: center;
 }
-.race-detail-page .race-primary-cta:hover {
-  background: var(--home-card);
-  color: var(--home-ink);
+.race-detail-page .race-primary-cta:is(:hover, :active) {
+  background: var(--home-action-pressed);
+  color: var(--home-on-dark);
 }
 .race-primary-cta svg {
   flex: none;
@@ -993,9 +1119,6 @@
   .race-detail-page > .shell > .return-link {
     margin: 0 0 var(--space-4);
   }
-  .race-detail-page .breadcrumbs {
-    display: none;
-  }
   .race-hero {
     display: flex;
     flex-direction: column;
@@ -1012,15 +1135,9 @@
   .race-detail-page .english-title {
     font-size: 14px;
   }
-  .race-detail-page .race-overview {
-    padding: var(--space-5);
-  }
   .race-detail-page .race-overview dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-5) var(--space-3);
-  }
-  .race-detail-page .race-overview dl > div:nth-child(n + 3) {
-    grid-column: 1 / -1;
   }
   .race-detail-page .race-overview dd {
     font-size: 16px;
@@ -1262,6 +1379,29 @@
   border: 1px solid var(--line);
   border-radius: 12px;
 }
+.race-detail-page #race-runner-accounts > :is(.race-runner-copy, .group-ratings) {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#race-runner-accounts .runner-account-editions-header {
+  padding-block-end: var(--space-3);
+  margin-block-end: var(--space-4);
+  border-block-end: 1px solid var(--home-line);
+}
+#race-runner-accounts .experience-topic > summary {
+  min-height: 44px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-control);
+}
+#race-runner-accounts .experience-topic > summary > strong {
+  color: var(--home-action-pressed);
+}
+#race-runner-accounts .experience-topic > summary:is(:hover, :focus-visible),
+#race-runner-accounts .experience-topic[open] > summary {
+  background: var(--home-tint);
+}
 .race-detail-page .race-runner-copy .runner-copy-preview-note {
   margin: 0 0 12px;
   color: var(--home-muted);
@@ -1388,7 +1528,11 @@
 }
 .runner-account-editions-header nav {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--home-tint);
 }
 .runner-account-editions-header a {
   display: inline-flex;
@@ -1396,16 +1540,19 @@
   min-width: 54px;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: 8px;
   padding-inline: 10px;
   color: var(--home-ink);
   text-decoration: none;
   font-weight: 650;
 }
+.runner-account-editions-header a:hover {
+  border-color: var(--home-control);
+}
 .runner-account-editions:not(:has(.runner-account-past :target)) .runner-account-current-link,
 .runner-account-editions:has(.runner-account-past :target) .runner-account-past-link {
-  background: var(--home-ink);
+  background: var(--surface-dark);
   color: var(--paper, white);
 }
 .runner-account-editions:not(:has(.runner-account-past :target)) .runner-account-past,

@@ -68,9 +68,16 @@ export function FavoriteFeedback({
       role="status"
     >
       {confirmed ? (
-        <a href={localPath(favoriteResultsHref, english)}>
-          {english ? "View saved races" : "查看收藏"}
-        </a>
+        <>
+          <a href={localPath(favoriteResultsHref, english)}>
+            {english ? "View saved races" : "查看收藏"}
+          </a>
+          <small>
+            {english
+              ? "Saved races stay in this browser. Clearing site data removes them."
+              : "收藏只存於此瀏覽器，清除網站資料後會移除，不會跨裝置同步。"}
+          </small>
+        </>
       ) : (
         message
       )}
@@ -201,62 +208,52 @@ export function RaceSaveActions({
         name={english ? race.englishName : race.name}
         href={localPath(raceHref(race), english)}
       />
-      <details>
-        <summary>{t("加入日曆", "Add to calendar")}</summary>
-        <div className="calendar-download">
-          <label>
-            {t("選擇日期", "Choose a date")}
-            <select
-              value={item?.id ?? ""}
-              onChange={(e) => setSelected(e.target.value)}
-              disabled={!items.length}
-            >
-              {items.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          {item && (
+      {items.length > 0 && (
+        <details>
+          <summary>{t("加入日曆", "Add to calendar")}</summary>
+          <div className="calendar-download">
+            <label>
+              {t("選擇日期", "Choose a date")}
+              <select value={item?.id ?? ""} onChange={(e) => setSelected(e.target.value)}>
+                {items.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {item && (
+              <p>
+                <strong>
+                  {english
+                    ? item.timed
+                      ? englishTimestamp(item.date)
+                      : englishDate(item.date)
+                    : item.timed
+                      ? `${formatTimestamp(item.date)} 香港時間`
+                      : `${displayDate(item.date, { year: "numeric", month: "long", day: "numeric" })}${item.id.endsWith(":deadline") ? "" : "（全日）"}`}
+                </strong>
+              </p>
+            )}
+            <button type="button" className="button" disabled={!item} onClick={download}>
+              {t("下載日曆檔", "Download calendar file")}
+            </button>
             <p>
-              <strong>
-                {english
-                  ? item.timed
-                    ? englishTimestamp(item.date)
-                    : englishDate(item.date)
-                  : item.timed
-                    ? `${formatTimestamp(item.date)} 香港時間`
-                    : `${displayDate(item.date, { year: "numeric", month: "long", day: "numeric" })}${item.id.endsWith(":deadline") ? "" : "（全日）"}`}
-              </strong>
+              {t(
+                "比賽日以全日行程列出。日曆只提供有來源支持且尚未過期的報名截止日期，未列出的期限仍待核實。",
+                "Race days appear as all-day events. Only verified future entry deadlines are included.",
+              )}
             </p>
-          )}
-          <button type="button" className="button" disabled={!item} onClick={download}>
-            {t("下載日曆檔", "Download calendar file")}
-          </button>
-          <p>
-            {t(
-              "比賽日以全日行程列出。日曆只提供有來源支持且尚未過期的報名截止日期，未列出的期限仍待核實。",
-              "Race days appear as all-day events. Only verified future entry deadlines are included.",
-            )}
-          </p>
-          <p>
-            {t(
-              "下載後需自行匯入；賽期或截止日期如有變更，日曆不會自動同步。",
-              "Import the downloaded file yourself. Changes to race dates or deadlines do not sync automatically.",
-            )}
-          </p>
-          <p role="status">
-            {items.length ? message : t("暫無可加入的日期。", "No dates are available to add.")}
-          </p>
-        </div>
-      </details>
-      <small>
-        {t(
-          "收藏只存於此瀏覽器，清除網站資料後會移除，不會跨裝置同步。",
-          "Saved races stay in this browser. Clearing site data removes them.",
-        )}
-      </small>
+            <p>
+              {t(
+                "下載後需自行匯入；賽期或截止日期如有變更，日曆不會自動同步。",
+                "Import the downloaded file yourself. Changes to race dates or deadlines do not sync automatically.",
+              )}
+            </p>
+            <p role="status">{message}</p>
+          </div>
+        </details>
+      )}
     </div>
   );
 }

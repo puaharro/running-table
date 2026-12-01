@@ -64,8 +64,8 @@ export function OfficialRaceCourse({ race, english }: { race: Race; english: boo
     );
   }
   return (
-    <section id="official-course" className="race-runner-copy">
-      <h2>{t("官方路線及沿途設施", "Official course and facilities")}</h2>
+    <details id="official-course" className="race-official-course">
+      <summary>{t("官方路線及沿途設施", "Official course and facilities")}</summary>
       {groups.map((group) => {
         const { course, logistics } = group;
         const arrangements = [
@@ -135,6 +135,6 @@ export function OfficialRaceCourse({ race, english }: { race: Race; english: boo
           </section>
         );
       })}
-    </section>
+    </details>
   );
 }

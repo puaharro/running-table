@@ -1,13 +1,11 @@
 import { RaceDataText } from "./race-data-text";
-import { language, englishTimestamp, localPath } from "@/lib/english-races";
+import { language, englishTimestamp } from "@/lib/english-races";
+import { isHttpsUrl } from "@/lib/catalog";
 import { englishRaceTerm } from "@/lib/race-terms.en";
 import { Icon } from "./ui";
-import {
-  raceAnnouncementTitles,
-  racePdfFilename,
-  racePdfHref,
-  verifiedStarts,
-} from "@/lib/race-day";
+import { OfficialRaceCourse } from "./official-race-course";
+import { RaceWeather } from "./race-weather";
+import { raceAnnouncementTitles, verifiedStarts } from "@/lib/race-day";
 import { formatTimestamp } from "@/lib/races";
 import type { Race } from "@/lib/types";
 
@@ -37,58 +35,102 @@ export function RaceAnnouncement({ race, english = false }: { race: Race; englis
   );
 }
 
-export function RaceDayInformation({ race, english = false }: { race: Race; english?: boolean }) {
+export function RaceDayInformation({
+  race,
+  initialNow,
+  english = false,
+}: {
+  race: Race;
+  initialNow: string;
+  english?: boolean;
+}) {
   const t = language(english);
   const starts = verifiedStarts(race);
+  const sources = race.sources?.filter((source) => isHttpsUrl(source.url)) ?? [];
+  const maps = sources.filter((source) => source.fields.includes("courseMap"));
+  const transport = sources.filter(
+    (source) => source.fields.includes("transport") && !source.fields.includes("courseMap"),
+  );
+  const location = englishRaceTerm(race.country ?? "香港", english);
   return (
-    <>
-      {!!starts.length && (
-        <ul className="race-start-points">
-          {starts.map(({ venue, names, sources }) => (
-            <li key={englishRaceTerm(venue, english)}>
-              <Icon name="pin" size={20} />
-              <div>
-                <strong>{englishRaceTerm(venue, english)}</strong>
-                {!!names.length && (
-                  <small>
-                    {names
-                      .map((name) => englishRaceTerm(name, english))
-                      .join(english ? " / " : "／")}
-                  </small>
-                )}
-                <div className="race-start-links">
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${englishRaceTerm(venue, english)} 香港`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t(
-                      `在地圖搜尋${venue}（另開分頁）`,
-                      `Find ${englishRaceTerm(venue, true)} on the map (new tab)`,
-                    )}
-                  >
-                    {t("開啟地圖 ↗", "Open map ↗")}
-                  </a>
-                  {sources.map((source) => (
-                    <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer">
-                      <RaceDataText value={source.title} english={english} /> ↗
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+    <div className="race-day-grid" id="race-sources">
+      <div className="race-day-item">
+        <h3>{t("比賽路線圖", "Course map")}</h3>
+        {maps.length ? (
+          <ul className="race-day-sources" role="list">
+            {maps.map((source) => (
+              <li key={source.id} id={"source-" + source.id} tabIndex={-1}>
+                <a href={source.url} target="_blank" rel="noopener noreferrer">
+                  <RaceDataText value={source.title} english={english} /> ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : isHttpsUrl(race.sourceUrl) ? (
+          <a href={race.sourceUrl} target="_blank" rel="noopener noreferrer">
+            {t("到官網查閱路線 ↗", "Check the organiser’s website for the course ↗")}
+          </a>
+        ) : null}
+        <OfficialRaceCourse race={race} english={english} />
+      </div>
+      {race.status === "scheduled" && (race.country ?? "香港") === "香港" && (
+        <RaceWeather
+          date={race.date}
+          endDate={race.endDate}
+          initialNow={initialNow}
+          english={english}
+        />
       )}
-      <p>
-        <RaceDataText value={race.transport} english={english} />
-      </p>
-      <a
-        className="button"
-        href={localPath(racePdfHref(race), english)}
-        download={racePdfFilename(race)}
-      >
-        {t("儲存 PDF", "Download PDF")}
-      </a>
-    </>
+      <div className="race-day-item">
+        <h3>{t("交通及集合安排", "Transport and assembly")}</h3>
+        {!!starts.length && (
+          <ul className="race-start-points">
+            {starts.map(({ venue, names }) => (
+              <li key={venue}>
+                <Icon name="pin" size={20} />
+                <div>
+                  <strong>{englishRaceTerm(venue, english)}</strong>
+                  {!!names.length && (
+                    <small>
+                      {names
+                        .map((name) => englishRaceTerm(name, english))
+                        .join(english ? " / " : "／")}
+                    </small>
+                  )}
+                  <div className="race-start-links">
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${englishRaceTerm(venue, english)} ${location}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t(
+                        `在地圖搜尋${venue}（另開分頁）`,
+                        `Find ${englishRaceTerm(venue, true)} on the map (new tab)`,
+                      )}
+                    >
+                      {t("開啟地圖 ↗", "Open map ↗")}
+                    </a>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {transport.length ? (
+          <ul className="race-day-sources" role="list">
+            {transport.map((source) => (
+              <li key={source.id} id={"source-" + source.id} tabIndex={-1}>
+                <a href={source.url} target="_blank" rel="noopener noreferrer">
+                  <RaceDataText value={source.title} english={english} /> ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : isHttpsUrl(race.sourceUrl) ? (
+          <a href={race.sourceUrl} target="_blank" rel="noopener noreferrer">
+            {t("到官網查閱集合及交通 ↗", "Check the organiser’s travel instructions ↗")}
+          </a>
+        ) : null}
+      </div>
+    </div>
   );
 }
