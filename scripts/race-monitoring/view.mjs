@@ -258,7 +258,21 @@ export function monitoringDetail(content, search, now = Date.now()) {
     );
   }
   const groups = new Map();
+  const blockedGroups = new Map();
   for (const item of rows) {
+    if (todayView && item.row.status === "blocked") {
+      const sources = [
+        ...new Set(
+          item.row.sources
+            .filter(({ status, url }) => status === "blocked" && url)
+            .map(({ url }) => url),
+        ),
+      ].sort();
+      const key = JSON.stringify(sources);
+      if (!blockedGroups.has(key)) blockedGroups.set(key, { sources, items: [] });
+      blockedGroups.get(key).items.push(item);
+      continue;
+    }
     if (!groups.has(item.edition)) groups.set(item.edition, []);
     groups.get(item.edition).push(item);
   }
@@ -296,7 +310,15 @@ export function monitoringDetail(content, search, now = Date.now()) {
     </select></label><label>操作者<input name="actor" required maxlength="120"></label>
     <label>配對原因<input name="reason" required maxlength="2000"></label>
     <button>配對屆次</button> <span role="status"></span></form>`;
-  function renderField({ row, edition, decision: d, publication: p, newEvidence, priority }) {
+  function renderField({
+    row,
+    edition,
+    decision: d,
+    publication: p,
+    newEvidence,
+    priority,
+    showEdition,
+  }) {
     const history = store
       .history(row.key)
       .map(
@@ -305,6 +327,7 @@ export function monitoringDetail(content, search, now = Date.now()) {
       )
       .join("");
     const title = [
+      showEdition ? (editions.get(edition)?.name ?? row.raceName) : "",
       fieldLabel(row),
       row.groupName || row.groupId,
       row.channelName || row.channelId,
@@ -353,7 +376,7 @@ export function monitoringDetail(content, search, now = Date.now()) {
       ${d?.evidence?.public && ["evidence", "listing"].includes(d.action) ? `<form data-monitoring="submit"><input type="hidden" name="key" value="${row.key}"><button>${p?.number ? "查詢 PR 結果" : p?.state === "pending" ? "重試提交" : "提交至內容 PR"}</button> <span role="status"></span></form>` : ""}
       <details><summary>巡查歷史</summary><ul>${history}</ul></details></article>`;
   }
-  const sections = [...groups]
+  const editionSections = [...groups]
     .map(([edition, items]) => {
       const { row } = items[0];
       const official = editions.get(edition);
@@ -363,6 +386,26 @@ export function monitoringDetail(content, search, now = Date.now()) {
       ${items.map(renderField).join("")}</section>`;
     })
     .join("");
+  const blockedCount = [...blockedGroups.values()].reduce(
+    (count, { items }) => count + items.length,
+    0,
+  );
+  const sourceSections = blockedCount
+    ? `<section id="blocked-sources" aria-labelledby="blocked-sources-title">
+    <h2 id="blocked-sources-title">按共同來源分組（${blockedCount} 個受阻欄位）</h2>
+    ${[...blockedGroups.values()]
+      .map(
+        ({ sources, items }) =>
+          `<details class="panel" data-blocked-source-group>
+        <summary>${escape(sources.join("、") || "未有來源網址")}（${items.length} 欄）</summary>
+        ${sources.length ? `<ul>${sources.map((url) => `<li><a href="${escape(url)}" rel="noopener noreferrer" target="_blank">${escape(url)}</a></li>`).join("")}</ul>` : ""}
+        ${items.map((item) => renderField({ ...item, showEdition: true })).join("")}
+      </details>`,
+      )
+      .join("")}
+    </section>`
+    : "";
+  const sections = editionSections + sourceSections;
   const overview =
     race && content.catalog.some((item) => item.id === race)
       ? ` · <a href="/race-detail?race=${encodeURIComponent(race)}">返回本屆總覽</a>`
@@ -374,6 +417,7 @@ export function monitoringDetail(content, search, now = Date.now()) {
       <a href="${href({ view: "all" })}"${active(!todayView && !historyView)}>全部未結</a>
       <a href="${href({ view: "history" })}"${active(historyView)}>巡查歷史</a>
     </nav><nav aria-label="跟進原因">${filters}</nav>
+    ${blockedCount ? `<p><a href="#blocked-sources">跳到受阻來源（${blockedCount} 欄）</a></p>` : ""}
     <details><summary>其他巡查操作</summary>
       <div class="actions"><a href="/race-editor">新增私人賽事</a>
         <a href="/materials#registration-review">報名覆核</a>

@@ -9,6 +9,7 @@ import { EditorialJobs, jobStates } from "./editorial-jobs.mjs";
 import { Workflow, TOPICS, newWorkflowId } from "./workflow.mjs";
 import { escapeHtml as e } from "./handoff.mjs";
 import { shell } from "./views.mjs";
+import { ReviewError } from "../threads/review-store.mjs";
 
 const link = (path, params) => path + "?" + new URLSearchParams(params);
 const client = String.raw`
@@ -74,9 +75,11 @@ const hidden = (name, value) => `<input type="hidden" name="${name}" value="${e(
 const submit = (command, fields, label) =>
   `<form data-command="${command}">${fields}<button>${label}</button></form>`;
 
-function startForm(content, step) {
+function startForm(content, step, raceId) {
   const races = content.catalog.filter((race) => step !== "details" || !race.private);
-  const first = races[0];
+  const scoped = step === "details" && raceId !== null;
+  const first = scoped ? races.find((race) => race.id === raceId) : races[0];
+  if (scoped && !first) throw new ReviewError(400, "請選擇已收錄賽事。");
   const groupOptions = (race) =>
     (race?.groups ?? []).map(({ name }) => `<option value="${e(name)}"></option>`).join("");
   return submit(
@@ -87,7 +90,7 @@ function startForm(content, step) {
         : `<label>賽事<select name="race_id" id="editorial-race" required>${races
             .map(
               (race) =>
-                `<option value="${e(race.id)}" data-year="${race.year ?? Number(race.date.slice(0, 4))}" data-groups="${e(JSON.stringify(race.groups.map(({ name }) => name)))}">${e(race.name)}</option>`,
+                `<option value="${e(race.id)}"${scoped && race === first ? " selected" : ""} data-year="${race.year ?? Number(race.date.slice(0, 4))}" data-groups="${e(JSON.stringify(race.groups.map(({ name }) => name)))}">${e(race.name)}</option>`,
             )
             .join("")}</select></label>` +
           (step === "details"
@@ -95,7 +98,7 @@ function startForm(content, step) {
             : `<label>屆次年份<input name="year" id="editorial-year" type="number" value="${first?.year ?? first?.date.slice(0, 4) ?? ""}" min="1900" max="2200" required></label>
     <label>組別<input name="group" id="editorial-group" list="editorial-groups" maxlength="120" required></label>
     <datalist id="editorial-groups">${groupOptions(first)}</datalist>`)),
-    "開啟工作",
+    step === "details" ? "開啟更新工作" : "開啟工作",
   );
 }
 
@@ -274,14 +277,14 @@ export function renderEditorial(content, token, params) {
     content.mode,
     token,
     Object.hasOwn(editorialSteps, step)
-      ? `<h1>${e(editorialSteps[step])}</h1>${tools[step]}
+      ? `<h1>${step === "details" ? "賽事資料更新工作" : e(editorialSteps[step])}</h1>${tools[step]}
        ${
          step === "review"
            ? `<h2>待人工審核</h2><ul>${reviews(waiting) || "<li>暫時未有待審稿件。</li>"}</ul>
        <h2>已確認網頁稿</h2><ul>${confirmed.map((row) => `<li><a href="/website-copy?id=${e(row.id)}">${e(row.data.title)}</a> · ${row.data.year} ${e(row.data.group)} · <a href="${e(link("/public-selection", { kind: "score", id: row.id }))}">接入公開網站</a></li>`).join("") || "<li>暫時未有已確認五項評分稿。</li>"}</ul>`
            : selected?.step === step
              ? jobPanel(content, selected)
-             : `<section class="panel">${startForm(content, step)}</section>
+             : `<section class="panel">${startForm(content, step, params.get("race"))}</section>
        <h2${step === "scan" ? ' id="scan-work-history"' : ""}>工作紀錄</h2><ul>${work.map(jobLink).join("") || "<li>暫時未有工作。</li>"}</ul><p><a href="/agent-tools">研究助手連線及操作</a></p>`
        }`
       : `<h1>內容管理</h1><section class="actions">${actions}</section><section class="panel"><h2>需要我處理</h2><ul>${needsAction.map(jobLink).join("")}${reviews(waiting) || ""}</ul>${!waiting.length && !needsAction.length ? "<p>暫時未有待辦。</p>" : ""}</section><p><a href="/drafts">評論草稿</a> · <a href="/agent-tools">研究助手</a></p>`,

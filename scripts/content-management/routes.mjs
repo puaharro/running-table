@@ -57,7 +57,7 @@ export async function serveContent({
         token,
         monitoringDetail(content, url.searchParams),
         monitoringScript,
-        "article.panel:target{outline:2px solid #166746;outline-offset:2px;scroll-margin-top:18px}",
+        "article.panel:target{outline:2px solid #166746;outline-offset:2px;scroll-margin-top:18px} [data-blocked-source-group] summary{overflow-wrap:anywhere}",
       ),
     );
     return true;

@@ -12,7 +12,7 @@ export const editorialSteps = {
 export const editorialNavigation = Object.entries(editorialSteps).map(([key, label]) =>
   key === "scan"
     ? { key: "monitoring", label: "賽事待跟進", href: "/race-monitoring" }
-    : { key, label, href: "/editorial?step=" + key },
+    : { key, label, href: key === "details" ? "/races" : "/editorial?step=" + key },
 );
 export const topicKeys = ["course", "supplies", "baggage", "transport", "organization"];
 

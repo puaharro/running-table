@@ -120,6 +120,7 @@ test("three content areas preserve private drafts, pending versions and existing
   const home = await (await fetch(url)).text();
   const menu = home.match(/<nav aria-label="內容管理">(.+?)<\/nav>/)[1];
   assert.match(menu, /<a href="\/race-monitoring">賽事待跟進<\/a>/);
+  assert.match(menu, /<a href="\/races">賽事詳細資料<\/a>/);
   assert.doesNotMatch(menu, /\/editorial\?step=scan/);
   assert.match(home, /<a class="button" href="\/race-monitoring">賽事待跟進<\/a>/);
   const queue = await (await fetch(url + "/race-monitoring")).text();
@@ -134,7 +135,19 @@ test("three content areas preserve private drafts, pending versions and existing
   const history = await (await fetch(url + "/editorial?step=scan")).text();
   assert.match(history, /<h1>新賽事及狀態巡查<\/h1>/);
   assert.match(history, /id="scan-work-history">工作紀錄/);
-  assert.ok((await (await fetch(url + "/races")).text()).includes(raceCatalog[0].name));
+  const races = await (await fetch(url + "/races")).text();
+  assert.match(races, /<a href="\/races" aria-current="page">賽事詳細資料<\/a>/);
+  const edition = raceCatalog[1];
+  const detailPath = "/race-detail?race=" + edition.id;
+  assert.ok(races.includes('href="' + detailPath + '"'));
+  const overview = await (await fetch(url + detailPath)).text();
+  const workPath = "/editorial?step=details&race=" + edition.id;
+  assert.ok(overview.includes('href="' + workPath.replace("&", "&amp;") + '">開啟本屆更新工作'));
+  const workForm = await (await fetch(url + workPath)).text();
+  assert.match(workForm, /<h1>賽事資料更新工作<\/h1>/);
+  assert.ok(workForm.includes('<option value="' + edition.id + '" selected'));
+  assert.match(workForm, /暫時未有工作/);
+  assert.equal((await fetch(url + "/editorial?step=details&race=missing-edition")).status, 400);
   assert.ok(!home.includes('id="import-form"'));
   const token = home.match(/name="import-token" content="([^"]+)"/)[1];
   for (const path of ["/races", "/research", "/drafts", "/compare", "/verification"]) {
@@ -156,6 +169,9 @@ test("three content areas preserve private drafts, pending versions and existing
       },
       body: JSON.stringify(body),
     });
+  const update = await post("/api/content/editorial/start", { step: "details", race_id: edition.id });
+  assert.equal(update.status, 200);
+  assert.equal((await update.json()).race_id, edition.id);
   for (const step of ["details", "research", "assessment", "review"]) {
     const response = await fetch(url + "/editorial?step=" + step);
     assert.equal(response.status, 200);

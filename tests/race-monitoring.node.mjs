@@ -1356,3 +1356,40 @@ test("today preserves a matched field ID and distinguishes closure, review, and 
   );
   assert.match(page(), new RegExp(closed.key));
 });
+
+test("Today groups blocked fields by the same sources without duplicating their evidence or anchors", (t) => {
+  const content = new ContentStore(":memory:", "manual", catalog());
+  t.after(() => content.close());
+  const data = new MonitoringStore(content);
+  const sourceA = { status: "blocked", url: "https://example.test/a", checkedAt: at };
+  const sourceB = { status: "blocked", url: "https://example.test/b", checkedAt: at };
+  const oldEvidence = evidence(250, "尚可查閱嘅證據");
+  const common = { status: "blocked", evidence: [oldEvidence] };
+  const a = fixture({ ...common, field: "price", sources: [sourceA, sourceB] });
+  const b = fixture({
+    ...common,
+    editionId: "another-edition",
+    raceName: "另一屆賽事",
+    field: "status",
+    sources: [sourceB, sourceA],
+  });
+  const c = fixture({ ...common, field: "eligibility", sources: [sourceA] });
+  data.ingest(path("blocked-source-groups"), run([a, b, c]));
+  const page = (query = "") => monitoringDetail(content, new URLSearchParams(query), Date.parse(at));
+  const today = page("reason=blocked");
+  const groups = today.split("data-blocked-source-group>").slice(1);
+  assert.equal(groups.length, 2);
+  assert.match(today, /3 個受阻欄位/);
+  const shared = groups.find((section) => section.includes('id="' + a.key + '"'));
+  assert.ok(shared.includes('id="' + b.key + '"'));
+  assert.doesNotMatch(shared, new RegExp(c.key));
+  assert.match(shared, /另一屆賽事/);
+  assert.match(shared, /尚可查閱嘅證據/);
+  for (const row of [a, b, c]) {
+    assert.equal(today.split('id="' + row.key + '"').length, 2);
+    assert.ok(today.includes("view=all&amp;race=" + row.editionId + "#" + row.key));
+    const scoped = page("view=all&race=" + row.editionId);
+    assert.ok(scoped.includes('id="' + row.key + '"'));
+    assert.doesNotMatch(scoped, /data-blocked-source-group/);
+  }
+});
