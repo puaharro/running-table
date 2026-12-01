@@ -14,6 +14,11 @@
       "id": "run2gather-calendar",
       "url": "https://www.run2gather.com/events",
       "kind": "registration-platform"
+    },
+    {
+      "id": "sportsoho-calendar",
+      "url": "https://www.sportsoho.com/events",
+      "kind": "registration-platform"
     }
   ],
   "registrationParsers": [
@@ -37,6 +42,7 @@
       "渣打香港馬拉松",
       "渣打香港馬拉松主賽事"
     ],
-    "unicef-powerun": ["UNICEF Charity Run HERO RUN PoweRun", "聯合國兒童基金會超能跑"]
+    "unicef-powerun": ["UNICEF Charity Run HERO RUN PoweRun", "聯合國兒童基金會超能跑"],
+    "ymca-125-physical-run": ["YMCA 125周年「幸福傳承」長跑賽暨運動市集"]
   }
 }

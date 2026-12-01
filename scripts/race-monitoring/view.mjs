@@ -103,8 +103,17 @@ document.querySelectorAll('form[data-monitoring]').forEach(form => form.addEvent
 
 export function monitoringDashboard(content) {
   const store = new MonitoringStore(content);
+  const latest = store.latestRun();
+  const scheduled = store.latestRun({ scheduled: true });
   return `<section id="race-monitoring" class="panel"><h2>賽事巡查</h2>
     <p>最近成功同步 ${escape(store.lastSync() ?? "尚未同步")}</p>
+    <p>最近完成定時巡查 ${escape(scheduled?.at ?? "尚無紀錄")}</p>
+    ${
+      latest
+        ? `<p>最近完成${latest.scheduled ? "定時" : "手動"}巡查 ${escape(latest.at)} · 私人紀錄已保存</p>
+    <p>已讀來源 ${latest.read} · 未能讀取 ${latest.unavailable} · 資料差異 ${latest.changes} · 待跟進欄位 ${latest.followUps} · 已連結 PR ${latest.linked} · 提交衝突 ${latest.conflicts} · 其他待人工提交 ${latest.manual}</p>`
+        : ""
+    }
     <form data-monitoring="sync"><button>同步賽事紀錄</button> <span role="status"></span></form>
     <p><a href="/race-monitoring">查看待跟進及巡查歷史</a></p>
     <details><summary>已核對嘅網站部署</summary>

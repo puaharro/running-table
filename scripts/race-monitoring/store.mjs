@@ -120,6 +120,18 @@ export class MonitoringStore {
     return this.db.prepare("SELECT at FROM monitoring_sync WHERE id=1").get()?.at ?? null;
   }
 
+  latestRun({ scheduled = false } = {}) {
+    const entry = this.db
+      .prepare(
+        `SELECT json_extract(payload, '$.summary') AS summary FROM monitoring_events
+       WHERE json_extract(payload, '$.kind')='summary'
+         AND (?=0 OR json_extract(payload, '$.summary.scheduled')=1)
+       ORDER BY json_extract(payload, '$.summary.at') DESC LIMIT 1`,
+      )
+      .get(Number(scheduled));
+    return entry ? JSON.parse(entry.summary) : null;
+  }
+
   decision(key) {
     const entry = this.db.prepare("SELECT payload FROM monitoring_decisions WHERE key=?").get(key);
     return entry ? JSON.parse(entry.payload) : null;
@@ -238,6 +250,17 @@ export class MonitoringStore {
               }),
             );
         }
+      } else if (event?.kind === "summary") {
+        const summary = event.summary;
+        if (
+          !id(summary?.id) ||
+          !iso(summary.at) ||
+          typeof summary.scheduled !== "boolean" ||
+          ["read", "unavailable", "changes", "followUps", "linked", "conflicts", "manual"].some(
+            (field) => !Number.isSafeInteger(summary[field]) || summary[field] < 0,
+          )
+        )
+          fail("私人巡查摘要格式無效");
       } else if (event?.kind === "publication") {
         validateRow(event.row);
         if (

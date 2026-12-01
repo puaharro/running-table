@@ -8,6 +8,7 @@ export async function runMonitoring({
   id,
   select = {},
   scan = scanCatalog,
+  scheduled = false,
 }) {
   const repo = await journal.privateBranch();
   const existing = await journal.api(
@@ -18,7 +19,7 @@ export async function runMonitoring({
   const recent = existingFiles
     .filter(({ path }) => path.endsWith(".run.json") && path !== prefix + ".run.json")
     .at(-1);
-  const previousRuns = existing ? [] : ((await recent?.read())?.payload?.attempts ?? []);
+  const previousRun = existing ? undefined : (await recent?.read())?.payload;
   const run =
     existing ??
     (await journal.putRecord(prefix + ".run.json", {
@@ -26,14 +27,16 @@ export async function runMonitoring({
       payload: await scan(await publication.catalog(await publication.ref("main")), {
         ...select,
         id,
-        previousRuns,
+        previousRun,
       }),
     }));
+  const submissions = existingFiles.filter(({ path }) => path.endsWith(".submitted.json"));
   const submitted = new Set(
-    existingFiles
-      .filter(({ path }) => path.endsWith(".submitted.json"))
-      .map(({ path }) => path.split("/").at(-1).split(".").at(-3)),
+    submissions.map(({ path }) => path.split("/").at(-1).split(".").at(-3)),
   );
+  const publications = [];
+  for (const entry of submissions.filter(({ path }) => path.startsWith(prefix + ".")))
+    publications.push((await entry.read()).result);
   const editions = new Map();
   for (const row of run.payload.rows.filter((row) => row.status === "change")) {
     if (!submitted.has(suggestionId(row)))
@@ -52,6 +55,7 @@ export async function runMonitoring({
         row,
         result,
       });
+      publications.push(result);
     }
   }
   const reconciled = new Set(
@@ -59,7 +63,7 @@ export async function runMonitoring({
       .filter(({ path }) => path.endsWith(".resolved.json"))
       .map(({ path }) => path.split("/").at(-1).split(".").at(-3)),
   );
-  for (const entry of existingFiles.filter(({ path }) => path.endsWith(".submitted.json"))) {
+  for (const entry of submissions) {
     const key = entry.path.split("/").at(-1).split(".").at(-3);
     if (reconciled.has(key)) continue;
     const { row, result } = await entry.read();
@@ -72,5 +76,18 @@ export async function runMonitoring({
         result: outcome,
       });
   }
-  return run;
+  const summary = {
+    id: run.payload.id,
+    at: run.payload.at,
+    scheduled,
+    read: run.payload.attempts.filter((source) => source.status === "read").length,
+    unavailable: run.payload.attempts.filter((source) => source.status !== "read").length,
+    changes: run.payload.rows.filter((row) => row.status === "change").length,
+    followUps: run.payload.rows.filter((row) => !["same", "change"].includes(row.status)).length,
+    linked: new Set(publications.filter((p) => p.state === "linked").map((p) => p.number)).size,
+    conflicts: publications.filter((p) => p.state === "conflict").length,
+    manual: publications.filter((p) => !["linked", "already-current", "conflict"].includes(p.state))
+      .length,
+  };
+  return (await journal.putRecord(prefix + ".summary.json", { kind: "summary", summary })).summary;
 }

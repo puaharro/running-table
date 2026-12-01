@@ -151,6 +151,7 @@ const hosts = new Set([
   ...Object.keys(charityNames),
   "run.unicef.org.hk",
   "www.run2gather.com",
+  "www.sportsoho.com",
   "www.worldvision.org.hk",
   "www.hkmarathon.com",
   "resources.hkmarathon.com",
@@ -277,12 +278,19 @@ export async function readOfficialPage(url, { request = fetch, wait = delay } = 
   const markup = html.replace(/<!--[\s\S]*?-->|<(script|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
   const anchors = [
     ...markup.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi),
-  ].flatMap(([, href, title]) => {
+  ].flatMap(([, href, body]) => {
     if (!URL.canParse(href, url)) return [];
     const link = new URL(href, url);
-    return link.protocol === "https:" && !link.username && !link.password
-      ? [{ url: link.href, title: visibleText(title) }]
-      : [];
+    if (link.protocol !== "https:" || link.username || link.password) return [];
+    const title = visibleText(body);
+    const sportsohoCard =
+      url.hostname === "www.sportsoho.com" &&
+      url.pathname === "/events" &&
+      link.origin === url.origin &&
+      /^\/events\/[0-9a-f-]{36}$/i.test(link.pathname) &&
+      title.startsWith("跑步 ");
+    const cardName = sportsohoCard && body.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/i)?.[1];
+    return [{ url: link.href, title, ...(cardName && { cardName: visibleText(cardName) }) }];
   });
   const links = anchors.map((anchor) => anchor.url);
   const text = visibleText(html);
@@ -636,15 +644,33 @@ export async function readOfficialCourseAsset(value, request = fetch) {
     url.port ||
     url.username ||
     url.password ||
-    !/\.(?:pdf|jpg|jpeg|png|webp)$/i.test(url.pathname)
+    !/\.(?:pdf|jpg|jpeg|png|webp|svg|gpx|kml)$/i.test(url.pathname)
   )
     throw sourceFailure("unsupported", "未支援嘅官方路線圖資產");
   const response = await request(url, { redirect: "error", signal: AbortSignal.timeout(15000) });
   const contentType = response.headers.get("content-type")?.split(";")[0]?.trim();
+  if (!response.ok) {
+    await response.body?.cancel();
+    const kind = {
+      401: "login",
+      403: "blocked",
+      404: "missing",
+      410: "missing",
+      429: "rate-limited",
+    };
+    throw sourceFailure(kind[response.status] ?? "network", "官方圖檔回應 HTTP " + response.status);
+  }
   if (
-    !response.ok ||
     !response.body ||
-    !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(contentType)
+    ![
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/svg+xml",
+      "application/gpx+xml",
+      "application/vnd.google-earth.kml+xml",
+    ].includes(contentType)
   ) {
     await response.body?.cancel();
     throw sourceFailure("unverified", "未能核對官方圖檔版本");

@@ -507,13 +507,34 @@ test("grouped edition submissions append independent fields and keep reviewer ed
   await runMonitoring(options);
   await runMonitoring(options);
   assert.equal(scans, 1);
-  assert.equal(persisted.size, 2);
+  assert.equal(persisted.size, 3);
   assert.equal(pulls.length, 1);
+  const quiet = await runMonitoring({
+    ...options,
+    id: "11",
+    prefix: "race-monitoring/v1/2026-12/11",
+    scheduled: true,
+    scan: async () => ({
+      ...run([], "11", "2026-12-02T00:17:00.000Z").payload,
+      attempts: [
+        { url, status: "read" },
+        { url: url + "/unavailable", status: "blocked" },
+      ],
+    }),
+  });
+  assert.equal(pulls.length, 1);
+  assert.deepEqual(
+    [quiet.scheduled, quiet.read, quiet.unavailable, quiet.changes, quiet.linked, quiet.conflicts],
+    [true, 1, 1, 0, 0, 0],
+  );
   const content = new ContentStore(":memory:", "demo", base);
   try {
-    assert.equal((await new MonitoringStore(content).sync(journal)).imported, 2);
-    assert.equal((await new MonitoringStore(content).sync(journal)).imported, 0);
-    assert.equal(new MonitoringStore(content).publication(item).number, 1);
+    const local = new MonitoringStore(content);
+    assert.ok((await local.sync(journal)).imported >= 5);
+    assert.equal((await local.sync(journal)).imported, 0);
+    assert.equal(local.publication(item).number, 1);
+    assert.deepEqual(local.latestRun({ scheduled: true }), quiet);
+    assert.match(renderRaces(content), /最近完成定時巡查.*2026-12-02/);
   } finally {
     content.close();
   }
@@ -732,4 +753,167 @@ test("the selected official edition page can reschedule all same-day groups and 
   assert.equal(await applyProposal([race], cancellation), "applied");
   assert.equal(race.announcement.kind, "cancelled");
   assert.equal(race.announcement.summary, "虛構取消");
+});
+
+test("group and route fields compare both the edition and linked official notice", async () => {
+  const data = catalog();
+  const race = data[0];
+  const group = race.groups[0];
+  const notice = new URL("/race-updates", url).href;
+  const property = (name, value, unitCode) => ({ "@type": "PropertyValue", name, value, unitCode });
+  const properties = (start, distance) => [
+    {
+      name: race.name,
+      startDate: race.date,
+      location: { name: "Hong Kong" },
+      subEvent: {
+        name: group.name,
+        startDate: group.date,
+        additionalProperty: [
+          property("Start", { name: start }),
+          property("Distance", distance, "km"),
+        ],
+      },
+    },
+  ];
+  let mainEvents = [];
+  const load = async (source) => ({
+    text: "測試官方通告",
+    anchors: source.href === url ? [{ url: notice, title: "重要通知" }] : [],
+    events:
+      source.href === notice
+        ? properties("測試海旁起點", 3)
+        : source.href === url
+          ? mainEvents
+          : [],
+  });
+  const runScan = () => scanCatalog(data, { raceId: id, clock: () => Date.parse(at), load });
+  const fields = (run) =>
+    run.rows.filter((row) => ["distanceKm", "course.start"].includes(row.field));
+  const secondaryOnly = fields(await runScan());
+  assert.equal(secondaryOnly.length, 2);
+  assert.ok(
+    secondaryOnly.every((row) => row.status === "change" && row.evidence[0].url === notice),
+  );
+  mainEvents = properties("測試運動場起點", 4);
+  const conflict = await runScan();
+  for (const row of fields(conflict)) {
+    assert.equal(row.status, "conflict");
+    assert.equal(row.candidate, null);
+    assert.deepEqual(
+      row.evidence.map(({ url }) => url),
+      [url, notice],
+    );
+  }
+  const content = new ContentStore(":memory:", "demo", data);
+  try {
+    new MonitoringStore(content).ingest(path("linked-conflict"), {
+      kind: "run",
+      payload: conflict,
+    });
+    const detail = monitoringDetail(content, new URLSearchParams("reason=conflict"));
+    assert.match(detail, /測試海旁起點/);
+    assert.match(detail, /測試運動場起點/);
+  } finally {
+    content.close();
+  }
+});
+
+test("a PDF at the same URL is rechecked independently before the 14-day window", async () => {
+  const data = catalog();
+  const pdf = "https://resources.hkmarathon.com/test-guide.pdf";
+  let bytes = "first version";
+  let reads = 0;
+  let clock = Date.parse(at);
+  const options = {
+    clock: () => clock,
+    load: async (source) => ({
+      text: "測試官方公告",
+      digest: "unchanged HTML",
+      anchors: source.href === url ? [{ url: pdf, title: "賽事手冊" }] : [],
+    }),
+    loadAsset: async (asset) => {
+      assert.equal(asset, pdf);
+      reads++;
+      return bytes;
+    },
+  };
+  const first = await scanCatalog(data, options);
+  assert.equal(reads, 1);
+  bytes = "replacement version";
+  clock += 86400000;
+  const nextDay = await scanCatalog(data, { ...options, previousRun: first });
+  assert.equal(reads, 1);
+  assert.equal(nextDay.documentChecks.find((check) => check.url === pdf).digest, "first version");
+  clock += 6 * 86400000;
+  const nextWeek = await scanCatalog(data, { ...options, previousRun: nextDay });
+  assert.equal(reads, 2);
+  const updated = nextWeek.rows.find((row) => row.field.startsWith("document."));
+  assert.equal(updated.evidence[0].digest, "replacement version");
+  assert.equal(updated.key, first.rows.find((row) => row.field.startsWith("document.")).key);
+  clock = Date.parse("2027-01-03T04:00:00Z");
+  const nearRace = await scanCatalog(data, { ...options, previousRun: nextWeek });
+  clock += 86400000;
+  const unavailableHome = await scanCatalog(data, {
+    ...options,
+    previousRun: nearRace,
+    load: async () => {
+      throw new OfficialSourceError("blocked", "403");
+    },
+  });
+  assert.equal(reads, 4);
+  assert.equal(
+    unavailableHome.rows.find((row) => row.key === updated.key).evidence[0].digest,
+    bytes,
+  );
+});
+
+test("Sportsoho Hong Kong road cards merge exact dated aliases across sources and retain older candidate IDs", async () => {
+  const sportsoho = "https://www.sportsoho.com/events";
+  const federation = "https://www.hkaaa.com/en/template.php?menu_refid=72&refid=98";
+  const card = (name, date) =>
+    `<a href="/events/01a21c03-d0bc-7052-be33-f4fac0b65a02"><div>跑步</div><h3>${name}</h3><span>${date} 上午8:15</span><span>香港科學園</span></a>`;
+  const html =
+    card("測試平路慈善馬拉松 2027", "2027/1/31") +
+    card("測試越野馬拉松 2027", "2027/1/31") +
+    card("測試平路慈善馬拉松 2027", "2027/2/31");
+  const first = await scanCatalog([], {
+    source: federation,
+    clock: () => Date.parse(at),
+    load: async () => ({
+      text: "官方賽事日曆",
+      tableRows: [["31 Jan 2027 (Sun)", "測試平路慈善馬拉松 2027"]],
+    }),
+  });
+  const [old] = first.rows;
+  assert.ok(old.candidateEdition);
+  const options = {
+    clock: () => Date.parse(at),
+    load: async (source) => {
+      if (source.href === federation)
+        return {
+          text: "官方賽事日曆",
+          tableRows: [["31 Jan 2027 (Sun)", "測試平路慈善馬拉松 2027"]],
+        };
+      if (source.href === sportsoho)
+        return readOfficialPage(source, {
+          request: async () => new Response(html, { headers: { "content-type": "text/html" } }),
+        });
+      return { text: "其他測試來源" };
+    },
+  };
+  const merged = await scanCatalog([], { ...options, previousRun: first });
+  assert.equal(merged.rows.length, 1);
+  assert.equal(merged.rows[0].key, old.key);
+  assert.equal(merged.rows[0].status, "unverified");
+  assert.deepEqual(
+    merged.rows[0].sources.map(({ url }) => url),
+    [federation, sportsoho],
+  );
+  const missingFederation = await scanCatalog([], {
+    ...options,
+    source: sportsoho,
+    previousRun: merged,
+  });
+  assert.equal(missingFederation.rows[0].key, old.key);
 });

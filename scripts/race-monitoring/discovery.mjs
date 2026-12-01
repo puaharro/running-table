@@ -3,7 +3,7 @@ import { publicHash } from "../../src/lib/cms-runtime-schema.mjs";
 
 const road =
   /(?:road race|road run|marathon|half marathon|\b(?:5|10)\s*k(?:m)?\b|路跑|馬拉松|半馬|長跑|公里跑)/i;
-const other = /(?:virtual|trail|cycling|triathlon|越野|虛擬|單車|三項鐵人)/i;
+const other = /(?:virtual|trail|cycling|triathlon|越野|虛擬|線上|山徑|山野|四徑|單車|三項鐵人)/i;
 const yearToken = /(?<!\d)(20\d{2})(?!\d)/g;
 export const normalizedRaceName = (name) =>
   String(name ?? "")
@@ -77,70 +77,158 @@ function federationEvents(page) {
   });
 }
 
-export function discoverEvents(catalog, page, today) {
-  if (!page.text) return [];
-  const url = page.finalUrl ?? page.url;
-  return [...(page.events ?? []), ...federationEvents(page)].flatMap((node) => {
-    const names = eventNames(node);
-    const date = typeof node.startDate === "string" ? node.startDate.slice(0, 10) : "";
+function sportsohoEvents(page) {
+  const listing = "https://www.sportsoho.com/events";
+  if (page.url !== listing || (page.finalUrl ?? page.url) !== listing) return [];
+  return (page.anchors ?? []).flatMap(({ title, cardName }) => {
+    const date = /\b(20\d{2})\/(\d{1,2})\/(\d{1,2})\s+(?:上午|下午)/.exec(title);
     if (
-      !names.length ||
-      !names.some((name) => road.test(name)) ||
-      names.some((name) => other.test(name)) ||
-      !locationIsHongKong(node) ||
-      !validDate(date) ||
-      date < today
-    )
-      return [];
-    const aliases = names.map(normalizedRaceName);
-    const matching = catalog.filter((race) =>
-      [
-        race.name,
-        race.englishName,
-        ...(config.aliases[race.id.replace(/-20\d{2}$/, "")] ?? []),
-      ].some((name) => !!name && aliases.includes(normalizedRaceName(name))),
-    );
-    const year = Number(date.slice(0, 4));
-    if (
-      matching.some(
-        (race) =>
-          (race.date === date || race.date.startsWith(String(year))) &&
-          (host(race.sourceUrl) === host(url) || race.date === date),
+      !cardName ||
+      !date ||
+      !/香港|Hong Kong|科學園|西沙\s*GO PARK|啟德|烏溪沙|粉錦|中環|將軍澳|屯門|元朗|沙田|大埔/i.test(
+        title.slice(date.index + date[0].length),
       )
     )
       return [];
-    const identity =
-      matching.length === 1
-        ? matching[0].id.replace(/-20\d{2}$/, "")
-        : publicHash([host(url), aliases.sort()[0]]).slice(0, 24);
+    const [, year, month, day] = date;
     return [
       {
-        editionId: "candidate-" + identity + "-" + year,
-        seriesId: identity,
-        candidateEdition: true,
-        year,
-        raceName: names[0],
-        groupId: null,
-        groupName: "",
-        channelId: null,
-        channelName: "",
-        field: "date",
-        previous: null,
-        candidate: date,
-        status: "unverified",
-        evidence: [
-          {
-            url,
-            quote: (names[0] + " · " + date).slice(0, 250),
-            value: date,
-            checkedAt: page.checkedAt,
-            digest: page.digest,
-          },
-        ],
-        sources: [{ url: page.url, status: "read", checkedAt: page.checkedAt }],
+        name: cardName,
+        startDate: [year, month.padStart(2, "0"), day.padStart(2, "0")].join("-"),
+        location: { name: "Hong Kong" },
       },
     ];
   });
+}
+
+export function discoverEvents(catalog, page, today) {
+  if (!page.text) return [];
+  const url = page.finalUrl ?? page.url;
+  return [...(page.events ?? []), ...federationEvents(page), ...sportsohoEvents(page)].flatMap(
+    (node) => {
+      const names = eventNames(node);
+      const date = typeof node.startDate === "string" ? node.startDate.slice(0, 10) : "";
+      if (
+        !names.length ||
+        !names.some(
+          (name) =>
+            road.test(name) ||
+            (page.url === "https://www.sportsoho.com/events" && /慈善跑|飛步跑/.test(name)),
+        ) ||
+        names.some((name) => other.test(name)) ||
+        !locationIsHongKong(node) ||
+        !validDate(date) ||
+        date < today
+      )
+        return [];
+      const aliases = names.map(normalizedRaceName);
+      const matching = catalog.filter((race) =>
+        [
+          race.name,
+          race.englishName,
+          ...(config.aliases[race.id.replace(/-20\d{2}$/, "")] ?? []),
+        ].some((name) => !!name && aliases.includes(normalizedRaceName(name))),
+      );
+      const year = Number(date.slice(0, 4));
+      if (
+        matching.some(
+          (race) =>
+            (race.date === date || race.date.startsWith(String(year))) &&
+            (host(race.sourceUrl) === host(url) || race.date === date),
+        )
+      )
+        return [];
+      const series = [...new Set(matching.map((race) => race.id.replace(/-20\d{2}$/, "")))];
+      const identity =
+        series.length === 1
+          ? series[0]
+          : publicHash([host(url), [...aliases].sort()[0]]).slice(0, 24);
+      return [
+        {
+          editionId: "candidate-" + identity + "-" + year,
+          seriesId: identity,
+          candidateEdition: true,
+          year,
+          raceName: names[0],
+          aliases,
+          groupId: null,
+          groupName: "",
+          channelId: null,
+          channelName: "",
+          field: "date",
+          previous: null,
+          candidate: date,
+          status: "unverified",
+          evidence: [
+            {
+              url,
+              quote: (names[0] + " · " + date).slice(0, 250),
+              value: date,
+              checkedAt: page.checkedAt,
+              digest: page.digest,
+            },
+          ],
+          sources: [{ url: page.url, status: "read", checkedAt: page.checkedAt }],
+        },
+      ];
+    },
+  );
+}
+
+function candidateEntry(row) {
+  return {
+    editionId: row.editionId,
+    seriesId: row.seriesId,
+    date: row.candidate,
+    aliases: row.aliases ?? [normalizedRaceName(row.raceName)],
+  };
+}
+
+export function mergeDiscoveredEditions(candidates, previousRun, today) {
+  const earlier =
+    previousRun?.discoveryIndex ??
+    (previousRun?.rows ?? []).filter((row) => row.candidateEdition).map(candidateEntry);
+  const index = new Map(
+    earlier.filter(({ date }) => date >= today).map((row) => [row.editionId, row]),
+  );
+  const rows = new Map();
+  for (const row of candidates) {
+    const entry = candidateEntry(row);
+    const matches = [...index.values()].filter(
+      (other) =>
+        other.date === entry.date &&
+        entry.aliases.some((name) => name.length >= 4 && other.aliases.includes(name)),
+    );
+    const identity = index.get(entry.editionId) ?? (matches.length === 1 ? matches[0] : entry);
+    const merged = rows.get(identity.editionId);
+    const aliases = [...new Set([...identity.aliases, ...entry.aliases])].slice(0, 16);
+    index.set(identity.editionId, { ...identity, date: merged?.candidate ?? entry.date, aliases });
+    if (!merged) {
+      rows.set(identity.editionId, {
+        ...row,
+        editionId: identity.editionId,
+        seriesId: identity.seriesId,
+        aliases,
+      });
+      continue;
+    }
+    merged.aliases = aliases;
+    merged.evidence = [
+      ...new Map(
+        [...merged.evidence, ...row.evidence].map((proof) => [
+          JSON.stringify([proof.url, proof.value]),
+          proof,
+        ]),
+      ).values(),
+    ].slice(0, 20);
+    merged.sources = [
+      ...new Map(
+        [...merged.sources, ...row.sources].map((source) => [source.url, source]),
+      ).values(),
+    ].slice(0, 20);
+    if (merged.candidate !== row.candidate) merged.status = "conflict";
+  }
+  return { rows: [...rows.values()], index: [...index.values()] };
 }
 
 const notice =
