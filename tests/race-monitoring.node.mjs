@@ -507,13 +507,34 @@ test("grouped edition submissions append independent fields and keep reviewer ed
   await runMonitoring(options);
   await runMonitoring(options);
   assert.equal(scans, 1);
-  assert.equal(persisted.size, 2);
+  assert.equal(persisted.size, 3);
   assert.equal(pulls.length, 1);
+  const quiet = await runMonitoring({
+    ...options,
+    id: "11",
+    prefix: "race-monitoring/v1/2026-12/11",
+    scheduled: true,
+    scan: async () => ({
+      ...run([], "11", "2026-12-02T00:17:00.000Z").payload,
+      attempts: [
+        { url, status: "read" },
+        { url: url + "/unavailable", status: "blocked" },
+      ],
+    }),
+  });
+  assert.equal(pulls.length, 1);
+  assert.deepEqual(
+    [quiet.scheduled, quiet.read, quiet.unavailable, quiet.changes, quiet.linked, quiet.conflicts],
+    [true, 1, 1, 0, 0, 0],
+  );
   const content = new ContentStore(":memory:", "demo", base);
   try {
-    assert.equal((await new MonitoringStore(content).sync(journal)).imported, 2);
-    assert.equal((await new MonitoringStore(content).sync(journal)).imported, 0);
-    assert.equal(new MonitoringStore(content).publication(item).number, 1);
+    const local = new MonitoringStore(content);
+    assert.ok((await local.sync(journal)).imported >= 5);
+    assert.equal((await local.sync(journal)).imported, 0);
+    assert.equal(local.publication(item).number, 1);
+    assert.deepEqual(local.latestRun({ scheduled: true }), quiet);
+    assert.match(renderRaces(content), /最近完成定時巡查.*2026-12-02/);
   } finally {
     content.close();
   }
@@ -732,4 +753,302 @@ test("the selected official edition page can reschedule all same-day groups and 
   assert.equal(await applyProposal([race], cancellation), "applied");
   assert.equal(race.announcement.kind, "cancelled");
   assert.equal(race.announcement.summary, "虛構取消");
+});
+
+test("group and route fields compare both the edition and linked official notice", async () => {
+  const data = catalog();
+  const race = data[0];
+  const group = race.groups[0];
+  const notice = new URL("/race-updates", url).href;
+  const property = (name, value, unitCode) => ({ "@type": "PropertyValue", name, value, unitCode });
+  const properties = (start, distance) => [
+    {
+      name: race.name,
+      startDate: race.date,
+      location: { name: "Hong Kong" },
+      subEvent: {
+        name: group.name,
+        startDate: group.date,
+        additionalProperty: [
+          property("Start", { name: start }),
+          property("Distance", distance, "km"),
+        ],
+      },
+    },
+  ];
+  let mainEvents = [];
+  const load = async (source) => ({
+    text: "測試官方通告",
+    anchors: source.href === url ? [{ url: notice, title: "重要通知" }] : [],
+    events:
+      source.href === notice
+        ? properties("測試海旁起點", 3)
+        : source.href === url
+          ? mainEvents
+          : [],
+  });
+  const runScan = () => scanCatalog(data, { raceId: id, clock: () => Date.parse(at), load });
+  const fields = (run) =>
+    run.rows.filter((row) => ["distanceKm", "course.start"].includes(row.field));
+  const secondaryOnly = fields(await runScan());
+  assert.equal(secondaryOnly.length, 2);
+  assert.ok(
+    secondaryOnly.every((row) => row.status === "change" && row.evidence[0].url === notice),
+  );
+  mainEvents = properties("測試運動場起點", 4);
+  const conflict = await runScan();
+  for (const row of fields(conflict)) {
+    assert.equal(row.status, "conflict");
+    assert.equal(row.candidate, null);
+    assert.deepEqual(
+      row.evidence.map(({ url }) => url),
+      [url, notice],
+    );
+  }
+  const content = new ContentStore(":memory:", "demo", data);
+  try {
+    new MonitoringStore(content).ingest(path("linked-conflict"), {
+      kind: "run",
+      payload: conflict,
+    });
+    const detail = monitoringDetail(content, new URLSearchParams("reason=conflict"));
+    assert.match(detail, /測試海旁起點/);
+    assert.match(detail, /測試運動場起點/);
+  } finally {
+    content.close();
+  }
+});
+
+test("a PDF at the same URL is rechecked independently before the 14-day window", async () => {
+  const data = catalog();
+  const pdf = "https://resources.hkmarathon.com/test-guide.pdf";
+  let bytes = "first version";
+  let reads = 0;
+  let clock = Date.parse(at);
+  const options = {
+    clock: () => clock,
+    load: async (source) => ({
+      text: "測試官方公告",
+      digest: "unchanged HTML",
+      anchors: source.href === url ? [{ url: pdf, title: "賽事手冊" }] : [],
+    }),
+    loadAsset: async (asset) => {
+      assert.equal(asset, pdf);
+      reads++;
+      return bytes;
+    },
+  };
+  const first = await scanCatalog(data, options);
+  assert.equal(reads, 1);
+  bytes = "replacement version";
+  clock += 86400000;
+  const nextDay = await scanCatalog(data, { ...options, previousRun: first });
+  assert.equal(reads, 1);
+  assert.equal(nextDay.documentChecks.find((check) => check.url === pdf).digest, "first version");
+  clock += 6 * 86400000;
+  const nextWeek = await scanCatalog(data, { ...options, previousRun: nextDay });
+  assert.equal(reads, 2);
+  const updated = nextWeek.rows.find((row) => row.field.startsWith("document."));
+  assert.equal(updated.evidence[0].digest, "replacement version");
+  assert.equal(updated.priorDigest, "first version");
+  assert.equal(updated.key, first.rows.find((row) => row.field.startsWith("document.")).key);
+  const content = new ContentStore(":memory:", "demo", data);
+  try {
+    const monitor = new MonitoringStore(content);
+    monitor.ingest(path("old-document"), { kind: "run", payload: first });
+    monitor.ingest(path("new-document"), { kind: "run", payload: nextWeek });
+    assert.match(monitoringDetail(content, new URLSearchParams()), /同一網址附件版本已更新/);
+  } finally {
+    content.close();
+  }
+  clock = Date.parse("2027-01-03T04:00:00Z");
+  const nearRace = await scanCatalog(data, { ...options, previousRun: nextWeek });
+  clock += 86400000;
+  const unavailableHome = await scanCatalog(data, {
+    ...options,
+    previousRun: nearRace,
+    load: async () => {
+      throw new OfficialSourceError("blocked", "403");
+    },
+  });
+  assert.equal(reads, 4);
+  assert.equal(
+    unavailableHome.rows.find((row) => row.key === updated.key).evidence[0].digest,
+    bytes,
+  );
+});
+
+test("Sportsoho Hong Kong road cards merge exact dated aliases across sources and retain older candidate IDs", async () => {
+  const sportsoho = "https://www.sportsoho.com/events";
+  const federation = "https://www.hkaaa.com/en/template.php?menu_refid=72&refid=98";
+  const card = (name, date) =>
+    `<a href="/events/01a21c03-d0bc-7052-be33-f4fac0b65a02"><div>跑步</div><h3>${name}</h3><span>${date} 上午8:15</span><span>香港科學園</span></a>`;
+  const html =
+    card("測試平路慈善馬拉松 2027", "2027/1/31") +
+    card("測試越野馬拉松 2027", "2027/1/31") +
+    card("測試平路慈善馬拉松 2027", "2027/2/31");
+  const first = await scanCatalog([], {
+    source: federation,
+    clock: () => Date.parse(at),
+    load: async () => ({
+      text: "官方賽事日曆",
+      tableRows: [["31 Jan 2027 (Sun)", "測試平路慈善馬拉松 2027"]],
+    }),
+  });
+  const [old] = first.rows;
+  assert.ok(old.candidateEdition);
+  const options = {
+    clock: () => Date.parse(at),
+    load: async (source) => {
+      if (source.href === federation)
+        return {
+          text: "官方賽事日曆",
+          tableRows: [["31 Jan 2027 (Sun)", "測試平路慈善馬拉松 2027"]],
+        };
+      if (source.href === sportsoho)
+        return readOfficialPage(source, {
+          request: async () => new Response(html, { headers: { "content-type": "text/html" } }),
+        });
+      return { text: "其他測試來源" };
+    },
+  };
+  const merged = await scanCatalog([], { ...options, previousRun: first });
+  assert.equal(merged.rows.length, 1);
+  assert.equal(merged.rows[0].key, old.key);
+  assert.equal(merged.rows[0].status, "unverified");
+  assert.deepEqual(
+    merged.rows[0].sources.map(({ url }) => url),
+    [federation, sportsoho],
+  );
+  const missingFederation = await scanCatalog([], {
+    ...options,
+    source: sportsoho,
+    previousRun: merged,
+  });
+  assert.equal(missingFederation.rows[0].key, old.key);
+});
+
+test("scheduled sources defer persistent errors and quiet channels while keeping official discovery", async () => {
+  const { shouldCheck, steadyRegistration } = await import("../scripts/race-monitoring/efficiency.mjs");
+  const day = 86400000;
+  const start = Date.parse(at);
+  const state = { checkedAt: at, status: "blocked", failures: 2 };
+  assert.equal(shouldCheck(state, { now: start + day, scheduled: true }), false);
+  assert.equal(shouldCheck(state, { now: start + 3 * day, scheduled: true, critical: true }), true);
+  assert.equal(shouldCheck({ ...state, status: "login" }, { now: start + 14 * day, scheduled: true }), false);
+  assert.equal(shouldCheck({ ...state, status: "login" }, { now: start, scheduled: false }), true);
+  assert.equal(shouldCheck({ ...state, retryAt: start + day }, { now: start, scheduled: false }), false);
+  assert.equal(steadyRegistration({ status: "closed", deadline: new Date(start + day).toISOString() }, start), false);
+
+  const data = catalog();
+  const [race] = data;
+  race.id = "fixture-efficiency-2027";
+  const quiet = "https://www.run2gather.com/fixture-closed";
+  race.groups[0].channels = [{ id: "quiet", name: "Closed", type: "public", status: "closed", registrationUrl: quiet }];
+  const requested = [];
+  const options = {
+    scheduled: true, clock: () => start,
+    load: async (source, metric) => {
+      metric.onRequest();
+      requested.push(source.href);
+      return { text: "測試公告" };
+    },
+  };
+  const initial = await scanCatalog(data, options);
+  assert.ok(requested.includes(quiet));
+  requested.length = 0;
+  const next = await scanCatalog(data, { ...options, previousRun: initial, clock: () => start + day });
+  assert.ok(!requested.includes(quiet));
+  assert.ok(requested.includes(race.sourceUrl));
+  assert.ok(requested.includes("https://www.sportsoho.com/events"));
+  assert.ok(next.efficiency.deferred >= 1);
+  assert.equal(next.efficiency.requests, requested.length);
+  assert.ok(!next.attempts.some((attempt) => attempt.url === quiet));
+  const nearRace = Date.parse(race.date) - 7 * day;
+  requested.length = 0;
+  await scanCatalog(data, { ...options, previousRun: initial, clock: () => nearRace });
+  assert.ok(requested.includes(quiet));
+});
+
+test("validated HTML and unchanged attachment responses reuse the right representation", async () => {
+  const { readOfficialCourseAsset } = await import("../scripts/content-management/registration-sources.mjs");
+  const page = await readOfficialPage(new URL(url), {
+    request: async () => new Response("<p>測試公告</p>", { headers: { "content-type": "text/html", etag: '"html-1"' } }),
+  });
+  const house = await readOfficialPage(new URL(url), {
+    cached: page,
+    request: async (_source, options) => {
+      assert.equal(options.headers["If-None-Match"], '"html-1"');
+      return new Response(null, { status: 304 });
+    },
+  });
+  assert.equal(house.reused, "not-modified");
+  assert.equal(house.text, page.text);
+  const repeated = await readOfficialPage(new URL(url), {
+    cached: page,
+    request: async () => new Response("<p>測試公告</p>", { headers: { "content-type": "text/html" } }),
+  });
+  assert.equal(repeated.reused, "same-content");
+
+  const pdf = "https://resources.hkmarathon.com/efficiency-test.pdf";
+  let totalBytes = 0;
+  const first = await readOfficialCourseAsset(pdf, async () =>
+    new Response("test file one", { headers: { "content-type": "application/pdf", etag: '"pdf-1"' } }),
+    { withMetadata: true, onBytes: (amount) => { totalBytes += amount; } },
+  );
+  assert.ok(totalBytes > 0);
+  const actual = await readOfficialCourseAsset(pdf, async (_source, options) => {
+    assert.equal(options.headers["If-None-Match"], '"pdf-1"');
+    return new Response("test file two", { headers: { "content-type": "application/pdf", etag: '"pdf-2"' } });
+  }, { withMetadata: true, cached: first });
+  assert.notEqual(actual.digest, first.digest);
+  const reused = await readOfficialCourseAsset(pdf, async () => new Response(null, { status: 304 }),
+    { cached: actual, withMetadata: true, onBytes: () => assert.fail("304 has no body to download") });
+  assert.equal(reused.digest, actual.digest);
+  assert.equal(reused.reused, "not-modified");
+});
+
+test("private sync resumes and sees an insertion into an older month without re-reading unchanged months", async () => {
+  const { GitHubMonitor } = await import("../scripts/race-monitoring/github.mjs");
+  const repo = "fixture/private";
+  const oldMonth = "2026-11";
+  const newMonth = "2026-12";
+  const sha = (letter) => letter.repeat(40);
+  const requests = [];
+  let oldSha = sha("a");
+  let interrupt = true;
+  const connection = new GitHubMonitor(repo, "test", async (value) => {
+    const pathname = new URL(value).pathname.replace("/repos/" + repo, "");
+    requests.push(pathname);
+    if (!pathname) return Response.json({ private: true, default_branch: "main" });
+    if (pathname === "/git/ref/heads/main") return Response.json({ object: { sha: sha("e") } });
+    if (pathname === "/contents/race-monitoring/v1")
+      return Response.json([
+        { type: "dir", name: oldMonth, sha: oldSha },
+        { type: "dir", name: newMonth, sha: sha("b") },
+      ]);
+    if (pathname.startsWith("/git/trees/"))
+      return Response.json({ tree: [{ type: "blob", path: "first.run.json" },
+        ...(pathname.endsWith(sha("c")) ? [{ type: "blob", path: "late.run.json" }] : [])] });
+    if (pathname.endsWith("late.run.json") && interrupt) return new Response(null, { status: 500 });
+    return Response.json(run([], "42"));
+  });
+  const content = new ContentStore(":memory:", "demo", catalog());
+  try {
+    const monitor = new MonitoringStore(content);
+    assert.equal((await monitor.sync(connection)).imported, 2);
+    requests.length = 0;
+    assert.equal((await monitor.sync(connection)).imported, 0);
+    assert.ok(!requests.some((p) => p.startsWith("/git/trees/")));
+    oldSha = sha("c");
+    await assert.rejects(monitor.sync(connection), /HTTP 500/);
+    interrupt = false;
+    requests.length = 0;
+    assert.equal((await monitor.sync(connection)).imported, 1);
+    assert.ok(requests.includes("/git/trees/" + sha("c")));
+    assert.ok(!requests.includes("/git/trees/" + sha("b")));
+    assert.ok(!requests.some((p) => p.endsWith("first.run.json")));
+  } finally {
+    content.close();
+  }
 });

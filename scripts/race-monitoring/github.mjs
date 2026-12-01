@@ -9,9 +9,11 @@ export class GitHubMonitor {
     if (!repositoryPattern.test(repo ?? "") || !token)
       throw new Error("請設定巡查 GitHub repo 同授權");
     Object.assign(this, { repo, token, request });
+    this.requests = 0;
   }
 
   async api(path, { method = "GET", body, missing = false, raw = false } = {}) {
+    this.requests++;
     const response = await this.request("https://api.github.com/repos/" + this.repo + path, {
       method,
       redirect: "error",
@@ -61,6 +63,33 @@ export class GitHubMonitor {
         read: () => this.api("/contents/" + path + "?ref=" + head, { raw: true }),
       }))
       .sort((a, b) => a.path.localeCompare(b.path));
+  }
+
+  async incrementalRecords(checkpoints) {
+    const branch = await this.privateBranch();
+    const head = await this.ref(branch);
+    const contents = "/contents/" + recordPrefix;
+    const repository = this.repo.toLowerCase();
+    const months = (await this.api(contents.slice(0, -1) + "?ref=" + head, { missing: true })) ?? [];
+    if (!Array.isArray(months) || months.length >= 1000)
+      throw new Error("私人巡查月份索引不完整");
+    const files = [];
+    const completedMonths = [];
+    for (const entry of months) {
+      if (entry.type !== "dir" || !/^\d{4}-\d{2}$/.test(entry.name) || !shaPattern.test(entry.sha))
+        continue;
+      if (checkpoints.get(entry.name) === entry.sha) continue;
+      const tree = await this.api("/git/trees/" + entry.sha);
+      if (tree.truncated) throw new Error("私人巡查月份索引不完整");
+      const month = entry.name;
+      for (const file of tree.tree) {
+        if (file.type !== "blob" || !/^[-\w.]+\.json$/.test(file.path)) continue;
+        const path = recordPrefix + month + "/" + file.path;
+        files.push({ path, read: () => this.api("/contents/" + path + "?ref=" + head, { raw: true }) });
+      }
+      completedMonths.push({ month, sha: entry.sha });
+    }
+    return { files: files.sort((a, b) => a.path.localeCompare(b.path)), completedMonths, repository };
   }
 
   async putRecord(path, value) {

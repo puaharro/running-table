@@ -103,8 +103,23 @@ document.querySelectorAll('form[data-monitoring]').forEach(form => form.addEvent
 
 export function monitoringDashboard(content) {
   const store = new MonitoringStore(content);
+  const latest = store.latestRun();
+  const scheduled = store.latestRun({ scheduled: true });
+  const efficiency = latest?.efficiency;
+  const costs = efficiency ? store.sourceCosts(latest.id)
+    .sort((a, b) => b.bytes - a.bytes || b.requests - a.requests).slice(0, 10) : [];
   return `<section id="race-monitoring" class="panel"><h2>賽事巡查</h2>
     <p>最近成功同步 ${escape(store.lastSync() ?? "尚未同步")}</p>
+    <p>最近完成定時巡查 ${escape(scheduled?.at ?? "尚無紀錄")}</p>
+    ${
+      latest
+        ? `<p>最近完成${latest.scheduled ? "定時" : "手動"}巡查 ${escape(latest.at)} · 私人紀錄已保存</p>
+    <p>已讀來源 ${latest.read} · 未能讀取 ${latest.unavailable} · 資料差異 ${latest.changes} · 待跟進欄位 ${latest.followUps} · 已連結 PR ${latest.linked} · 提交衝突 ${latest.conflicts} · 其他待人工提交 ${latest.manual}</p>`
+        : ""
+    }
+    ${efficiency ? `<p>耗時 ${escape(efficiency.durationMs)} ms · 官方請求 ${escape(efficiency.requests ?? 0)} · 下載 ${escape(efficiency.bytes ?? 0)} bytes · 重用 ${escape(efficiency.reused ?? 0)} · 延後 ${escape(efficiency.deferred ?? 0)} · GitHub API ${escape(efficiency.githubRequests)}</p>` : ""}
+    ${costs.length ? `<details><summary>下載量最高嘅來源</summary><ul>${costs.map((cost) =>
+      `<li>${escape(cost.url)} · ${escape(cost.requests)} 次請求 · ${escape(cost.bytes)} bytes · 最近發現 ${escape(cost.lastChangeAt ?? "未記錄")}</li>`).join("")}</ul></details>` : ""}
     <form data-monitoring="sync"><button>同步賽事紀錄</button> <span role="status"></span></form>
     <p><a href="/race-monitoring">查看待跟進及巡查歷史</a></p>
     <details><summary>已核對嘅網站部署</summary>
@@ -199,7 +214,7 @@ export function monitoringDetail(content, search) {
         .history(row.key)
         .map(
           ({ at, row: old, result }) =>
-            `<li>${escape(at ?? result?.merge ?? "")} · ${escape(labels[old.status] ?? old.status)} · ${escape(valueText(old.candidate))}${result ? " · " + escape(publicationLabels[result.state] ?? result.state) : ""}</li>`,
+            `<li>${escape(at ?? result?.merge ?? "")} · ${escape(labels[old.status] ?? old.status)} · ${escape(valueText(old.candidate))}${old.field.startsWith("document.") && old.evidence[0]?.digest ? " · 檔案版本 " + escape(old.evidence[0].digest.slice(0, 12)) : ""}${result ? " · " + escape(publicationLabels[result.state] ?? result.state) : ""}</li>`,
         )
         .join("");
       return `<article class="panel" id="${row.key}">
@@ -207,6 +222,7 @@ export function monitoringDetail(content, search) {
       <p>${escape(labels[row.status])} · ${escape(row.routeVersion ?? "")}</p>
       <dl><dt>上次核實值及日期</dt><dd>${escape(valueText((row.previousVerified ?? row.lastVerified)?.value))} · ${escape((row.previousVerified ?? row.lastVerified)?.at)}</dd>
       <dt>目錄現值</dt><dd>${escape(valueText(row.previous))}</dd><dt>今次候選</dt><dd>${escape(valueText(row.candidate))}</dd></dl>
+      ${row.field.startsWith("document.") && row.evidence[0]?.digest ? `<p>${typeof row.priorDigest === "string" ? "同一網址附件版本已更新 · " + escape(row.priorDigest.slice(0, 12)) + " → " : "文件版本 "}${escape(row.evidence[0].digest.slice(0, 12))}</p>` : ""}
       <ul>${row.sources
         .filter((s) => s.url)
         .map(

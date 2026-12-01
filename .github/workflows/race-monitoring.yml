@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: main
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -44,7 +44,25 @@ jobs:
           RACE_YEAR: ${{ inputs.year }}
           RACE_GROUP: ${{ inputs.group }}
           RACE_SOURCE: ${{ inputs.source }}
-        run: node scripts/race-monitoring/run.mjs --preview --race="$RACE_ID" --year="$RACE_YEAR" --group="$RACE_GROUP" --source="$RACE_SOURCE"
+        run: |
+          printf '## 唯讀預覽\n\n版本 `%s`。逐欄結果見此步驟日誌。\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/race-monitoring/run.mjs --preview --race="$RACE_ID" --year="$RACE_YEAR" --group="$RACE_GROUP" --source="$RACE_SOURCE"
+  report-skipped-write:
+    if: >-
+      (github.event_name == 'schedule' || !inputs.preview) &&
+      (github.ref != 'refs/heads/main' || vars.RACE_MONITOR_WRITES_ENABLED != 'true')
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Explain why the write run was skipped
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            reason='正式執行只限 `main`。可以喺所選分支執行唯讀預覽。'
+          else
+            reason='正式寫入開關未開啟。'
+          fi
+          printf '## 已跳過正式巡查\n\n%s\n' "$reason" >> "$GITHUB_STEP_SUMMARY"
   monitor:
     permissions:
       contents: read

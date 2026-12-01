@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { appendFileSync } from "node:fs";
 import { raceCatalog } from "../content-management/store.mjs";
 import { preview, scanCatalog } from "./scan.mjs";
 import { GitHubMonitor, recordPrefix } from "./github.mjs";
@@ -38,6 +39,38 @@ if (values.preview) {
   if (!/^\d+$/.test(id ?? "") || !/^\d{4}-\d{2}$/.test(started ?? ""))
     throw new Error("缺少 Actions 巡查識別碼或月份");
   const prefix = recordPrefix + started + "/" + id;
-  await runMonitoring({ journal, publication, prefix, id, select });
-  console.log("已保存私人巡查記錄。");
+  const output = process.env.GITHUB_STEP_SUMMARY;
+  let summary;
+  try {
+    summary = await runMonitoring({
+      journal,
+      publication,
+      prefix,
+      id,
+      select,
+      scheduled: process.env.GITHUB_EVENT_NAME === "schedule",
+    });
+  } catch (error) {
+    if (output)
+      appendFileSync(
+        output,
+        "## 賽事巡查未完成\n\n私人紀錄或 PR 提交未完成。請查看錯誤，再重跑同一個工作。\n",
+      );
+    throw error;
+  }
+  const report = [
+    "## 賽事巡查",
+    "",
+    `${summary.scheduled ? "定時" : "手動"}執行 · ${summary.at}`,
+    "",
+    "| 已讀來源 | 未能讀取來源 | 資料差異 | 待跟進欄位 | 已連結 PR | 提交衝突 | 其他待人工提交 |",
+    "| ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    `| ${summary.read} | ${summary.unavailable} | ${summary.changes} | ${summary.followUps} | ${summary.linked} | ${summary.conflicts} | ${summary.manual} |`,
+    "",
+    "私人巡查紀錄及摘要已保存。",
+    "",
+    `耗時 ${summary.efficiency.durationMs} ms · 官方請求 ${summary.efficiency.requests ?? 0} · 下載 ${summary.efficiency.bytes ?? 0} bytes · 重用 ${summary.efficiency.reused ?? 0} · 延後 ${summary.efficiency.deferred ?? 0} · GitHub API ${summary.efficiency.githubRequests}`,
+  ].join("\n");
+  if (output) appendFileSync(output, report + "\n");
+  console.log(report);
 }

@@ -58,6 +58,7 @@ function validateRow(row) {
         !safeUrl(entry?.url) ||
         !bounded(entry?.quote, 4000) ||
         !iso(entry.checkedAt) ||
+        (entry.digest !== undefined && !bounded(entry.digest, 256)) ||
         [entry.historicalUrl, entry.unverifiedAssetUrl].some(
           (link) => link !== undefined && !safeUrl(link),
         ),
@@ -88,6 +89,10 @@ export class MonitoringStore {
       CREATE TABLE IF NOT EXISTS monitoring_matches(candidate TEXT PRIMARY KEY, edition TEXT NOT NULL UNIQUE);
       CREATE TABLE IF NOT EXISTS monitoring_deployments(commit_sha TEXT PRIMARY KEY, payload TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS monitoring_sync(id INTEGER PRIMARY KEY CHECK(id=1), at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS monitoring_months(
+        repository TEXT NOT NULL, month TEXT NOT NULL, sha TEXT NOT NULL,
+        PRIMARY KEY(repository, month)
+      );
     `);
   }
 
@@ -118,6 +123,27 @@ export class MonitoringStore {
 
   lastSync() {
     return this.db.prepare("SELECT at FROM monitoring_sync WHERE id=1").get()?.at ?? null;
+  }
+
+  latestRun({ scheduled = false } = {}) {
+    const entry = this.db
+      .prepare(
+        `SELECT json_extract(payload, '$.summary') AS summary FROM monitoring_events
+       WHERE json_extract(payload, '$.kind')='summary'
+         AND (?=0 OR json_extract(payload, '$.summary.scheduled')=1)
+       ORDER BY json_extract(payload, '$.summary.at') DESC LIMIT 1`,
+      )
+      .get(Number(scheduled));
+    return entry ? JSON.parse(entry.summary) : null;
+  }
+
+  sourceCosts(runId) {
+    const entry = this.db.prepare(
+      `SELECT json_extract(payload, '$.payload.sourceCosts') AS costs FROM monitoring_events
+       WHERE json_extract(payload, '$.kind')='run' AND json_extract(payload, '$.payload.id')=?
+       LIMIT 1`,
+    ).get(runId);
+    return entry?.costs ? JSON.parse(entry.costs) : [];
   }
 
   decision(key) {
@@ -209,7 +235,12 @@ export class MonitoringStore {
           !Array.isArray(run.rows) ||
           run.rows.length > 3000 ||
           !Array.isArray(run.attempts) ||
-          run.attempts.length > 600
+          run.attempts.length > 600 ||
+          (run.sourceCosts !== undefined && (!Array.isArray(run.sourceCosts) ||
+            run.sourceCosts.length > 600 || run.sourceCosts.some((cost) =>
+              !safeUrl(cost?.url) || !Number.isSafeInteger(cost.requests) || cost.requests < 0 ||
+              !Number.isSafeInteger(cost.bytes) || cost.bytes < 0 ||
+              (cost.lastChangeAt !== undefined && !iso(cost.lastChangeAt)))))
         )
           fail("私人巡查執行記錄格式無效");
         queuePostRaceResearch(this.content, run.at);
@@ -238,6 +269,20 @@ export class MonitoringStore {
               }),
             );
         }
+      } else if (event?.kind === "summary") {
+        const summary = event.summary;
+        if (
+          !id(summary?.id) ||
+          !iso(summary.at) ||
+          typeof summary.scheduled !== "boolean" ||
+          ["read", "unavailable", "changes", "followUps", "linked", "conflicts", "manual"].some(
+            (field) => !Number.isSafeInteger(summary[field]) || summary[field] < 0,
+          ) ||
+          (summary.efficiency !== undefined &&
+            (!summary.efficiency || typeof summary.efficiency !== "object" ||
+            Object.values(summary.efficiency).some((value) => !Number.isSafeInteger(value) || value < 0)))
+        )
+          fail("私人巡查摘要格式無效");
       } else if (event?.kind === "publication") {
         validateRow(event.row);
         if (
@@ -254,17 +299,26 @@ export class MonitoringStore {
   }
 
   async sync(journal) {
-    const existing = new Set(
-      this.db
-        .prepare("SELECT path FROM monitoring_events")
-        .all()
-        .map(({ path }) => path),
-    );
+    const checkpoints = new Map(this.db
+      .prepare("SELECT month,sha FROM monitoring_months WHERE repository=?")
+      .all(journal.repo?.toLowerCase() ?? "")
+      .map(({ month, sha }) => [month, sha]));
+    const batch = journal.incrementalRecords
+      ? await journal.incrementalRecords(checkpoints)
+      : { files: await journal.records(), completedMonths: [] };
     let imported = 0;
-    const files = await journal.records();
-    for (const file of files) {
-      if (!existing.has(file.path) && this.ingest(file.path, await file.read())) imported++;
+    const known = this.db.prepare("SELECT 1 FROM monitoring_events WHERE path=?");
+    for (const file of batch.files) {
+      if (!known.get(file.path) && this.ingest(file.path, await file.read())) imported++;
     }
+    const checkpoint = this.db.prepare(
+      `INSERT INTO monitoring_months VALUES(?,?,?)
+       ON CONFLICT(repository,month) DO UPDATE SET sha=excluded.sha`,
+    );
+    this.transaction(() => {
+      for (const { month, sha } of batch.completedMonths)
+        checkpoint.run(batch.repository, month, sha);
+    });
     const at = new Date().toISOString();
     this.db
       .prepare(
