@@ -1,3 +1,4 @@
+import { escapeHtml } from "../content-management/handoff.mjs";
 import { applyFinding, validateCatalog } from "../content-management/catalog-release.mjs";
 import { publicHash } from "../../src/lib/cms-runtime-schema.mjs";
 import { catalogTarget, observedValue, sameValue } from "./scan.mjs";
@@ -88,13 +89,13 @@ export async function applyProposal(catalog, row) {
 }
 
 const publicText = (value) =>
-  String(value ?? "")
-    .replace(/[\r\n]+/g, " ")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replace(/[@[`|]/g, (match) => "\\" + match)
-    .slice(0, 420);
+  escapeHtml(
+    String(value ?? "")
+      .replace(/[\r\n]+/g, " ")
+      .slice(0, 420),
+  )
+    .replace(/[\\[\]()*_!`|~]/g, (character) => "\\" + character)
+    .replace(/@/g, "&#64;");
 
 export async function submitProposal(api, row) {
   const evidence = proposalValue(row);

@@ -82,14 +82,10 @@ export async function courseRows(race, group, page, loadAsset) {
         status = comparable(previous) === comparable(candidate) ? "same" : "change";
       }
       if (field === "map" && maps.length) {
-        const historical = maps.find(
-          ({ url }) =>
-            /SCHKM20\d\d_Youth_Run_Map/i.test(url) &&
-            !new RegExp("SCHKM" + year + "_Youth_Run_Map", "i").test(url),
-        );
-        const current = maps.filter(({ url }) =>
-          new RegExp("SCHKM" + year + "_Youth_Run_Map", "i").test(new URL(url).pathname),
-        );
+        const mapYear = ({ url }) =>
+          Number(/SCHKM(20\d\d)_Youth_Run_Map/i.exec(new URL(url).pathname)?.[1]);
+        const historical = maps.find((map) => mapYear(map) < year);
+        const current = maps.filter((map) => mapYear(map) === year);
         if (current.length === 1) {
           const { url, title } = current[0];
           try {
