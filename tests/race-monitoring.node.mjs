@@ -1331,7 +1331,11 @@ test("today preserves a matched field ID and distinguishes closure, review, and 
   store.match({ candidate: candidate.editionId, edition: id, actor: "fixture", reason: "同場" });
   assert.equal((await store.sync(journal)).imported, 0);
   store.saveResult(linked, { state: "linked", number: 101 });
-  store.saveResult(merged, { state: "merged", number: 102 });
+  store.ingest(path("states-resolved"), {
+    kind: "publication",
+    row: merged,
+    result: { state: "merged", number: 102 },
+  });
   store.saveResult(conflict, { state: "conflict", current: "2026-12-05" });
   const page = (query = "") =>
     monitoringDetail(content, new URLSearchParams(query), Date.parse("2026-12-02T04:00:00Z"));
@@ -1342,6 +1346,10 @@ test("today preserves a matched field ID and distinguishes closure, review, and 
   assert.match(page("view=all"), /PR #101/);
   assert.match(page("history=1"), /PR #102/);
   assert.match(page("history=1"), new RegExp(closed.key));
+  const verified = { ...merged, status: "same", previous: merged.candidate };
+  store.ingest(path("states-verified"), run([verified], "verified", "2026-12-02T00:00:00Z"));
+  assert.equal(store.publication(verified), null);
+  assert.match(page("history=1"), /已合併 · <a href="https:\/\/github\.com\/puaharro\/running-table\/pull\/102"/);
   store.ingest(
     path("states-new"),
     run([{ ...closed, candidate: 300, evidence: [evidence(300)] }], "2", "2026-12-02T01:00:00Z"),

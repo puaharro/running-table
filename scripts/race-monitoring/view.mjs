@@ -95,6 +95,12 @@ const publicationLabels = {
   unmatched: "未配對正式欄位",
   manual: "需要人工處理",
 };
+
+function publicationStatus({ state, number }) {
+  const label = escape(publicationLabels[state] ?? state);
+  if (!Number.isSafeInteger(number) || number < 1) return label;
+  return `${label} · <a href="https://github.com/puaharro/running-table/pull/${number}" rel="noopener noreferrer" target="_blank">PR #${number}</a>`;
+}
 const decisions = {
   evidence: "本機已儲存",
   listing: "本機已儲存完整新屆次",
@@ -295,7 +301,7 @@ export function monitoringDetail(content, search, now = Date.now()) {
       .history(row.key)
       .map(
         ({ at, row: old, result }) =>
-          `<li>${escape(at ?? result?.merge ?? "")} · ${escape(monitoringLabel(old))} · ${escape(valueText(old.candidate))}${documentVersion(old) ? " · 檔案版本 " + escape(documentVersion(old)) : ""}${result ? " · " + escape(publicationLabels[result.state] ?? result.state) : ""}</li>`,
+          `<li>${escape(at ?? result?.merge ?? "")} · ${escape(monitoringLabel(old))} · ${escape(valueText(old.candidate))}${documentVersion(old) ? " · 檔案版本 " + escape(documentVersion(old)) : ""}${result ? " · " + publicationStatus(result) : ""}</li>`,
       )
       .join("");
     return `<article class="panel" id="${row.key}">
@@ -313,7 +319,7 @@ export function monitoringDetail(content, search, now = Date.now()) {
         .join("")}
       ${row.evidence.map((s) => `<li><a href="${escape(s.url)}" rel="noopener noreferrer" target="_blank">${escape(s.quote)}</a> · ${escape(s.checkedAt)} · ${escape(valueText(s.value))}${s.historicalUrl ? ` · <a href="${escape(s.historicalUrl)}" rel="noopener noreferrer" target="_blank">往屆圖</a>` : ""}</li>`).join("")}</ul>
       ${d ? `<p>${escape(decisions[d.action])} · ${escape(d.actor)} · ${escape(d.at)} · ${escape(d.reason)}</p>` : ""}
-      ${p ? `<p>${escape(publicationLabels[p.state] ?? p.state)}${p.number ? ` · <a href="https://github.com/puaharro/running-table/pull/${p.number}" rel="noopener noreferrer" target="_blank">PR #${p.number}</a>` : ""}${"current" in p ? " · 最新值 " + escape(valueText(p.current)) : ""}</p>` : ""}
+      ${p ? `<p>${publicationStatus(p)}${"current" in p ? " · 最新值 " + escape(valueText(p.current)) : ""}</p>` : ""}
       <details><summary>補證或處理欄位</summary><form data-monitoring="decide">
       <input type="hidden" name="key" value="${row.key}">
       <label>處理<select name="action">${Object.entries(decisions)
