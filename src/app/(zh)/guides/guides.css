@@ -492,6 +492,14 @@
 .guides-race-card:hover {
   border-color: var(--home-action);
 }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .guides-page :is(.guide-card, .guides-race-card) {
+    transition: scale var(--motion-hover-scale);
+  }
+  .guides-page :is(.guide-card, .guides-race-card):hover {
+    scale: 1.01;
+  }
+}
 .guides-race-card > span:first-child {
   display: flex;
   align-items: center;

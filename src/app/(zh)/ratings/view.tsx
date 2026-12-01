@@ -7,7 +7,7 @@ import { editorialReviews } from "@/data/editorial-reviews";
 import notices from "@/data/editorial-notices.json";
 import { RunnerAccountsCatalog } from "@/components/ratings-catalog";
 import { RatingMethodDisclosure } from "@/components/rating-method-disclosure";
-import { Breadcrumb, Icon } from "@/components/ui";
+import { Icon } from "@/components/ui";
 import { ratingDimensions, ratingPolicy, reviewTargets, scoreLabels } from "@/lib/rating-policy";
 import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata(
@@ -23,7 +23,6 @@ export default function RatingsPage({ english = false }: { english?: boolean }) 
   return (
     <main id="main" className="ratings-page">
       <div className="shell">
-        <Breadcrumb english={english} items={[{ label: t("跑手分享", "Runner accounts") }]} />
         <header className="ratings-heading">
           <h1>{t("跑手分享", "Runner accounts")}</h1>
           <p>

@@ -2,7 +2,7 @@ import { language, localPath } from "@/lib/english-races";
 import "./guides.css";
 import Link from "next/link";
 import { guides } from "@/data/guides";
-import { Breadcrumb, GuideCard, Icon } from "@/components/ui";
+import { GuideCard, Icon } from "@/components/ui";
 import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata(
   "原創報名及選賽指南",
@@ -34,10 +34,6 @@ export default function GuidesPage({ english = false }: { english?: boolean }) {
   return (
     <main id="main" className="guides-page guides-index">
       <div className="shell">
-        <Breadcrumb
-          english={english}
-          items={[{ label: t("報名及選賽指南", "Race selection and registration guides") }]}
-        />
         <header className="guides-heading">
           <h1>{t("報名及選賽指南", "Race selection and registration guides")}</h1>
           <p>

@@ -28,15 +28,6 @@ body:lang(zh):has(main.ratings-page) {
     --font-body: "PingFang HK", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, sans-serif;
   }
 }
-.ratings-page .breadcrumbs {
-  margin: 0 0 var(--space-6);
-  font-size: 13px;
-}
-.ratings-page .breadcrumbs a {
-  min-height: 32px;
-  display: inline-flex;
-  align-items: center;
-}
 .ratings-heading {
   padding-bottom: var(--space-7);
   border-bottom: 1px solid var(--home-line);
@@ -133,14 +124,27 @@ body:lang(zh):has(main.ratings-page) {
 .ratings-account-list {
   display: grid;
   gap: var(--space-4);
-  align-items: start;
   margin-top: var(--space-4);
 }
 .ratings-account-card {
+  position: relative;
   min-width: 0;
   border: 1px solid var(--home-line);
   border-radius: var(--radius-card);
   background: var(--home-card);
+}
+.ratings-account-card > span[id] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ratings-account-card {
+    transition: scale var(--motion-hover-scale);
+  }
+  .ratings-account-card:hover {
+    scale: 1.01;
+  }
 }
 .ratings-account-cover {
   aspect-ratio: 16 / 9;
@@ -173,6 +177,7 @@ body:lang(zh):has(main.ratings-page) {
 .ratings-account-title {
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-end;
   gap: var(--space-1);
 }
 .ratings-account-card h3 {
@@ -245,10 +250,24 @@ body:lang(zh):has(main.ratings-page) {
   .ratings-account-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  @supports (grid-template-rows: subgrid) {
+    .ratings-account-card,
+    .ratings-account-content {
+      display: grid;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+    .ratings-account-card {
+      grid-row: span 4;
+    }
+    .ratings-account-content {
+      grid-row: span 3;
+    }
+  }
 }
 @media (min-width: 1024px) {
   .ratings-account-list:has(> :nth-child(3)) {
-    grid-template-columns: minmax(0, 1.22fr) repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .ratings-account-cover {
     aspect-ratio: auto;
@@ -507,9 +526,6 @@ body:lang(zh):has(main.ratings-page) {
 @media (max-width: 767px) {
   .ratings-page {
     padding-block: var(--space-6) var(--space-10);
-  }
-  .ratings-page .breadcrumbs {
-    display: none;
   }
   .ratings-heading {
     margin-bottom: var(--space-6);

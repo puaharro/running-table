@@ -3,7 +3,6 @@ import { CorrectionForm } from "@/components/correction-form";
 import { publicRaces as races } from "@/data/races";
 import { raceHref } from "@/lib/site";
 import Link from "next/link";
-import { Breadcrumb } from "@/components/ui";
 import { pageMetadata, siteName } from "@/lib/site";
 import { releaseSettings } from "@/lib/release";
 export const metadata = pageMetadata(
@@ -15,10 +14,6 @@ export default function About({ english = false }: { english?: boolean }) {
   const t = language(english);
   return (
     <main id="main" className="content-main shell">
-      <Breadcrumb
-        english={english}
-        items={[{ label: t(`關於${siteName}`, `About ${siteName}`) }]}
-      />
       <div className="page-heading">
         <h1>
           {t("每一個起點，", "Every start line")}

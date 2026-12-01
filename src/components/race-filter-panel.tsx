@@ -75,6 +75,26 @@ export function RaceFilterPanel({
   const filterHeading = useRef<HTMLDivElement>(null);
   const categoryButtons = useRef<Partial<Record<FilterCategory, HTMLButtonElement>>>({});
   const categoryOptions = useRef<HTMLDivElement>(null);
+  const openedByHover = useRef(false);
+  const hoverCloseTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(hoverCloseTimer.current), []);
+
+  function cancelHoverClose() {
+    window.clearTimeout(hoverCloseTimer.current);
+  }
+
+  function scheduleHoverClose(pointerType: string) {
+    if (pointerType !== "mouse" || !openedByHover.current) return;
+    cancelHoverClose();
+    // Allow the pointer to cross the gap between the button and its dropdown.
+    hoverCloseTimer.current = window.setTimeout(() => {
+      if (categoryOptions.current?.querySelector(":focus-visible")) return;
+      openedByHover.current = false;
+      setFilterCategory(null);
+    }, 180);
+  }
+
   useLayoutEffect(() => {
     if (filtersExpanded || !filterCategory) return;
     const card = filterCard.current;
@@ -168,6 +188,8 @@ export function RaceFilterPanel({
         onKeyDown={(event) => {
           if (event.key !== "Escape" || filtersExpanded || !filterCategory) return;
           event.preventDefault();
+          cancelHoverClose();
+          openedByHover.current = false;
           setFilterCategory(null);
           categoryButtons.current[filterCategory]?.focus();
         }}
@@ -195,8 +217,20 @@ export function RaceFilterPanel({
                   aria-expanded={filterCategory === key}
                   aria-controls="calendar-category-options"
                   data-active={categoryCounts[key] > 0}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType !== "mouse") return;
+                    cancelHoverClose();
+                    if (filterCategory === key) return;
+                    if (categoryOptions.current?.querySelector(":focus-visible")) return;
+                    openedByHover.current = true;
+                    setFilterCategory(key);
+                  }}
+                  onPointerLeave={(event) => scheduleHoverClose(event.pointerType)}
                   onClick={(event) => {
-                    const next = filterCategory === key ? null : key;
+                    cancelHoverClose();
+                    const wasHovered = openedByHover.current && filterCategory === key;
+                    const next = filterCategory !== key || wasHovered ? key : null;
+                    if (event.detail === 0 || !wasHovered) openedByHover.current = false;
                     setFilterCategory(next);
                     if (next && event.detail === 0) {
                       window.requestAnimationFrame(() => categoryOptions.current?.focus());
@@ -230,6 +264,10 @@ export function RaceFilterPanel({
           }
           tabIndex={filtersExpanded ? undefined : -1}
           hidden={!filtersExpanded && !filterCategory}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") cancelHoverClose();
+          }}
+          onPointerLeave={(event) => scheduleHoverClose(event.pointerType)}
         >
           <div hidden={!filtersExpanded && filterCategory !== "date"}>
             <div className="engine-option-row" role="group" aria-label={t("比賽日期", "Race date")}>
