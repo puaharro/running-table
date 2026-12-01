@@ -332,15 +332,13 @@ export async function submitProposal(api, row) {
   return { state: "linked", number: pr.number, main };
 }
 
-export async function publicationResult(api, number, row) {
-  const pr = await api.api("/pulls/" + number);
+export async function publicationResult(api, number, row, read = (_key, request) => request()) {
+  const pr = await read("pull:" + number, () => api.api("/pulls/" + number));
   if (pr.state !== "closed") return null;
   if (!pr.merged) return { state: "closed", number };
-  const merge = await api.api("/commits/" + pr.merge_commit_sha);
-  const [before, after] = await Promise.all([
-    api.catalog(merge.parents[0].sha),
-    api.catalog(merge.sha),
-  ]);
+  const merge = await read("commit:" + pr.merge_commit_sha, () => api.api("/commits/" + pr.merge_commit_sha));
+  const catalog = (sha) => read("catalog:" + sha, () => api.catalog(sha));
+  const [before, after] = await Promise.all([catalog(merge.parents[0].sha), catalog(merge.sha)]);
   const old = catalogTarget(before, row);
   const next = catalogTarget(after, row);
   const prior = old ? observedValue(old, row.field) : null;
@@ -357,7 +355,16 @@ export async function publicationResult(api, number, row) {
 
 // Keep an edition's independent field changes in one review. A branch value that
 // differs from both main and the submitted value belongs to the reviewer.
-export async function submitEdition(api, rows) {
+export async function editionPulls(api) {
+  const pulls = [];
+  for (let page = 1; ; page++) {
+    const batch = await api.api("/pulls?state=all&base=main&per_page=100&page=" + page);
+    pulls.push(...batch.filter((pr) => pr.head?.ref?.startsWith("race-monitoring/")));
+    if (batch.length < 100) return pulls;
+  }
+}
+
+export async function submitEdition(api, rows, listPulls = () => editionPulls(api)) {
   const edition = rows[0]?.editionId;
   if (!edition || rows.some((row) => row.editionId !== edition))
     throw new Error("內容 PR 只可包含同一屆次");
@@ -365,17 +372,9 @@ export async function submitEdition(api, rows) {
   const results = new Map();
   const marker = (id) => "<!-- race-monitoring:" + id + " -->";
   const fieldMarker = (row) => "<!-- race-field:" + row.key + " -->";
-  const pulls = [];
-  for (let page = 1; ; page++) {
-    const batch = await api.api("/pulls?state=all&base=main&per_page=100&page=" + page);
-    pulls.push(
-      ...batch.filter(
-        (pr) =>
-          pr.head?.ref?.startsWith(prefix) || rows.some((row) => pr.head?.ref === branchFor(row)),
-      ),
-    );
-    if (batch.length < 100) break;
-  }
+  const pulls = (await listPulls()).filter((pr) =>
+    pr.head?.ref?.startsWith(prefix) || rows.some((row) => pr.head?.ref === branchFor(row)),
+  );
   const open = pulls.find((pr) => pr.state === "open" && pr.head?.ref?.startsWith(prefix));
   const main = await api.ref("main");
   const mainCatalog = await api.catalog(main);

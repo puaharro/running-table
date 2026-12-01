@@ -1,5 +1,5 @@
 import { scanCatalog } from "./scan.mjs";
-import { publicationResult, submitEdition, suggestionId } from "./publish.mjs";
+import { editionPulls, publicationResult, submitEdition, suggestionId } from "./publish.mjs";
 
 export async function runMonitoring({
   journal,
@@ -10,6 +10,13 @@ export async function runMonitoring({
   scan = scanCatalog,
   scheduled = false,
 }) {
+  const startedAt = Date.now();
+  const requestStart = (journal.requests ?? 0) + (publication.requests ?? 0);
+  const reads = new Map();
+  const read = (key, request) => {
+    if (!reads.has(key)) reads.set(key, request());
+    return reads.get(key);
+  };
   const repo = await journal.privateBranch();
   const existing = await journal.api(
     "/contents/" + prefix + ".run.json?ref=" + encodeURIComponent(repo),
@@ -28,6 +35,7 @@ export async function runMonitoring({
         ...select,
         id,
         previousRun,
+        scheduled,
       }),
     }));
   const submissions = existingFiles.filter(({ path }) => path.endsWith(".submitted.json"));
@@ -43,7 +51,9 @@ export async function runMonitoring({
       editions.set(row.editionId, [...(editions.get(row.editionId) ?? []), row]);
   }
   for (const rows of editions.values()) {
-    const results = await submitEdition(publication, rows);
+    const results = await submitEdition(publication, rows, () =>
+      read("edition-pulls", () => editionPulls(publication)),
+    );
     for (const row of rows) {
       const suggestion = suggestionId(row);
       const result = results.get(suggestion);
@@ -68,7 +78,7 @@ export async function runMonitoring({
     if (reconciled.has(key)) continue;
     const { row, result } = await entry.read();
     if (result.state !== "linked") continue;
-    const outcome = await publicationResult(publication, result.number, row);
+    const outcome = await publicationResult(publication, result.number, row, read);
     if (outcome)
       await journal.putRecord(prefix + "." + key + ".resolved.json", {
         kind: "publication",
@@ -80,6 +90,11 @@ export async function runMonitoring({
     id: run.payload.id,
     at: run.payload.at,
     scheduled,
+    efficiency: {
+      ...run.payload.efficiency,
+      durationMs: Date.now() - startedAt,
+      githubRequests: (journal.requests ?? 0) + (publication.requests ?? 0) - requestStart,
+    },
     read: run.payload.attempts.filter((source) => source.status === "read").length,
     unavailable: run.payload.attempts.filter((source) => source.status !== "read").length,
     changes: run.payload.rows.filter((row) => row.status === "change").length,

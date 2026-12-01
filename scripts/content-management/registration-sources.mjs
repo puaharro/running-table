@@ -181,6 +181,12 @@ export class OfficialSourceError extends Error {
   }
 }
 const sourceFailure = (kind, message) => new OfficialSourceError(kind, message);
+function retryAt(response) {
+  const value = response.headers.get("retry-after");
+  if (response.status !== 429 || !value) return undefined;
+  const until = /^\d+$/.test(value) ? Date.now() + Number(value) * 1000 : Date.parse(value);
+  return Number.isFinite(until) ? until : undefined;
+}
 
 function readEventMetadata(html) {
   const nodes = [];
@@ -211,7 +217,10 @@ export async function readSource(url) {
   return (await readOfficialPage(url)).text;
 }
 
-export async function readOfficialPage(url, { request = fetch, wait = delay } = {}) {
+export async function readOfficialPage(
+  url,
+  { request = fetch, wait = delay, cached, onRequest = () => {}, onBytes = () => {} } = {},
+) {
   const initial = url.href;
   let response;
   for (let attempt = 0, redirects = 0; ;) {
@@ -226,7 +235,15 @@ export async function readOfficialPage(url, { request = fetch, wait = delay } = 
     if (/(?:^|\/)(?:login|signin|sign-in|log-in)(?:\/|$)/i.test(url.pathname))
       throw sourceFailure("login", "官方頁需要登入");
     try {
-      response = await request(url, { redirect: "manual", signal: AbortSignal.timeout(12000) });
+      const headers = {};
+      if (cached?.finalUrl === url.href) {
+        if (cached.etag) headers["If-None-Match"] = cached.etag;
+        if (cached.lastModified) headers["If-Modified-Since"] = cached.lastModified;
+      }
+      onRequest();
+      response = await request(url, { headers, redirect: "manual", signal: AbortSignal.timeout(12000) });
+      if (response.status === 304 && (headers["If-None-Match"] || headers["If-Modified-Since"]))
+        return { ...cached, reused: "not-modified" };
     } catch (error) {
       if (++attempt >= 3) throw sourceFailure("network", "未能連接官方頁");
       await wait(attempt * 1000);
@@ -260,7 +277,9 @@ export async function readOfficialPage(url, { request = fetch, wait = delay } = 
       410: "missing",
       429: "rate-limited",
     }[status];
-    throw sourceFailure(kind ?? "network", "官方頁回應 HTTP " + status);
+    const error = sourceFailure(kind ?? "network", "官方頁回應 HTTP " + status);
+    error.retryAt = retryAt(response);
+    throw error;
   }
   if (!response.headers.get("content-type")?.includes("text/html") || !response.body) {
     await response.body?.cancel();
@@ -271,10 +290,18 @@ export async function readOfficialPage(url, { request = fetch, wait = delay } = 
     bytes = 0;
   for await (const chunk of response.body) {
     bytes += chunk.length;
+    onBytes(chunk.length);
     if (bytes > 2_000_000) throw sourceFailure("unsupported", "頁面超出讀取限制");
     html += decoder.decode(chunk, { stream: true });
   }
   html += decoder.decode();
+  const digest = createHash("sha256").update(html).digest("hex");
+  const validators = {
+    etag: response.headers.get("etag")?.slice(0, 512),
+    lastModified: response.headers.get("last-modified")?.slice(0, 128),
+  };
+  if (cached?.finalUrl === url.href && cached.digest === digest)
+    return { ...cached, ...validators, reused: "same-content" };
   const markup = html.replace(/<!--[\s\S]*?-->|<(script|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
   const anchors = [
     ...markup.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi),
@@ -319,7 +346,8 @@ export async function readOfficialPage(url, { request = fetch, wait = delay } = 
       ),
     events: readEventMetadata(html),
     text: text + "\n" + [...new Set(links)].join("\n"),
-    digest: createHash("sha256").update(html).digest("hex"),
+    digest,
+    ...validators,
   };
 }
 
@@ -636,7 +664,11 @@ export function extractRegistration(race, group, channel, page, url, now = Date.
   return observations;
 }
 
-export async function readOfficialCourseAsset(value, request = fetch) {
+export async function readOfficialCourseAsset(
+  value,
+  request = fetch,
+  { cached, withMetadata = false, onRequest = () => {}, onBytes = () => {} } = {},
+) {
   const url = new URL(value);
   if (
     url.protocol !== "https:" ||
@@ -647,7 +679,15 @@ export async function readOfficialCourseAsset(value, request = fetch) {
     !/\.(?:pdf|jpg|jpeg|png|webp|svg|gpx|kml)$/i.test(url.pathname)
   )
     throw sourceFailure("unsupported", "未支援嘅官方路線圖資產");
-  const response = await request(url, { redirect: "error", signal: AbortSignal.timeout(15000) });
+  const headers = {};
+  if (cached?.finalUrl === url.href && cached.digest) {
+    if (cached.etag) headers["If-None-Match"] = cached.etag;
+    if (cached.lastModified) headers["If-Modified-Since"] = cached.lastModified;
+  }
+  onRequest();
+  const response = await request(url, { headers, redirect: "error", signal: AbortSignal.timeout(15000) });
+  if (response.status === 304 && (headers["If-None-Match"] || headers["If-Modified-Since"]))
+    return withMetadata ? { ...cached, reused: "not-modified" } : cached.digest;
   const contentType = response.headers.get("content-type")?.split(";")[0]?.trim();
   if (!response.ok) {
     await response.body?.cancel();
@@ -658,7 +698,9 @@ export async function readOfficialCourseAsset(value, request = fetch) {
       410: "missing",
       429: "rate-limited",
     };
-    throw sourceFailure(kind[response.status] ?? "network", "官方圖檔回應 HTTP " + response.status);
+    const error = sourceFailure(kind[response.status] ?? "network", "官方圖檔回應 HTTP " + response.status);
+    error.retryAt = retryAt(response);
+    throw error;
   }
   if (
     !response.body ||
@@ -679,9 +721,17 @@ export async function readOfficialCourseAsset(value, request = fetch) {
   let bytes = 0;
   for await (const chunk of response.body) {
     bytes += chunk.length;
+    onBytes(chunk.length);
     if (bytes > 20_000_000) throw sourceFailure("unsupported", "官方圖檔超出讀取限制");
     hash.update(chunk);
   }
   if (!bytes) throw sourceFailure("empty", "官方圖檔無內容");
-  return hash.digest("hex");
+  const digest = hash.digest("hex");
+  return withMetadata ? {
+    digest,
+    finalUrl: url.href,
+    etag: response.headers.get("etag")?.slice(0, 512),
+    lastModified: response.headers.get("last-modified")?.slice(0, 128),
+    ...(cached?.digest === digest && { reused: "same-content" }),
+  } : digest;
 }

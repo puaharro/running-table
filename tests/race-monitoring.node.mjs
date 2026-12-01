@@ -927,3 +927,128 @@ test("Sportsoho Hong Kong road cards merge exact dated aliases across sources an
   });
   assert.equal(missingFederation.rows[0].key, old.key);
 });
+
+test("scheduled sources defer persistent errors and quiet channels while keeping official discovery", async () => {
+  const { shouldCheck, steadyRegistration } = await import("../scripts/race-monitoring/efficiency.mjs");
+  const day = 86400000;
+  const start = Date.parse(at);
+  const state = { checkedAt: at, status: "blocked", failures: 2 };
+  assert.equal(shouldCheck(state, { now: start + day, scheduled: true }), false);
+  assert.equal(shouldCheck(state, { now: start + 3 * day, scheduled: true, critical: true }), true);
+  assert.equal(shouldCheck({ ...state, status: "login" }, { now: start + 14 * day, scheduled: true }), false);
+  assert.equal(shouldCheck({ ...state, status: "login" }, { now: start, scheduled: false }), true);
+  assert.equal(shouldCheck({ ...state, retryAt: start + day }, { now: start, scheduled: false }), false);
+  assert.equal(steadyRegistration({ status: "closed", deadline: new Date(start + day).toISOString() }, start), false);
+
+  const data = catalog();
+  const [race] = data;
+  race.id = "fixture-efficiency-2027";
+  const quiet = "https://www.run2gather.com/fixture-closed";
+  race.groups[0].channels = [{ id: "quiet", name: "Closed", type: "public", status: "closed", registrationUrl: quiet }];
+  const requested = [];
+  const options = {
+    scheduled: true, clock: () => start,
+    load: async (source, metric) => {
+      metric.onRequest();
+      requested.push(source.href);
+      return { text: "測試公告" };
+    },
+  };
+  const initial = await scanCatalog(data, options);
+  assert.ok(requested.includes(quiet));
+  requested.length = 0;
+  const next = await scanCatalog(data, { ...options, previousRun: initial, clock: () => start + day });
+  assert.ok(!requested.includes(quiet));
+  assert.ok(requested.includes(race.sourceUrl));
+  assert.ok(requested.includes("https://www.sportsoho.com/events"));
+  assert.ok(next.efficiency.deferred >= 1);
+  assert.equal(next.efficiency.requests, requested.length);
+  assert.ok(!next.attempts.some((attempt) => attempt.url === quiet));
+  const nearRace = Date.parse(race.date) - 7 * day;
+  requested.length = 0;
+  await scanCatalog(data, { ...options, previousRun: initial, clock: () => nearRace });
+  assert.ok(requested.includes(quiet));
+});
+
+test("validated HTML and unchanged attachment responses reuse the right representation", async () => {
+  const { readOfficialCourseAsset } = await import("../scripts/content-management/registration-sources.mjs");
+  const page = await readOfficialPage(new URL(url), {
+    request: async () => new Response("<p>測試公告</p>", { headers: { "content-type": "text/html", etag: '"html-1"' } }),
+  });
+  const house = await readOfficialPage(new URL(url), {
+    cached: page,
+    request: async (_source, options) => {
+      assert.equal(options.headers["If-None-Match"], '"html-1"');
+      return new Response(null, { status: 304 });
+    },
+  });
+  assert.equal(house.reused, "not-modified");
+  assert.equal(house.text, page.text);
+  const repeated = await readOfficialPage(new URL(url), {
+    cached: page,
+    request: async () => new Response("<p>測試公告</p>", { headers: { "content-type": "text/html" } }),
+  });
+  assert.equal(repeated.reused, "same-content");
+
+  const pdf = "https://resources.hkmarathon.com/efficiency-test.pdf";
+  let totalBytes = 0;
+  const first = await readOfficialCourseAsset(pdf, async () =>
+    new Response("test file one", { headers: { "content-type": "application/pdf", etag: '"pdf-1"' } }),
+    { withMetadata: true, onBytes: (amount) => { totalBytes += amount; } },
+  );
+  assert.ok(totalBytes > 0);
+  const actual = await readOfficialCourseAsset(pdf, async (_source, options) => {
+    assert.equal(options.headers["If-None-Match"], '"pdf-1"');
+    return new Response("test file two", { headers: { "content-type": "application/pdf", etag: '"pdf-2"' } });
+  }, { withMetadata: true, cached: first });
+  assert.notEqual(actual.digest, first.digest);
+  const reused = await readOfficialCourseAsset(pdf, async () => new Response(null, { status: 304 }),
+    { cached: actual, withMetadata: true, onBytes: () => assert.fail("304 has no body to download") });
+  assert.equal(reused.digest, actual.digest);
+  assert.equal(reused.reused, "not-modified");
+});
+
+test("private sync resumes and sees an insertion into an older month without re-reading unchanged months", async () => {
+  const { GitHubMonitor } = await import("../scripts/race-monitoring/github.mjs");
+  const repo = "fixture/private";
+  const oldMonth = "2026-11";
+  const newMonth = "2026-12";
+  const sha = (letter) => letter.repeat(40);
+  const requests = [];
+  let oldSha = sha("a");
+  let interrupt = true;
+  const connection = new GitHubMonitor(repo, "test", async (value) => {
+    const pathname = new URL(value).pathname.replace("/repos/" + repo, "");
+    requests.push(pathname);
+    if (!pathname) return Response.json({ private: true, default_branch: "main" });
+    if (pathname === "/git/ref/heads/main") return Response.json({ object: { sha: sha("e") } });
+    if (pathname === "/contents/race-monitoring/v1")
+      return Response.json([
+        { type: "dir", name: oldMonth, sha: oldSha },
+        { type: "dir", name: newMonth, sha: sha("b") },
+      ]);
+    if (pathname.startsWith("/git/trees/"))
+      return Response.json({ tree: [{ type: "blob", path: "first.run.json" },
+        ...(pathname.endsWith(sha("c")) ? [{ type: "blob", path: "late.run.json" }] : [])] });
+    if (pathname.endsWith("late.run.json") && interrupt) return new Response(null, { status: 500 });
+    return Response.json(run([], "42"));
+  });
+  const content = new ContentStore(":memory:", "demo", catalog());
+  try {
+    const monitor = new MonitoringStore(content);
+    assert.equal((await monitor.sync(connection)).imported, 2);
+    requests.length = 0;
+    assert.equal((await monitor.sync(connection)).imported, 0);
+    assert.ok(!requests.some((p) => p.startsWith("/git/trees/")));
+    oldSha = sha("c");
+    await assert.rejects(monitor.sync(connection), /HTTP 500/);
+    interrupt = false;
+    requests.length = 0;
+    assert.equal((await monitor.sync(connection)).imported, 1);
+    assert.ok(requests.includes("/git/trees/" + sha("c")));
+    assert.ok(!requests.includes("/git/trees/" + sha("b")));
+    assert.ok(!requests.some((p) => p.endsWith("first.run.json")));
+  } finally {
+    content.close();
+  }
+});

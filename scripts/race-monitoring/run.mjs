@@ -68,6 +68,8 @@ if (values.preview) {
     `| ${summary.read} | ${summary.unavailable} | ${summary.changes} | ${summary.followUps} | ${summary.linked} | ${summary.conflicts} | ${summary.manual} |`,
     "",
     "私人巡查紀錄及摘要已保存。",
+    "",
+    `耗時 ${summary.efficiency.durationMs} ms · 官方請求 ${summary.efficiency.requests ?? 0} · 下載 ${summary.efficiency.bytes ?? 0} bytes · 重用 ${summary.efficiency.reused ?? 0} · 延後 ${summary.efficiency.deferred ?? 0} · GitHub API ${summary.efficiency.githubRequests}`,
   ].join("\n");
   if (output) appendFileSync(output, report + "\n");
   console.log(report);

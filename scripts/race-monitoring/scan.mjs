@@ -22,6 +22,7 @@ import {
 } from "../content-management/registration-sources.mjs";
 import { courseRows, discoverYouthEdition } from "./course-source.mjs";
 import config from "./sources.json" with { type: "json" };
+import { carryRequestState, compactRequestState, shouldCheck, steadyRegistration } from "./efficiency.mjs";
 
 const hkDay = (time) => new Date(time + 8 * 3600000).toISOString().slice(0, 10);
 const registrationFields = [...Object.keys(fields), "registrationNote", "priceNote"];
@@ -111,9 +112,22 @@ export async function scanCatalog(
     groupId,
     source,
     previousRun,
+    scheduled = false,
   } = {},
 ) {
+  const started = Date.now();
   const now = clock();
+  const requestState = carryRequestState(previousRun, now);
+  const deferred = new Set();
+  const sourceCosts = new Map();
+  const measure = (url) => {
+    if (!sourceCosts.has(url)) sourceCosts.set(url, { url, requests: 0, bytes: 0 });
+    const cost = sourceCosts.get(url);
+    return {
+      onRequest: () => cost.requests++,
+      onBytes: (size) => { cost.bytes += size; },
+    };
+  };
   const races = (
     raceId || year
       ? catalog.filter(
@@ -131,50 +145,51 @@ export async function scanCatalog(
       .filter(({ checkedAt }) => Date.parse(checkedAt) >= now - 45 * dayMs)
       .map((attempt) => [documentKey(attempt.editionId, attempt.url), attempt]),
   );
-  async function read(url) {
+  async function check(url, kind, fetchValue, { critical = false, weekly = false } = {}) {
     if (!url) return { status: "missing", checkedAt: new Date(clock()).toISOString() };
-    if (!attempts.has(url)) {
-      attempts.set(
-        url,
-        (async () => {
-          try {
-            const result = await load(new URL(url));
-            return { ...result, url, status: "read", checkedAt: new Date(clock()).toISOString() };
-          } catch (error) {
-            return {
-              url,
-              status: error.kind ?? "network",
-              checkedAt: new Date(clock()).toISOString(),
-            };
-          }
-        })(),
-      );
+    if (attempts.has(url)) return attempts.get(url);
+    const key = kind + ":" + url;
+    const last = requestState.get(key);
+    if (!shouldCheck(last, { now, scheduled, critical, weekly })) {
+      deferred.add(url);
+      return { url, deferred: true };
     }
-    return attempts.get(url);
+    deferred.delete(url);
+    const task = (async () => {
+      const checkedAt = () => new Date(clock()).toISOString();
+      try {
+        const { reused, ...value } = await fetchValue(last?.cached, measure(url));
+        const result = { ...value, url, status: "read", checkedAt: checkedAt(), reused };
+        requestState.set(key, {
+          url, kind, status: "read", checkedAt: result.checkedAt,
+          lastChangeAt: last?.lastChangeAt,
+          lastFindingDigest: last?.lastFindingDigest,
+          ...(result.digest && result.finalUrl && { cached: { ...value, url } }),
+        });
+        return result;
+      } catch (error) {
+        const status = error.kind === "unverified" ? "unsupported" : (error.kind ?? "network");
+        const result = { url, status, checkedAt: checkedAt() };
+        requestState.set(key, {
+          ...last, ...result, kind, retryAt: error.retryAt,
+          failures: last?.status === status ? (last.failures ?? 1) + 1 : 1,
+        });
+        return result;
+      }
+    })();
+    attempts.set(url, task);
+    return task;
   }
 
-  async function readDocument(url) {
-    if (!attempts.has(url))
-      attempts.set(
-        url,
-        (async () => {
-          try {
-            return {
-              url,
-              digest: await loadAsset(url),
-              status: "read",
-              checkedAt: new Date(clock()).toISOString(),
-            };
-          } catch (error) {
-            return {
-              url,
-              status: error.kind === "unverified" ? "unsupported" : (error.kind ?? "network"),
-              checkedAt: new Date(clock()).toISOString(),
-            };
-          }
-        })(),
-      );
-    return attempts.get(url);
+  function read(url, options) {
+    return check(url, "page", (cached, metric) => load(new URL(url), { cached, ...metric }), options);
+  }
+
+  function readDocument(url, options) {
+    return check(url, "asset", async (cached, metric) => {
+      const value = await loadAsset(url, undefined, { cached, withMetadata: true, ...metric });
+      return typeof value === "string" ? { digest: value } : value;
+    }, options);
   }
 
   async function courseAsset(url) {
@@ -208,9 +223,13 @@ export async function scanCatalog(
       plans.push({ url: primary, baseline: {} });
     const evidenceByField = new Map();
     const checked = [];
+    const critical = Date.parse(race.date) - Date.parse(hkDay(now)) <= 14 * dayMs;
     for (const plan of plans) {
       if (source && plan.url !== source) continue;
-      const page = await read(plan.url);
+      const editionPage = [race.sourceUrl, sourceOverrides[race.id]].includes(plan.url);
+      const weekly = !editionPage && !critical && steadyRegistration(channel, now);
+      const page = await read(plan.url, { weekly, critical });
+      if (page.deferred) continue;
       checked.push(page);
       if (page.status !== "read") {
         if (page.status === "missing" && race.sourceUrl && race.sourceUrl !== plan.url) {
@@ -223,7 +242,7 @@ export async function scanCatalog(
             .slice(0, 4);
           for (const replacement of alternatives) {
             const alternative = await read(replacement.url);
-            checked.push(alternative);
+            if (!alternative.deferred) checked.push(alternative);
           }
         }
         continue;
@@ -312,16 +331,17 @@ export async function scanCatalog(
       (url) => !source || url === source,
     );
     if (!urls.length) continue;
-    const pages = await Promise.all(urls.map(read));
+    const dueSoon = Date.parse(race.date) - Date.parse(hkDay(now)) <= 14 * dayMs;
+    const sourcePages = await Promise.all(urls.map((url) => read(url, { critical: dueSoon })));
+    const pages = sourcePages.filter((entry) => !entry.deferred);
     const page = pages.find((entry) => entry.status === "read") ?? pages[0];
     const links = new Map(pages.flatMap(documentLinks).map((link) => [link.url, link]));
-    if (pages.some((entry) => entry.status !== "read")) {
+    if (sourcePages.some((entry) => entry.status !== "read")) {
       for (const check of documentChecks.values()) {
         if (check.editionId === race.id && isDocumentAsset(check.url) && !links.has(check.url))
           links.set(check.url, check);
       }
     }
-    const dueSoon = Date.parse(race.date) - Date.parse(hkDay(now)) <= 14 * dayMs;
     const noticePages = [];
     if (!source) {
       for (const link of links.values()) {
@@ -336,8 +356,9 @@ export async function scanCatalog(
           Date.parse(last.checkedAt) <= now - 7 * dayMs;
         if (!due && isDocumentAsset(link.url)) continue;
         const target = isDocumentAsset(link.url)
-          ? await readDocument(link.url)
-          : await read(link.url);
+          ? await readDocument(link.url, { critical: dueSoon })
+          : await read(link.url, { critical: dueSoon });
+        if (target.deferred) continue;
         const priorDigest = last?.digest ?? last?.lastSuccessfulDigest;
         if (isDocumentAsset(link.url)) {
           const { url, status, checkedAt, digest } = target;
@@ -458,7 +479,7 @@ export async function scanCatalog(
       }
       rows.push(...[...byField.values()].map(compareOfficialRows));
     }
-    if (race.id === "schkm-youth-2027" && !year && !groupId) {
+    if (page && race.id === "schkm-youth-2027" && !year && !groupId) {
       const candidate = discoverYouthEdition(catalog, page);
       if (candidate) {
         discovered.push(candidate);
@@ -467,7 +488,7 @@ export async function scanCatalog(
   }
   if (!raceId && !year && !groupId) {
     for (const entry of config.discovery.filter((item) => !source || source === item.url)) {
-      const directory = await read(entry.url);
+      const directory = await read(entry.url, { critical: true });
       if (!source && entry.id !== "sportsoho-calendar")
         for (const url of directoryLinks(directory)) await read(url);
     }
@@ -482,6 +503,33 @@ export async function scanCatalog(
     if (row.status !== "same") pending.set(row.key, row);
   }
   if (source && !attempts.has(source)) throw new Error("所選來源不在本輪設定範圍");
+  const previousIds = new Set(previousRun?.discoveryIndex?.map(({ editionId }) => editionId) ?? []);
+  const findings = new Map();
+  for (const row of rows) {
+    if (row.status !== "change" && !row.priorDigest &&
+      (!row.candidateEdition || previousIds.has(row.editionId))) continue;
+    for (const proof of row.evidence) {
+      if (!sameValue(proof.value, row.candidate)) continue;
+      const fingerprint = publicHash([row.key, row.candidate, row.priorDigest ? proof.digest : null]);
+      if (!findings.has(proof.url)) findings.set(proof.url, new Set());
+      findings.get(proof.url).add(fingerprint);
+    }
+  }
+  for (const entry of requestState.values()) {
+    const proof = findings.get(entry.url) ?? findings.get(entry.cached?.finalUrl);
+    if (!proof) continue;
+    const fingerprint = publicHash([...proof].sort());
+    if (fingerprint !== entry.lastFindingDigest) {
+      entry.lastChangeAt = new Date(now).toISOString();
+      entry.lastFindingDigest = fingerprint;
+    }
+  }
+  const results = await Promise.all([...attempts.values()]);
+  const sourceCostsWithFindings = [...sourceCosts.values()].map((cost) => ({
+    ...cost,
+    lastChangeAt: requestState.get("page:" + cost.url)?.lastChangeAt ??
+      requestState.get("asset:" + cost.url)?.lastChangeAt,
+  }));
   return {
     version: 1,
     id,
@@ -490,12 +538,16 @@ export async function scanCatalog(
     pending: [...pending.keys()],
     discoveryIndex: discovery.index,
     documentChecks: [...documentChecks.values()],
-    attempts: await Promise.all(
-      [...attempts.values()].map(async (attempt) => {
-        const { text, anchors, events, tableRows, ...metadata } = await attempt;
-        return metadata;
-      }),
-    ),
+    requestState: compactRequestState(requestState),
+    sourceCosts: sourceCostsWithFindings,
+    efficiency: {
+      durationMs: Date.now() - started,
+      requests: sourceCostsWithFindings.reduce((sum, source) => sum + source.requests, 0),
+      bytes: sourceCostsWithFindings.reduce((sum, source) => sum + source.bytes, 0),
+      reused: results.filter(({ reused }) => reused).length,
+      deferred: deferred.size,
+    },
+    attempts: results.map(({ text, anchors, events, tableRows, etag, lastModified, reused, ...metadata }) => metadata),
   };
 }
 
