@@ -192,8 +192,8 @@ export async function scanCatalog(
     }, options);
   }
 
-  async function courseAsset(url) {
-    const result = await readDocument(url);
+  async function courseAsset(url, options) {
+    const result = await readDocument(url, options);
     if (result.status !== "read") throw new Error("官方路線附件未能核實");
     return result.digest;
   }
@@ -445,7 +445,9 @@ export async function scanCatalog(
       const byField = new Map();
       for (const result of officialPages) {
         const { url, status, checkedAt } = result;
-        const groupRows = await courseRows(race, group, result, courseAsset);
+        const groupRows = await courseRows(race, group, result, (asset) =>
+          courseAsset(asset, { critical: dueSoon }),
+        );
         for (const [field, { value, quote }] of Object.entries(
           groupObservations(race, group, result),
         )) {
@@ -502,7 +504,8 @@ export async function scanCatalog(
     row.key ??= fieldKey(row);
     if (row.status !== "same") pending.set(row.key, row);
   }
-  if (source && !attempts.has(source)) throw new Error("所選來源不在本輪設定範圍");
+  if (source && !attempts.has(source) && !deferred.has(source))
+    throw new Error("所選來源不在本輪設定範圍");
   const previousIds = new Set(previousRun?.discoveryIndex?.map(({ editionId }) => editionId) ?? []);
   const findings = new Map();
   for (const row of rows) {
