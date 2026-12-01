@@ -374,6 +374,11 @@ export function monitoringDetail(content, search, now = Date.now()) {
       <a href="${href({ view: "all" })}"${active(!todayView && !historyView)}>全部未結</a>
       <a href="${href({ view: "history" })}"${active(historyView)}>巡查歷史</a>
     </nav><nav aria-label="跟進原因">${filters}</nav>
+    <details><summary>其他巡查操作</summary>
+      <div class="actions"><a href="/race-editor">新增私人賽事</a>
+        <a href="/materials#registration-review">報名覆核</a>
+        <a href="/editorial?step=scan#scan-work-history">舊工作紀錄</a></div>
+    </details>
     ${matchForm}
     ${sections || (todayView && !eligible.length ? "<p>今日冇待處理項目</p>" : "<p>暫無符合條件嘅欄位。</p>")}`;
 }

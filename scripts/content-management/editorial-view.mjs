@@ -1,4 +1,5 @@
 import {
+  editorialNavigation,
   editorialSteps,
   assessmentMaterials,
   scopedMaterials,
@@ -238,8 +239,8 @@ export function renderEditorial(content, token, params) {
         .filter(Boolean)
         .join(" · "),
     )}</a> · ${e(jobStates[displayState(job)])}</li>`;
-  const actions = Object.entries(editorialSteps)
-    .map(([key, title]) => `<a class="button" href="/editorial?step=${key}">${e(title)}</a>`)
+  const actions = editorialNavigation
+    .map(({ href, label }) => `<a class="button" href="${e(href)}">${e(label)}</a>`)
     .join(" ");
   const reviews = (rows) =>
     rows
@@ -281,7 +282,7 @@ export function renderEditorial(content, token, params) {
            : selected?.step === step
              ? jobPanel(content, selected)
              : `<section class="panel">${startForm(content, step)}</section>
-       <h2>工作紀錄</h2><ul>${work.map(jobLink).join("") || "<li>暫時未有工作。</li>"}</ul><p><a href="/agent-tools">研究助手連線及操作</a></p>`
+       <h2${step === "scan" ? ' id="scan-work-history"' : ""}>工作紀錄</h2><ul>${work.map(jobLink).join("") || "<li>暫時未有工作。</li>"}</ul><p><a href="/agent-tools">研究助手連線及操作</a></p>`
        }`
       : `<h1>內容管理</h1><section class="actions">${actions}</section><section class="panel"><h2>需要我處理</h2><ul>${needsAction.map(jobLink).join("")}${reviews(waiting) || ""}</ul>${!waiting.length && !needsAction.length ? "<p>暫時未有待辦。</p>" : ""}</section><p><a href="/drafts">評論草稿</a> · <a href="/agent-tools">研究助手</a></p>`,
     client,

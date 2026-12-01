@@ -118,7 +118,22 @@ test("three content areas preserve private drafts, pending versions and existing
     store.close();
   });
   const home = await (await fetch(url)).text();
-  assert.ok(home.includes("新賽事及狀態巡查"));
+  const menu = home.match(/<nav aria-label="內容管理">(.+?)<\/nav>/)[1];
+  assert.match(menu, /<a href="\/race-monitoring">賽事待跟進<\/a>/);
+  assert.doesNotMatch(menu, /\/editorial\?step=scan/);
+  assert.match(home, /<a class="button" href="\/race-monitoring">賽事待跟進<\/a>/);
+  const queue = await (await fetch(url + "/race-monitoring")).text();
+  assert.match(queue, /<a href="\/race-monitoring" aria-current="page">賽事待跟進<\/a>/);
+  assert.match(queue, /aria-current="page">今日待辦/);
+  const secondary = queue.match(/<details><summary>其他巡查操作<\/summary>([\s\S]+?)<\/details>/)[1];
+  assert.match(secondary, /href="\/race-editor">新增私人賽事/);
+  assert.match(secondary, /href="\/materials#registration-review">報名覆核/);
+  assert.match(secondary, /href="\/editorial\?step=scan#scan-work-history">舊工作紀錄/);
+  assert.match(await (await fetch(url + "/race-editor")).text(), /<h1>新增賽事<\/h1>/);
+  assert.match(await (await fetch(url + "/materials")).text(), /id="registration-review"/);
+  const history = await (await fetch(url + "/editorial?step=scan")).text();
+  assert.match(history, /<h1>新賽事及狀態巡查<\/h1>/);
+  assert.match(history, /id="scan-work-history">工作紀錄/);
   assert.ok((await (await fetch(url + "/races")).text()).includes(raceCatalog[0].name));
   assert.ok(!home.includes('id="import-form"'));
   const token = home.match(/name="import-token" content="([^"]+)"/)[1];
@@ -141,7 +156,7 @@ test("three content areas preserve private drafts, pending versions and existing
       },
       body: JSON.stringify(body),
     });
-  for (const step of ["scan", "details", "research", "assessment", "review"]) {
+  for (const step of ["details", "research", "assessment", "review"]) {
     const response = await fetch(url + "/editorial?step=" + step);
     assert.equal(response.status, 200);
     assert.ok((await response.text()).includes('aria-current="page"'));

@@ -9,6 +9,11 @@ export const editorialSteps = {
   assessment: "五項分析及評分",
   review: "網頁更新稿審核",
 };
+export const editorialNavigation = Object.entries(editorialSteps).map(([key, label]) =>
+  key === "scan"
+    ? { key: "monitoring", label: "賽事待跟進", href: "/race-monitoring" }
+    : { key, label, href: "/editorial?step=" + key },
+);
 export const topicKeys = ["course", "supplies", "baggage", "transport", "organization"];
 
 export function scopedMaterials(content, { race_id, year, group }) {

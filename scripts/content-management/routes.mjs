@@ -52,7 +52,7 @@ export async function serveContent({
   if (request.method === "GET" && url.pathname === "/race-monitoring") {
     html(
       shell(
-        "races",
+        "monitoring",
         content.mode,
         token,
         monitoringDetail(content, url.searchParams),
