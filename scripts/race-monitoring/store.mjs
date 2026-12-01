@@ -86,6 +86,7 @@ export class MonitoringStore {
       CREATE TABLE IF NOT EXISTS monitoring_decision_history(id INTEGER PRIMARY KEY, key TEXT NOT NULL, payload TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS monitoring_publications(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS monitoring_matches(candidate TEXT PRIMARY KEY, edition TEXT NOT NULL UNIQUE);
+      CREATE TABLE IF NOT EXISTS monitoring_deployments(commit_sha TEXT PRIMARY KEY, payload TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS monitoring_sync(id INTEGER PRIMARY KEY CHECK(id=1), at TEXT NOT NULL);
     `);
   }
@@ -227,7 +228,15 @@ export class MonitoringStore {
               `INSERT INTO monitoring_rows VALUES(?,?)
             ON CONFLICT(key) DO UPDATE SET payload=excluded.payload`,
             )
-            .run(row.key, JSON.stringify({ ...row, at: run.at, lastVerified }));
+            .run(
+              row.key,
+              JSON.stringify({
+                ...row,
+                at: run.at,
+                lastVerified,
+                previousVerified: old?.lastVerified ?? null,
+              }),
+            );
         }
       } else if (event?.kind === "publication") {
         validateRow(event.row);
@@ -330,6 +339,57 @@ export class MonitoringStore {
         .run(key, JSON.stringify(decision));
       return decision;
     });
+  }
+
+  recordDeployment({ commit, url, actor, reason, deployedAt }) {
+    if (this.content.mode !== "manual") fail("示範工作只供測試", 403);
+    if (
+      !bounded(commit, 40) ||
+      !/^[0-9a-f]{40}$/.test(commit) ||
+      !safeUrl(url) ||
+      !bounded(actor, 120) ||
+      !actor.trim() ||
+      !bounded(reason, 2000) ||
+      !reason.trim() ||
+      !iso(deployedAt) ||
+      Date.parse(deployedAt) > Date.now()
+    )
+      fail("請填已核對嘅部署 commit、HTTPS 網址、時間、操作者同證據");
+    const receipt = {
+      commit,
+      url,
+      actor,
+      reason,
+      deployedAt,
+      recordedAt: new Date().toISOString(),
+    };
+    return this.transaction(() => {
+      const existing = this.db
+        .prepare("SELECT payload FROM monitoring_deployments WHERE commit_sha=?")
+        .get(commit);
+      if (existing) {
+        const prior = JSON.parse(existing.payload);
+        if (
+          prior.url === url &&
+          prior.deployedAt === deployedAt &&
+          prior.actor === actor &&
+          prior.reason === reason
+        )
+          return prior;
+        fail("呢個 commit 已有部署核對紀錄", 409);
+      }
+      this.db
+        .prepare("INSERT INTO monitoring_deployments VALUES(?,?)")
+        .run(commit, JSON.stringify(receipt));
+      return receipt;
+    });
+  }
+
+  deployments() {
+    return this.db
+      .prepare("SELECT payload FROM monitoring_deployments ORDER BY rowid DESC LIMIT 20")
+      .all()
+      .map(({ payload }) => JSON.parse(payload));
   }
 
   async submit(api, key) {

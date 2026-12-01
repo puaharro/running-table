@@ -66,6 +66,7 @@ export async function serveContent({
     const command = url.pathname.split("/").at(-1);
     if (command === "decide") json(await monitor.decide(input));
     else if (command === "match") json(monitor.match(input));
+    else if (command === "deployment") json(monitor.recordDeployment(input));
     else {
       if (content.mode !== "manual") throw new ReviewError(403, "示範工作只供測試。");
       try {

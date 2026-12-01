@@ -106,7 +106,22 @@ export function monitoringDashboard(content) {
   return `<section id="race-monitoring" class="panel"><h2>賽事巡查</h2>
     <p>最近成功同步 ${escape(store.lastSync() ?? "尚未同步")}</p>
     <form data-monitoring="sync"><button>同步賽事紀錄</button> <span role="status"></span></form>
-    <p><a href="/race-monitoring">查看待跟進及巡查歷史</a></p></section>`;
+    <p><a href="/race-monitoring">查看待跟進及巡查歷史</a></p>
+    <details><summary>已核對嘅網站部署</summary>
+      <ul>${store
+        .deployments()
+        .map(
+          (receipt) =>
+            `<li><a href="${escape(receipt.url)}" rel="noopener noreferrer" target="_blank">${escape(receipt.commit)}</a> · ${escape(receipt.deployedAt)} · ${escape(receipt.reason)}</li>`,
+        )
+        .join("")}</ul>
+      <form data-monitoring="deployment">
+      <label>已部署 commit<input name="commit" required pattern="[0-9a-f]{40}"></label>
+      <label>網站網址<input name="url" type="url" required></label>
+      <label>部署時間（ISO 8601，包含時區）<input name="deployedAt" required placeholder="2026-12-01T10:00:00+08:00"></label>
+      <label>操作者<input name="actor" required maxlength="120"></label>
+      <label>已核對嘅證據<input name="reason" required maxlength="2000"></label>
+      <button>記錄已核對嘅部署</button> <span role="status"></span></form></details></section>`;
 }
 
 function isOpen(store, row) {
@@ -190,7 +205,7 @@ export function monitoringDetail(content, search) {
       return `<article class="panel" id="${row.key}">
       <h2>${[row.raceName, row.year, row.groupName, row.channelName, fields[row.field] ?? row.field].filter(Boolean).map(escape).join(" · ")}</h2>
       <p>${escape(labels[row.status])} · ${escape(row.routeVersion ?? "")}</p>
-      <dl><dt>上次核實值及日期</dt><dd>${escape(valueText(row.lastVerified?.value))} · ${escape(row.lastVerified?.at)}</dd>
+      <dl><dt>上次核實值及日期</dt><dd>${escape(valueText((row.previousVerified ?? row.lastVerified)?.value))} · ${escape((row.previousVerified ?? row.lastVerified)?.at)}</dd>
       <dt>目錄現值</dt><dd>${escape(valueText(row.previous))}</dd><dt>今次候選</dt><dd>${escape(valueText(row.candidate))}</dd></dl>
       <ul>${row.sources
         .filter((s) => s.url)

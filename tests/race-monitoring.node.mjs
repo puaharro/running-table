@@ -666,3 +666,29 @@ test("official course properties preserve PDF page, same URL replacements, separ
   assert.equal(replacement.candidate.url, replacement.previous.url);
   assert.notEqual(replacement.candidate.digest, replacement.previous.digest);
 });
+
+test("verified deployment receipts are separate from catalog and merge history", () => {
+  const content = new ContentStore(":memory:", "manual", catalog());
+  try {
+    const monitor = new MonitoringStore(content);
+    const input = {
+      commit: "d".repeat(40),
+      url: "https://example.com/",
+      actor: "fixture",
+      reason: "isolated fixture receipt",
+      deployedAt: "2025-11-01T08:17:00+08:00",
+    };
+    assert.deepEqual(monitor.deployments(), []);
+    const receipt = monitor.recordDeployment(input);
+    assert.deepEqual(monitor.recordDeployment(input), receipt);
+    assert.throws(
+      () => monitor.recordDeployment({ ...input, reason: "different evidence" }),
+      /已有/,
+    );
+    assert.equal(monitor.deployments().length, 1);
+    assert.deepEqual(monitor.records(), []);
+    assert.deepEqual(content.baseCatalog, catalog());
+  } finally {
+    content.close();
+  }
+});
