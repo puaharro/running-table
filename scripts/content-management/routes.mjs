@@ -52,12 +52,12 @@ export async function serveContent({
   if (request.method === "GET" && url.pathname === "/race-monitoring") {
     html(
       shell(
-        "races",
+        "monitoring",
         content.mode,
         token,
         monitoringDetail(content, url.searchParams),
         monitoringScript,
-        "article.panel:target{outline:2px solid #166746;outline-offset:2px;scroll-margin-top:18px}",
+        "article.panel:target{outline:2px solid #166746;outline-offset:2px;scroll-margin-top:18px} [data-blocked-source-group] summary{overflow-wrap:anywhere}",
       ),
     );
     return true;
@@ -308,7 +308,7 @@ export async function serveContent({
       throw new ReviewError(400, "請填有效年份。");
     html(
       url.pathname === "/research-progress"
-        ? renderProgress(content, token, raceId, year)
+        ? renderProgress(content, token, raceId, year, url.searchParams.get("job"))
         : renderWebsite(content, token, { raceId, year, draftId: url.searchParams.get("draft") }),
     );
     return true;

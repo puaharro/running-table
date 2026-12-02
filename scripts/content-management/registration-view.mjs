@@ -41,7 +41,8 @@ function display(value, field) {
 export function registrationPanel(content, { race, year }) {
   const service = new RegistrationReview(content);
   const trial = service.trial();
-  if (!trial) return "";
+  if (!trial)
+    return '<section id="registration-review"><h3>報名覆核</h3><p>未有舊報名覆核紀錄。</p><p><a href="/race-monitoring">查看賽事待跟進</a></p></section>';
   const recorded = service.rows();
   const targets = new Map(
     registrationTargets(content.baseCatalog, Date.now(), recorded).flatMap((t) =>

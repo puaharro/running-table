@@ -8,6 +8,7 @@ import { runMonitoring } from "./runner.mjs";
 const { values } = parseArgs({
   options: {
     preview: { type: "boolean" },
+    refresh: { type: "boolean" },
     race: { type: "string" },
     year: { type: "string" },
     group: { type: "string" },
@@ -40,6 +41,8 @@ if (values.preview) {
     throw new Error("缺少 Actions 巡查識別碼或月份");
   const prefix = recordPrefix + started + "/" + id;
   const output = process.env.GITHUB_STEP_SUMMARY;
+  const scheduled = process.env.GITHUB_EVENT_NAME === "schedule";
+  const dueOnly = !scheduled && !values.refresh && !Object.values(select).some(Boolean);
   let summary;
   try {
     summary = await runMonitoring({
@@ -48,7 +51,8 @@ if (values.preview) {
       prefix,
       id,
       select,
-      scheduled: process.env.GITHUB_EVENT_NAME === "schedule",
+      scheduled,
+      dueOnly,
     });
   } catch (error) {
     if (output)
@@ -61,13 +65,14 @@ if (values.preview) {
   const report = [
     "## 賽事巡查",
     "",
-    `${summary.scheduled ? "定時" : "手動"}執行 · ${summary.at}`,
+    `${summary.scheduled ? "定時" : dueOnly ? "手動補跑到期項目" : "手動重查"}執行 · ${summary.at}`,
     "",
     "| 已讀來源 | 未能讀取來源 | 資料差異 | 待跟進欄位 | 已連結 PR | 提交衝突 | 其他待人工提交 |",
     "| ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     `| ${summary.read} | ${summary.unavailable} | ${summary.changes} | ${summary.followUps} | ${summary.linked} | ${summary.conflicts} | ${summary.manual} |`,
     "",
     "私人巡查紀錄及摘要已保存。",
+    ...(summary.researchDue === undefined ? [] : [`今日到期嘅賽後研究工作：${summary.researchDue} 個。完成進度以私人 CMS 為準。`]),
     "",
     `耗時 ${summary.efficiency.durationMs} ms · 官方請求 ${summary.efficiency.requests ?? 0} · 下載 ${summary.efficiency.bytes ?? 0} bytes · 重用 ${summary.efficiency.reused ?? 0} · 延後 ${summary.efficiency.deferred ?? 0} · GitHub API ${summary.efficiency.githubRequests}`,
   ].join("\n");

@@ -1,3 +1,5 @@
+import { EditorialJobs, completedSource, researchCoverage } from "./editorial-jobs.mjs";
+import { ReviewError } from "../threads/review-store.mjs";
 import { selectedScoredCopies } from "./scored-release.mjs";
 import { readFileSync } from "node:fs";
 import { publicAssessment } from "./editorial-data.mjs";
@@ -94,27 +96,36 @@ function searchUrl(platform, query) {
       : "https://www.google.com/search?q=") + encodeURIComponent(q)
   );
 }
-export function renderProgress(content, token, raceId, year) {
-  const w = new Workflow(content),
-    race = w.race(raceId),
-    rows = w.coverage(raceId, year);
-  const complete = rows.filter((r) => ["reviewed", "no_results"].includes(r.data.state)).length;
+export function renderProgress(content, token, raceId, year, jobId) {
+  const w = new Workflow(content);
+  const race = w.race(raceId);
+  const job = jobId ? new EditorialJobs(content).get(jobId) : null;
+  if (job && (job.step !== "research" || !job.round || job.race_id !== raceId || job.year !== year))
+    throw new ReviewError(400, "研究輪次與賽事屆次不符。");
+  const rows = job
+    ? researchCoverage(w, job).sort((a, b) => Number(a.roundComplete) - Number(b.roundComplete))
+    : w.coverage(raceId, year);
+  const complete = rows.filter((row) => job ? row.roundComplete : completedSource(row)).length;
   return shell(
     "research",
     content.mode,
     token,
-    `<h1>逐來源研究進度</h1><p>${e(race.name)} · ${year} 年</p><p class="banner">已完成 ${complete} / ${rows.length} 類。${complete === rows.length ? "搜尋覆蓋已記錄；不代表材料已核實。" : "尚有未完成來源，不可聲稱已查齊。"}</p><p>搜尋摘要只作線索。需要登入請通知營運者在原站完成登入，唔索取密碼、Cookie 或 token；等待時可查其他來源。</p><nav class="panel" aria-label="七類來源狀態"><ul>${rows.map((row) => `<li><a href="#source-${row.data.platform}">${e(SOURCES[row.data.platform].label)}</a>：${e(COVERAGE[row.data.state])}</li>`).join("")}</ul></nav><div class="actions"><a href="/materials?race=${e(raceId)}">保存研究材料 →</a><a href="/website-copy?race=${e(raceId)}&year=${year}">網站稿及預覽 →</a></div>${rows
+    `<h1>逐來源研究進度</h1><p>${e(race.name)} · ${year} 年${job ? ` · 賽後第 ${job.round} 日 · ${e(job.group)}` : ""}</p><p class="banner">${job ? "本輪" : ""}已完成 ${complete} / ${rows.length} 類。${complete === rows.length ? "搜尋覆蓋已記錄；不代表材料已核實。" : "尚有未完成來源，不可聲稱已查齊。"}</p><p>搜尋摘要只作線索。需要登入請通知營運者在原站完成登入，唔索取密碼、Cookie 或 token；等待時可查其他來源。</p><nav class="panel" aria-label="七類來源狀態"><ul>${rows.map((row) => `<li><a href="#source-${row.data.platform}">${e(SOURCES[row.data.platform].label)}</a>：${e(COVERAGE[row.data.state])}</li>`).join("")}</ul></nav><div class="actions"><a href="/materials?race=${e(raceId)}">保存研究材料 →</a><a href="/website-copy?race=${e(raceId)}&year=${year}">網站稿及預覽 →</a></div>${rows
       .map((r) => {
         const d = r.data,
           query = d.query || `${race.name} ${year}`;
         const homepage = SOURCES[d.platform].domains[0];
-        return `<section class="panel" id="source-${d.platform}"><h2>${e(SOURCES[d.platform].label)} <span class="status">${e(COVERAGE[d.state])}</span></h2><div class="actions"><a href="${e(searchUrl(d.platform, query))}" target="_blank" rel="noopener noreferrer">開來源搜尋 ↗</a>${homepage ? `<a href="https://${e(homepage)}/" target="_blank" rel="noopener noreferrer">開來源網站／登入 ↗</a>` : ""}</div>${d.state === "awaiting_login" ? '<p class="banner">需要你協助登入。請在原站完成登入後，按「我已登入，繼續查此來源」；呢個按鈕只改為搜尋中，唔代表已讀原文。</p>' : ""}<form class="coverage-form">${hidden(r)}<input type="hidden" name="platform" value="${d.platform}"><label>實際搜尋字詞<input name="query" maxlength="500" value="${e(query)}" required><span class="meta">修改字詞後先保存，再開上方搜尋連結。</span></label><label>進度<select name="state">${Object.entries(
+        const continuing = job && !r.checkedThisRound;
+        const prior = continuing && r.revision
+          ? `<p>上次進度：${e(COVERAGE[d.state])}${d.checked_at ? " · " + e(d.checked_at) : ""}${d.links.length ? ` · <a href="${e(d.links.at(-1))}" target="_blank" rel="noopener noreferrer">開上次已讀原文 ↗</a>` : ""}。由上次查閱時間補查新帖，保存今次實際查閱時間同結果。</p>`
+          : "";
+        return `<section class="panel" id="source-${d.platform}"><h2>${e(SOURCES[d.platform].label)} <span class="status">${continuing ? "本輪待查" : e(COVERAGE[d.state])}</span></h2>${prior}<div class="actions"><a href="${e(searchUrl(d.platform, query))}" target="_blank" rel="noopener noreferrer">開來源搜尋 ↗</a>${homepage ? `<a href="https://${e(homepage)}/" target="_blank" rel="noopener noreferrer">開來源網站／登入 ↗</a>` : ""}</div>${d.state === "awaiting_login" ? '<p class="banner">需要你協助登入。請在原站完成登入後，按「我已登入，繼續查此來源」；呢個按鈕只改為搜尋中，唔代表已讀原文。</p>' : ""}<form class="coverage-form">${hidden(r)}<input type="hidden" name="platform" value="${d.platform}"><label>實際搜尋字詞<input name="query" maxlength="500" value="${e(query)}" required><span class="meta">修改字詞後先保存，再開上方搜尋連結。</span></label><label>進度<select name="state">${Object.entries(
           COVERAGE,
         )
-          .map(([k, v]) => `<option value="${k}"${d.state === k ? " selected" : ""}>${v}</option>`)
+          .map(([k, v]) => `<option value="${k}"${(continuing && !["awaiting_login", "inaccessible"].includes(d.state) ? "searching" : d.state) === k ? " selected" : ""}>${v}</option>`)
           .join(
             "",
-          )}</select></label><label>實際檢查時間（含時區，未知留空）<input name="checked_at" placeholder="例如：2026-11-12T14:30:00+08:00" value="${e(d.checked_at)}"></label><label>已讀原文連結（每行一條）<textarea name="links" rows="3">${e(d.links.join("\n"))}</textarea></label><label>結果／存取限制／登入需要<textarea name="notes" maxlength="4000" rows="3">${e(d.notes)}</textarea></label><div class="actions"><button>保存來源進度</button><button type="button" data-login="awaiting_login">請協助登入</button>${d.state === "awaiting_login" ? '<button type="button" data-login="searching">我已登入，繼續查此來源</button>' : ""}</div></form>${r.revision ? `<details><summary>此來源過往紀錄</summary><pre>${e(JSON.stringify(w.history(r.id), null, 2))}</pre></details>` : ""}</section>`;
+          )}</select></label><label>實際檢查時間（含時區，未知留空）<input name="checked_at" placeholder="例如：2026-11-12T14:30:00+08:00" value="${continuing ? "" : e(d.checked_at)}"></label><label>已讀原文連結（每行一條）<textarea name="links" rows="3">${e(d.links.join("\n"))}</textarea></label><label>結果／存取限制／登入需要<textarea name="notes" maxlength="4000" rows="3">${e(d.notes)}</textarea></label><div class="actions"><button>保存來源進度</button><button type="button" data-login="awaiting_login">請協助登入</button>${d.state === "awaiting_login" ? '<button type="button" data-login="searching">我已登入，繼續查此來源</button>' : ""}</div></form>${r.revision ? `<details><summary>此來源過往紀錄</summary><pre>${e(JSON.stringify(w.history(r.id), null, 2))}</pre></details>` : ""}</section>`;
       })
       .join("")}<p id="workflow-status" role="status"></p>`,
     baseScript +

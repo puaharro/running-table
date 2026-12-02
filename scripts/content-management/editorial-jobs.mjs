@@ -15,6 +15,29 @@ export const jobStates = {
   complete: "完成",
 };
 
+export const completedSource = ({ data }) => ["reviewed", "no_results"].includes(data.state);
+
+export function researchDueDate(date, round) {
+  const timestamp = Date.parse(date);
+  return Number.isFinite(timestamp)
+    ? new Date(timestamp + round * 86400000).toISOString().slice(0, 10)
+    : null;
+}
+
+export function researchCoverage(workflow, job) {
+  const rows = workflow.coverage(job.race_id, job.year);
+  if (!job.round) return rows.map((row) => ({ ...row, roundComplete: completedSource(row) }));
+  const race = workflow.race(job.race_id);
+  const group = race.groups.find(({ id, name }) => id === job.group || name === job.group);
+  const dueDate = researchDueDate(group?.endDate ?? group?.date ?? race.endDate ?? race.date, job.round);
+  const cutoff = Date.parse(dueDate + "T00:00:00+08:00");
+  return rows.map((row) => ({
+    ...row,
+    roundComplete: completedSource(row) && Date.parse(row.data.checked_at) >= cutoff,
+    checkedThisRound: Date.parse(row.data.checked_at) >= cutoff,
+  }));
+}
+
 export class EditorialJobs {
   constructor(content) {
     this.content = content;
@@ -100,11 +123,9 @@ export class EditorialJobs {
         fail("有資料差異須交營運者覆核。");
       if (
         job.step === "research" &&
-        new Workflow(this.content)
-          .coverage(job.race_id, job.year)
-          .some(({ data }) => !["reviewed", "no_results"].includes(data.state))
+        researchCoverage(new Workflow(this.content), job).some(({ roundComplete }) => !roundComplete)
       )
-        fail("屆次仍有來源未完成。");
+        fail(job.round ? "本輪仍有來源未完成。" : "屆次仍有來源未完成。");
       if (
         job.step === "assessment" &&
         !new Workflow(this.content)
@@ -271,7 +292,9 @@ export class EditorialJobs {
       catalog: job.race_id ? [workflow.race(job.race_id)] : this.content.catalog,
       ...(evidence
         ? {
-            coverage: workflow.coverage(job.race_id, job.year),
+            coverage: job.step === "research"
+              ? researchCoverage(workflow, job)
+              : workflow.coverage(job.race_id, job.year),
             materials: scopedMaterials(this.content, job),
           }
         : {}),

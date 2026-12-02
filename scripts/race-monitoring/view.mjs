@@ -1,5 +1,13 @@
 import { fields } from "../content-management/registration-review.mjs";
-import { MonitoringStore, observationBasis } from "./store.mjs";
+import { MonitoringStore, newReviewEvidence } from "./store.mjs";
+import {
+  hasPublicationIssue,
+  hongKongDay,
+  isDueToday,
+  reviewStatus,
+  todayPriority,
+  verifiedDeadlines,
+} from "./today.mjs";
 
 const escape = (value) =>
   String(value ?? "").replace(
@@ -24,6 +32,7 @@ const labels = {
   empty: "頁面無可讀內容",
   network: "來源連線失敗",
   "rate-limited": "來源限制存取",
+  read: "已查閱",
   "not-found": "資料不全 · 暫未搵到",
   "announced-later": "待公布",
   "past-edition": "只有往屆資料",
@@ -47,8 +56,33 @@ export function monitoringMatchesReason(row, reason) {
 }
 export const monitoringLabel = (row) => labels[row.status] ?? row.status;
 
+const fieldLabels = {
+  ...fields,
+  date: "賽事日期",
+  schedule: "賽期",
+  logistics: "大會安排",
+  transport: "交通",
+  "course.map": "路線圖",
+  "course.elevation": "高低圖",
+  "course.start": "起點",
+  "course.finish": "終點",
+  "course.assembly": "集合區",
+  "course.aid": "補給",
+  "course.medical": "醫療",
+};
+function fieldLabel(row) {
+  if (row.field.startsWith("document.")) return row.evidence[0]?.quote || "官方附件";
+  if (row.field === "status" && !row.groupId && !row.channelId) return "賽事狀態";
+  return Object.hasOwn(fieldLabels, row.field) ? fieldLabels[row.field] : row.field;
+}
+
+const documentVersion = (row) => {
+  const digest = row.evidence[0]?.digest;
+  return row.field.startsWith("document.") && typeof digest === "string" ? digest.slice(0, 12) : "";
+};
+
 const publicationLabels = {
-  pending: "待提交",
+  pending: "提交結果待確認，請重試",
   linked: "已連結 PR",
   merged: "已合併",
   closed: "PR 已關閉",
@@ -61,6 +95,12 @@ const publicationLabels = {
   unmatched: "未配對正式欄位",
   manual: "需要人工處理",
 };
+
+function publicationStatus({ state, number }) {
+  const label = escape(publicationLabels[state] ?? state);
+  if (!Number.isSafeInteger(number) || number < 1) return label;
+  return `${label} · <a href="https://github.com/puaharro/running-table/pull/${number}" rel="noopener noreferrer" target="_blank">PR #${number}</a>`;
+}
 const decisions = {
   evidence: "本機已儲存",
   listing: "本機已儲存完整新屆次",
@@ -106,8 +146,12 @@ export function monitoringDashboard(content) {
   const latest = store.latestRun();
   const scheduled = store.latestRun({ scheduled: true });
   const efficiency = latest?.efficiency;
-  const costs = efficiency ? store.sourceCosts(latest.id)
-    .sort((a, b) => b.bytes - a.bytes || b.requests - a.requests).slice(0, 10) : [];
+  const costs = efficiency
+    ? store
+        .sourceCosts(latest.id)
+        .sort((a, b) => b.bytes - a.bytes || b.requests - a.requests)
+        .slice(0, 10)
+    : [];
   return `<section id="race-monitoring" class="panel"><h2>賽事巡查</h2>
     <p>最近成功同步 ${escape(store.lastSync() ?? "尚未同步")}</p>
     <p>最近完成定時巡查 ${escape(scheduled?.at ?? "尚無紀錄")}</p>
@@ -117,11 +161,22 @@ export function monitoringDashboard(content) {
     <p>已讀來源 ${latest.read} · 未能讀取 ${latest.unavailable} · 資料差異 ${latest.changes} · 待跟進欄位 ${latest.followUps} · 已連結 PR ${latest.linked} · 提交衝突 ${latest.conflicts} · 其他待人工提交 ${latest.manual}</p>`
         : ""
     }
+    ${Number.isSafeInteger(latest?.researchDue)
+      ? `<p>該日到期嘅賽後研究工作 ${latest.researchDue} 個 · <a href="/editorial?step=research">查看研究工作</a></p>`
+      : ""}
     ${efficiency ? `<p>耗時 ${escape(efficiency.durationMs)} ms · 官方請求 ${escape(efficiency.requests ?? 0)} · 下載 ${escape(efficiency.bytes ?? 0)} bytes · 重用 ${escape(efficiency.reused ?? 0)} · 延後 ${escape(efficiency.deferred ?? 0)} · GitHub API ${escape(efficiency.githubRequests)}</p>` : ""}
-    ${costs.length ? `<details><summary>下載量最高嘅來源</summary><ul>${costs.map((cost) =>
-      `<li>${escape(cost.url)} · ${escape(cost.requests)} 次請求 · ${escape(cost.bytes)} bytes · 最近發現 ${escape(cost.lastChangeAt ?? "未記錄")}</li>`).join("")}</ul></details>` : ""}
+    ${
+      costs.length
+        ? `<details><summary>下載量最高嘅來源</summary><ul>${costs
+            .map(
+              (cost) =>
+                `<li>${escape(cost.url)} · ${escape(cost.requests)} 次請求 · ${escape(cost.bytes)} bytes · 最近發現 ${escape(cost.lastChangeAt ?? "未記錄")}</li>`,
+            )
+            .join("")}</ul></details>`
+        : ""
+    }
     <form data-monitoring="sync"><button>同步賽事紀錄</button> <span role="status"></span></form>
-    <p><a href="/race-monitoring">查看待跟進及巡查歷史</a></p>
+    <p><a href="/race-monitoring">待跟進 · 今日待辦</a></p>
     <details><summary>已核對嘅網站部署</summary>
       <ul>${store
         .deployments()
@@ -139,53 +194,113 @@ export function monitoringDashboard(content) {
       <button>記錄已核對嘅部署</button> <span role="status"></span></form></details></section>`;
 }
 
-function isOpen(store, row) {
-  if (row.status === "same") return false;
-  const d = store.decision(row.key);
-  const submitted = d?.evidence
-    ? { ...row, candidate: d.evidence.value, ...(d.action === "listing" ? { previous: null } : {}) }
-    : row;
-  if (["merged", "already-current"].includes(store.publication(submitted)?.state)) return false;
-  return !(
-    d?.basis === observationBasis(row) &&
-    ["rejected", "not-applicable", "unchanged"].includes(d.action)
-  );
+function followUp(store, row, matches) {
+  const decision = store.decision(row.key);
+  const publication = store.fieldPublication(row, decision, matches);
+  const newEvidence = newReviewEvidence(store, row, decision);
+  const closed =
+    !newEvidence &&
+    (["merged", "already-current"].includes(publication?.state) ||
+      ["rejected", "not-applicable", "unchanged"].includes(decision?.action));
+  return {
+    row,
+    decision,
+    publication,
+    newEvidence,
+    open: row.status !== "same" && (!closed || hasPublicationIssue(publication)),
+    edition: matches.get(row.editionId) ?? row.editionId,
+  };
 }
 
 export function monitoringSummary(content) {
   const store = new MonitoringStore(content);
   const matches = store.matches();
   const result = new Map();
-  for (const row of store.records().filter((row) => isOpen(store, row))) {
-    const race = matches.get(row.editionId) ?? row.editionId;
-    result.set(race, [...(result.get(race) ?? []), row]);
+  for (const row of store.records()) {
+    const { edition, open } = followUp(store, row, matches);
+    if (open) {
+      if (!result.has(edition)) result.set(edition, []);
+      result.get(edition).push(row);
+    }
   }
   return result;
 }
 
-export function monitoringDetail(content, search) {
+export function monitoringDetail(content, search, now = Date.now()) {
   const store = new MonitoringStore(content);
   const matches = store.matches();
-  const race = search.get("race");
+  const requestedRace = search.get("race");
+  const race = matches.get(requestedRace) ?? requestedRace;
   const reason = search.get("reason");
-  const all = store
-    .records()
-    .filter((row) => !race || (matches.get(row.editionId) ?? row.editionId) === race);
-  const rows = all.filter(
-    (row) =>
-      monitoringMatchesReason(row, reason) && (search.get("history") === "1" || isOpen(store, row)),
+  const historyView = search.get("history") === "1";
+  const todayView = !historyView && search.get("view") !== "all";
+  const today = hongKongDay(now);
+  const records = store.records();
+  const catalog = content.catalog;
+  const editions = new Map(catalog.map((edition) => [edition.id, edition]));
+  const deadlines = todayView ? verifiedDeadlines(records, catalog, matches) : null;
+  const all = records
+    .map((row) => followUp(store, row, matches))
+    .filter(({ edition }) => !race || edition === race);
+  const eligible = all.filter(
+    (item) => historyView || (item.open && (!todayView || isDueToday(item, today))),
   );
-  const query = new URLSearchParams(search);
-  const filters = [["", "全部原因"], ...Object.entries(labels)]
-    .map(([key, label]) => {
-      if (key) query.set("reason", key);
-      else query.delete("reason");
-      return `<a href="/race-monitoring?${escape(query)}">${escape(label)}</a>`;
-    })
+  const matchesReason = (item, key) =>
+    key === "submission"
+      ? hasPublicationIssue(item.publication)
+      : monitoringMatchesReason(item.row, key);
+  const rows = eligible.filter((item) => matchesReason(item, reason));
+  if (todayView) {
+    for (const item of rows)
+      item.priority = todayPriority(item, editions.get(item.edition), deadlines, today);
+    rows.sort(
+      (a, b) =>
+        a.priority.rank - b.priority.rank ||
+        (a.priority.date || "9999").localeCompare(b.priority.date || "9999") ||
+        a.row.key.localeCompare(b.row.key),
+    );
+  }
+  const groups = new Map();
+  const blockedGroups = new Map();
+  for (const item of rows) {
+    if (todayView && item.row.status === "blocked") {
+      const sources = [
+        ...new Set(
+          item.row.sources
+            .filter(({ status, url }) => status === "blocked" && url)
+            .map(({ url }) => url),
+        ),
+      ].sort();
+      const key = JSON.stringify(sources);
+      if (!blockedGroups.has(key)) blockedGroups.set(key, { sources, items: [] });
+      blockedGroups.get(key).items.push(item);
+      continue;
+    }
+    if (!groups.has(item.edition)) groups.set(item.edition, []);
+    groups.get(item.edition).push(item);
+  }
+  function href({
+    view = historyView ? "history" : todayView ? "today" : "all",
+    edition = race,
+    filter = reason,
+  } = {}) {
+    const params = new URLSearchParams();
+    if (view === "history") params.set("history", "1");
+    if (view === "all") params.set("view", "all");
+    if (edition) params.set("race", edition);
+    if (filter) params.set("reason", filter);
+    return "/race-monitoring" + (params.size ? "?" + escape(params) : "");
+  }
+  const active = (value) => (value ? ' aria-current="page"' : "");
+  const filters = [["", "全部原因"], ...Object.entries(labels), ["submission", "提交待處理"]]
+    .map(
+      ([key, label]) =>
+        `<a href="${href({ filter: key })}"${active(key === (reason ?? ""))}>${escape(label)}（${eligible.filter((item) => matchesReason(item, key)).length}）</a>`,
+    )
     .join(" · ");
   const candidate = all.find(
-    (row) => row.candidateEdition && row.editionId === race && !matches.has(race),
-  );
+    ({ row }) => row.candidateEdition && row.editionId === race && !matches.has(race),
+  )?.row;
   const matchForm = !candidate
     ? ""
     : `<form data-monitoring="match" class="panel">
@@ -198,31 +313,41 @@ export function monitoringDetail(content, search) {
     </select></label><label>操作者<input name="actor" required maxlength="120"></label>
     <label>配對原因<input name="reason" required maxlength="2000"></label>
     <button>配對屆次</button> <span role="status"></span></form>`;
-  const sections = rows
-    .map((row) => {
-      const d = store.decision(row.key);
-      const p = store.publication(
-        d?.evidence
-          ? {
-              ...row,
-              candidate: d.evidence.value,
-              ...(d.action === "listing" ? { previous: null } : {}),
-            }
-          : row,
-      );
-      const history = store
-        .history(row.key)
-        .map(
-          ({ at, row: old, result }) =>
-            `<li>${escape(at ?? result?.merge ?? "")} · ${escape(labels[old.status] ?? old.status)} · ${escape(valueText(old.candidate))}${old.field.startsWith("document.") && old.evidence[0]?.digest ? " · 檔案版本 " + escape(old.evidence[0].digest.slice(0, 12)) : ""}${result ? " · " + escape(publicationLabels[result.state] ?? result.state) : ""}</li>`,
-        )
-        .join("");
-      return `<article class="panel" id="${row.key}">
-      <h2>${[row.raceName, row.year, row.groupName, row.channelName, fields[row.field] ?? row.field].filter(Boolean).map(escape).join(" · ")}</h2>
-      <p>${escape(labels[row.status])} · ${escape(row.routeVersion ?? "")}</p>
+  function renderField({
+    row,
+    edition,
+    decision: d,
+    publication: p,
+    newEvidence,
+    priority,
+    showEdition,
+  }) {
+    const history = store
+      .history(row.key)
+      .map(
+        ({ at, row: old, result }) =>
+          `<li>${escape(at ?? result?.merge ?? "")} · ${escape(monitoringLabel(old))} · ${escape(valueText(old.candidate))}${documentVersion(old) ? " · 檔案版本 " + escape(documentVersion(old)) : ""}${result ? " · " + publicationStatus(result) : ""}</li>`,
+      )
+      .join("");
+    const title = [
+      showEdition ? (editions.get(edition)?.name ?? row.raceName) : "",
+      fieldLabel(row),
+      row.groupName || row.groupId,
+      row.channelName || row.channelId,
+      row.routeVersion,
+    ]
+      .filter(Boolean)
+      .map(escape)
+      .join(" · ");
+    const heading = todayView
+      ? `<a href="${href({ view: "all", edition, filter: "" })}#${row.key}">${title}</a>`
+      : title;
+    return `<article class="panel" id="${row.key}">
+      <h3>${heading}</h3>
+      <p>${[monitoringLabel(row), priority?.label, newEvidence, reviewStatus(d, today)].filter(Boolean).map(escape).join(" · ")}</p>
       <dl><dt>上次核實值及日期</dt><dd>${escape(valueText((row.previousVerified ?? row.lastVerified)?.value))} · ${escape((row.previousVerified ?? row.lastVerified)?.at)}</dd>
-      <dt>目錄現值</dt><dd>${escape(valueText(row.previous))}</dd><dt>今次候選</dt><dd>${escape(valueText(row.candidate))}</dd></dl>
-      ${row.field.startsWith("document.") && row.evidence[0]?.digest ? `<p>${typeof row.priorDigest === "string" ? "同一網址附件版本已更新 · " + escape(row.priorDigest.slice(0, 12)) + " → " : "文件版本 "}${escape(row.evidence[0].digest.slice(0, 12))}</p>` : ""}
+      <dt>目錄現值</dt><dd>${escape(valueText(row.previous))}</dd><dt>今次候選</dt><dd>${escape(valueText(row.candidate))}</dd><dt>覆查日期（香港）</dt><dd>${escape(d?.reviewAt ?? "未安排")}</dd></dl>
+      ${documentVersion(row) ? `<p>${typeof row.priorDigest === "string" ? "同一網址附件版本已更新 · " + escape(row.priorDigest.slice(0, 12)) + " → " : "文件版本 "}${escape(documentVersion(row))}</p>` : ""}
       <ul>${row.sources
         .filter((s) => s.url)
         .map(
@@ -231,8 +356,8 @@ export function monitoringDetail(content, search) {
         )
         .join("")}
       ${row.evidence.map((s) => `<li><a href="${escape(s.url)}" rel="noopener noreferrer" target="_blank">${escape(s.quote)}</a> · ${escape(s.checkedAt)} · ${escape(valueText(s.value))}${s.historicalUrl ? ` · <a href="${escape(s.historicalUrl)}" rel="noopener noreferrer" target="_blank">往屆圖</a>` : ""}</li>`).join("")}</ul>
-      ${d ? `<p>${escape(decisions[d.action])} · ${escape(d.actor)} · ${escape(d.at)} · ${escape(d.reason)}${d.reviewAt ? " · 覆查 " + escape(d.reviewAt) : ""}${d.basis !== observationBasis(row) ? " · 依據已更新" : ""}</p>` : ""}
-      ${p ? `<p>${escape(publicationLabels[p.state] ?? p.state)}${p.number ? ` · <a href="https://github.com/puaharro/running-table/pull/${p.number}" rel="noopener noreferrer" target="_blank">PR #${p.number}</a>` : ""}${"current" in p ? " · 最新值 " + escape(valueText(p.current)) : ""}</p>` : ""}
+      ${d ? `<p>${escape(decisions[d.action])} · ${escape(d.actor)} · ${escape(d.at)} · ${escape(d.reason)}</p>` : ""}
+      ${p ? `<p>${publicationStatus(p)}${"current" in p ? " · 最新值 " + escape(valueText(p.current)) : ""}</p>` : ""}
       <details><summary>補證或處理欄位</summary><form data-monitoring="decide">
       <input type="hidden" name="key" value="${row.key}">
       <label>處理<select name="action">${Object.entries(decisions)
@@ -253,14 +378,81 @@ export function monitoringDetail(content, search) {
       <button>儲存處理</button> <span role="status"></span></form></details>
       ${d?.evidence?.public && ["evidence", "listing"].includes(d.action) ? `<form data-monitoring="submit"><input type="hidden" name="key" value="${row.key}"><button>${p?.number ? "查詢 PR 結果" : p?.state === "pending" ? "重試提交" : "提交至內容 PR"}</button> <span role="status"></span></form>` : ""}
       <details><summary>巡查歷史</summary><ul>${history}</ul></details></article>`;
+  }
+  function groupSources(items) {
+    const buckets = new Map();
+    for (const item of items) {
+      const { row, publication } = item;
+      const canGroup = !["change", "conflict"].includes(row.status) && !hasPublicationIssue(publication);
+      const relevant = row.sources.filter(({ url, status }) => url && status === row.status);
+      const sources = [...new Set((relevant.length ? relevant : row.sources)
+        .filter(({ url }) => url).map(({ url }) => url))].sort();
+      const key = todayView && canGroup && sources.length
+        ? JSON.stringify([row.status, sources])
+        : row.key;
+      if (!buckets.has(key)) buckets.set(key, { status: row.status, sources, items: [] });
+      buckets.get(key).items.push(item);
+    }
+    return [...buckets.values()];
+  }
+  const editionBuckets = [...groups].map(([edition, items]) => ({
+    edition,
+    items,
+    buckets: groupSources(items),
+  }));
+  const taskCount = editionBuckets.reduce((total, { buckets }) => total + buckets.length, blockedGroups.size);
+  const editionSections = editionBuckets
+    .map(({ edition, items, buckets }) => {
+      const { row } = items[0];
+      const official = editions.get(edition);
+      const name = official?.name ?? row.raceName;
+      return `<section><h2>${escape(name)} · ${row.year} 屆${official ? "" : " · 候選屆次"}（${items.length}）</h2>
+      ${race ? "" : `<a href="${href({ edition })}">查看屆次待跟進</a>`}
+      ${buckets.map(({ status, sources, items: fields }) => fields.length === 1
+        ? renderField(fields[0])
+        : `<details class="panel" data-source-group><summary>${escape(labels[status] ?? status)} · ${fields.length} 個欄位</summary>
+          <ul>${sources.map((url) => `<li><a href="${escape(url)}" rel="noopener noreferrer" target="_blank">${escape(url)}</a></li>`).join("")}</ul>
+          ${fields.map(renderField).join("")}</details>`).join("")}</section>`;
     })
     .join("");
-  const overview = race && content.catalog.some((item) => item.id === race)
-    ? ` · <a href="/race-detail?race=${encodeURIComponent(race)}">返回本屆總覽</a>`
+  const blockedCount = [...blockedGroups.values()].reduce(
+    (count, { items }) => count + items.length,
+    0,
+  );
+  const sourceSections = blockedCount
+    ? `<section id="blocked-sources" aria-labelledby="blocked-sources-title">
+    <h2 id="blocked-sources-title">按共同來源分組（${blockedCount} 個受阻欄位）</h2>
+    ${[...blockedGroups.values()]
+      .map(
+        ({ sources, items }) =>
+          `<details class="panel" data-blocked-source-group>
+        <summary>${escape(sources.join("、") || "未有來源網址")}（${items.length} 欄）</summary>
+        ${sources.length ? `<ul>${sources.map((url) => `<li><a href="${escape(url)}" rel="noopener noreferrer" target="_blank">${escape(url)}</a></li>`).join("")}</ul>` : ""}
+        ${items.map((item) => renderField({ ...item, showEdition: true })).join("")}
+      </details>`,
+      )
+      .join("")}
+    </section>`
     : "";
-  return `<h1>賽事資料 · 待跟進</h1><p><a href="/races">返回賽事資料</a>${overview}</p>
-    ${monitoringDashboard(content)}<nav aria-label="跟進原因">${filters}</nav>
-    <p><a href="/race-monitoring?history=1${race ? "&amp;race=" + encodeURIComponent(race) : ""}">顯示包括已核實欄位嘅歷史</a></p>
+  const sections = editionSections + sourceSections;
+  const overview =
+    race && content.catalog.some((item) => item.id === race)
+      ? ` · <a href="/race-detail?race=${encodeURIComponent(race)}">返回本屆總覽</a>`
+      : "";
+  return `<h1>賽事資料 · 待跟進</h1><p><a href="/races">返回賽事資料</a>${race ? ` · <a href="${href({ edition: "" })}">所有屆次</a>` : ""}${overview}</p>
+    ${monitoringDashboard(content)}
+    <nav class="actions" aria-label="待跟進檢視">
+      <a href="${href({ view: "today" })}"${active(todayView)}>今日待辦</a>
+      <a href="${href({ view: "all" })}"${active(!todayView && !historyView)}>全部未結</a>
+      <a href="${href({ view: "history" })}"${active(historyView)}>巡查歷史</a>
+    </nav><nav aria-label="跟進原因">${filters}</nav>
+    ${todayView && rows.length ? `<p>${taskCount} 項跟進 · ${rows.length} 個欄位</p>` : ""}
+    ${blockedCount ? `<p><a href="#blocked-sources">跳到受阻來源（${blockedCount} 欄）</a></p>` : ""}
+    <details><summary>其他巡查操作</summary>
+      <div class="actions"><a href="/race-editor">新增私人賽事</a>
+        <a href="/materials#registration-review">報名覆核</a>
+        <a href="/editorial?step=scan#scan-work-history">舊工作紀錄</a></div>
+    </details>
     ${matchForm}
-    ${sections || "<p>暫無符合條件嘅欄位。</p>"}`;
+    ${sections || (todayView && !eligible.length ? "<p>今日冇待處理項目</p>" : "<p>暫無符合條件嘅欄位。</p>")}`;
 }

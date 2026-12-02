@@ -112,6 +112,7 @@ export async function scanCatalog(
     groupId,
     source,
     previousRun,
+    dueOnly = false,
     scheduled = false,
   } = {},
 ) {
@@ -150,7 +151,9 @@ export async function scanCatalog(
     if (attempts.has(url)) return attempts.get(url);
     const key = kind + ":" + url;
     const last = requestState.get(key);
-    if (!shouldCheck(last, { now, scheduled, critical, weekly })) {
+    const checkedToday = dueOnly && last?.status === "read" &&
+      hkDay(Date.parse(last.checkedAt)) === hkDay(now);
+    if (checkedToday || !shouldCheck(last, { now, scheduled: scheduled || dueOnly, critical, weekly })) {
       deferred.add(url);
       return { url, deferred: true };
     }
@@ -345,6 +348,9 @@ export async function scanCatalog(
     const noticePages = [];
     if (!source) {
       for (const link of links.values()) {
+        const historicalMap = race.id.startsWith("schkm-youth-") &&
+          /\/SCHKM(20\d\d)_Youth_Run_Map[^/]*\./i.exec(new URL(link.url).pathname);
+        if (historicalMap && Number(historicalMap[1]) < Number(race.date.slice(0, 4))) continue;
         const key = documentKey(race.id, link.url);
         const last = documentChecks.get(key);
         const due =

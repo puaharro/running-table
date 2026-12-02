@@ -1,11 +1,11 @@
-import { EditorialJobs } from "../content-management/editorial-jobs.mjs";
+import { EditorialJobs, researchDueDate } from "../content-management/editorial-jobs.mjs";
 
-const day = 86400000;
 const rounds = [2, 7];
-export function queuePostRaceResearch(content, at, since = "2026-12-01") {
+
+export function postRaceRounds(catalog, at, since = "2026-12-01") {
   const today = new Date(Date.parse(at) + 8 * 3600000).toISOString().slice(0, 10);
-  const jobs = new EditorialJobs(content);
-  for (const race of content.baseCatalog) {
+  const work = [];
+  for (const race of catalog) {
     if (
       race.publication !== "published" ||
       (race.country ?? "香港") !== "香港" ||
@@ -13,20 +13,25 @@ export function queuePostRaceResearch(content, at, since = "2026-12-01") {
     )
       continue;
     for (const group of race.groups) {
-      const date = group.endDate ?? group.date;
+      const date = group.endDate ?? group.date ?? race.endDate ?? race.date;
       if (!date || date < since) continue;
       for (const round of rounds) {
-        if (Date.parse(today) - Date.parse(date) < round * day) continue;
-        jobs.start(
-          {
-            step: "research",
-            race_id: race.id,
-            year: Number(race.date.slice(0, 4)),
-            group: group.id,
-          },
-          { round, nested: true },
-        );
+        const dueDate = researchDueDate(date, round);
+        if (!dueDate || today < dueDate) continue;
+        work.push({
+          scope: { step: "research", race_id: race.id, year: Number(race.date.slice(0, 4)), group: group.id },
+          round,
+          due: today === dueDate,
+        });
       }
     }
   }
+  return work;
+}
+
+export function queuePostRaceResearch(content, at) {
+  const work = postRaceRounds(content.baseCatalog, at);
+  if (!work.length) return;
+  const jobs = new EditorialJobs(content);
+  for (const { scope, round } of work) jobs.start(scope, { round, nested: true });
 }
