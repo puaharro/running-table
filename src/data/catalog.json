@@ -6401,7 +6401,8 @@
             "priceUnit": "每位",
             "registrationDeadlineCondition": "until-full",
             "registrationVerifiedAt": "2026-12-02T05:24:54.474Z",
-            "soldOutSourceId": "kai-tak-run-2027-cms-355d3225e1306c5e"
+            "soldOutSourceId": "kai-tak-run-2027-cms-355d3225e1306c5e",
+            "registrationNote": "大會 12 月 1 日公告確認本組已額滿。"
           }
         ],
         "startTime": "2027-02-21T07:30:00+08:00",
@@ -6497,7 +6498,7 @@
             "currency": "HKD",
             "status": "full",
             "registrationUrl": "https://kaitakrun27.sportsoho.com/form/enrolment-form",
-            "registrationNote": "大會報名表可選本組。參加者須按大會要求登記啟德體育園會員，實際名額以大會為準。",
+            "registrationNote": "大會 12 月 1 日公告確認本組已額滿。",
             "sourceIds": [
               "kai-tak-run-2027-official",
               "kai-tak-run-2027-registration-fee-20261125",

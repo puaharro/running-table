@@ -1,6 +1,7 @@
 import { englishDate } from "./english-races";
 
 const terms: Readonly<Record<string, string>> = {
+  "大會 12 月 1 日公告確認本組已額滿。": "The organiser’s 1 December notice confirms this category is full.",
   "全馬及半馬由北潭涌郊野公園閘口內起步，終點設於萬宜水庫路線的 Y 形路口。":
     "The marathon and half marathon start inside the Pak Tam Chung country park barrier and finish at the Y-junction on the High Island Reservoir route.",
   "全馬 06:00 起跑，時限 5 小時；半馬 07:00 起跑，時限 3 小時。":
