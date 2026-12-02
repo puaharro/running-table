@@ -1110,3 +1110,136 @@ test("due reviews use Hong Kong race-end days and recheck saved batches after ca
     local.close();
   }
 });
+
+test("research due queue uses stable group IDs even when groups share a label or are renamed", async () => {
+  const { EditorialJobs } = await import("../scripts/content-management/editorial-jobs.mjs");
+  const [race] = catalog();
+  const group = race.groups[0];
+  const second = { ...group, id: "same-label-other-group" };
+  race.groups = [group, second];
+  const content = new ContentStore(":memory:", "demo", [race]);
+  try {
+    const monitor = new MonitoringStore(content);
+    const jobs = new EditorialJobs(content);
+    monitor.ingest(path("same-label"), run([], "same-label", "2027-01-18T02:00:00Z"));
+    assert.deepEqual(jobs.list().map((job) => job.group_id).sort(), [group.id, second.id].sort());
+    const original = jobs.list().find((job) => job.group_id === group.id);
+    const updated = jobs.update({
+      id: original.id, expected_revision: original.revision,
+      state: "running", note: "已查閱首個來源", items: [],
+    });
+    group.name += "（新組名）";
+    monitor.ingest(path("renamed"), run([], "renamed", "2027-01-19T02:00:00Z"));
+    const renamed = jobs.get(original.id);
+    assert.equal(renamed.group, group.name);
+    assert.equal(renamed.group_id, group.id);
+    assert.equal(renamed.state, updated.state);
+    assert.equal(renamed.note, updated.note);
+    assert.equal(jobs.list().length, 2);
+    assert.deepEqual(jobs.history(original.id).slice(1), [updated, original]);
+  } finally {
+    content.close();
+  }
+});
+
+test("research due queue hides a rescheduled job and resumes its saved progress when due again", async () => {
+  const { EditorialJobs } = await import("../scripts/content-management/editorial-jobs.mjs");
+  const { renderEditorial } = await import("../scripts/content-management/editorial-view.mjs");
+  const { recordResearchDue } = await import("../scripts/race-monitoring/research-due.mjs");
+  const [race] = catalog();
+  race.groups = [race.groups[0]];
+  const [group] = race.groups;
+  group.endDate = "2027-01-17";
+  const content = new ContentStore(":memory:", "demo", [race]);
+  try {
+    const monitor = new MonitoringStore(content);
+    const jobs = new EditorialJobs(content);
+    const records = new Map();
+    const journal = {
+      putRecord: async (recordPath, event) => {
+        if (!records.has(recordPath)) records.set(recordPath, event);
+        return records.get(recordPath);
+      },
+      records: async () => [...records].map(([recordPath, event]) => ({
+        path: recordPath, read: async () => event,
+      })),
+    };
+    await recordResearchDue({ catalog: [race], at: "2027-01-19T02:00:00Z", journal });
+    await monitor.sync(journal);
+    const [original] = jobs.list();
+    const progress = jobs.update({
+      id: original.id, expected_revision: original.revision,
+      state: "awaiting_login", note: "保留登入後續查位置", items: [],
+    });
+
+    group.endDate = "2027-01-25";
+    assert.deepEqual(jobs.list(), []);
+    assert.deepEqual(jobs.list({ includeInactive: true }), [progress]);
+    assert.equal(jobs.context(original.id).active, false);
+    assert.throws(() => jobs.update({
+      id: original.id, expected_revision: progress.revision,
+      state: "running", note: "過期待辦", items: [],
+    }), /工作版本已更新/);
+    const selected = renderEditorial(
+      content, "fixture", new URLSearchParams({ step: "research", job: original.id }),
+    );
+    const queue = renderEditorial(content, "fixture", new URLSearchParams({ step: "research" }));
+    assert.match(queue, /已移出有效隊列嘅賽後待辦/);
+    assert.ok(queue.includes(original.id));
+    assert.match(selected, /保留登入後續查位置/);
+    assert.ok(!renderEditorial(content, "fixture", new URLSearchParams()).includes(original.id));
+    await monitor.sync(journal);
+    assert.deepEqual(jobs.list(), []);
+
+    await recordResearchDue({ catalog: [race], at: "2027-01-27T02:00:00Z", journal });
+    await monitor.sync(journal);
+    const [resumed] = jobs.list();
+    assert.equal(resumed.id, original.id);
+    assert.equal(resumed.race_end_date, group.endDate);
+    assert.equal(resumed.state, progress.state);
+    assert.equal(resumed.note, progress.note);
+    assert.deepEqual(jobs.history(original.id), [resumed, progress, original]);
+    await monitor.sync(journal);
+    assert.deepEqual(jobs.list(), [resumed]);
+  } finally {
+    content.close();
+  }
+});
+
+test("research due queue links unambiguous legacy group labels without replacing existing history", async () => {
+  const { createHash } = await import("node:crypto");
+  const { EditorialJobs } = await import("../scripts/content-management/editorial-jobs.mjs");
+  const [race] = catalog();
+  race.groups = [race.groups[0]];
+  const [group] = race.groups;
+  const content = new ContentStore(":memory:", "demo", [race]);
+  try {
+    const monitor = new MonitoringStore(content);
+    const jobs = new EditorialJobs(content);
+    // Seed a version in the pre-migration format from an already imported official run.
+    const oldRun = run([], "legacy-date", "2027-01-18T02:00:00Z");
+    content.db.prepare("INSERT INTO monitoring_events VALUES (?, ?)").run(
+      path("legacy-date"), JSON.stringify(oldRun),
+    );
+    const scope = { step: "research", race_id: race.id, year: 2027, group: group.name, round: 2 };
+    const former = {
+      ...scope,
+      id: createHash("sha256").update(JSON.stringify(scope)).digest("hex"),
+      revision: 1, state: "running", items: [], note: "原本查閱進度", updated_at: oldRun.payload.at,
+    };
+    jobs.write(former, 0);
+    assert.deepEqual(jobs.list(), []);
+    await monitor.sync({ records: async () => [] });
+    const [linked] = jobs.list();
+    assert.equal(linked.id, former.id);
+    assert.equal(linked.group_id, group.id);
+    assert.equal(linked.note, former.note);
+    assert.deepEqual(jobs.history(former.id), [linked, former]);
+    group.name += "（更名）";
+    monitor.ingest(path("legacy-rename"), run([], "legacy-rename", "2027-01-19T02:00:00Z"));
+    assert.equal(jobs.list().length, 1);
+    assert.equal(jobs.get(former.id).group, group.name);
+  } finally {
+    content.close();
+  }
+});

@@ -1,3 +1,4 @@
+import { EditorialJobs } from "../content-management/editorial-jobs.mjs";
 import { hongKongDate, queuePostRaceResearch } from "./research-jobs.mjs";
 import { ReviewError } from "../threads/review-store.mjs";
 import { applyFinding, validateCatalog } from "../content-management/catalog-release.mjs";
@@ -335,6 +336,15 @@ export class MonitoringStore {
       for (const { payload } of researchBatches) {
         const event = JSON.parse(payload);
         queuePostRaceResearch(this.content, event.at, event.items);
+      }
+      // Older CMS rows were queued from official runs without a group ID.
+      const jobs = new EditorialJobs(this.content);
+      if (jobs.list({ includeInactive: true }).some((job) => job.round && !job.group_id)) {
+        const lastRun = this.db.prepare(
+          `SELECT json_extract(payload, '$.payload.at') AS at FROM monitoring_events
+           WHERE json_extract(payload, '$.kind')='run' ORDER BY julianday(at) DESC LIMIT 1`,
+        ).get();
+        if (lastRun) queuePostRaceResearch(this.content, lastRun.at);
       }
       for (const { month, sha } of batch.completedMonths)
         checkpoint.run(batch.repository, month, sha);

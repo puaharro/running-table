@@ -1,4 +1,4 @@
-import { EditorialJobs } from "../content-management/editorial-jobs.mjs";
+import { EditorialJobs, isResearchRace, researchEndDate } from "../content-management/editorial-jobs.mjs";
 
 const day = 86400000;
 const rounds = [2, 7];
@@ -11,14 +11,9 @@ export function dueResearch(catalog, at) {
   const today = hongKongDate(at);
   const due = [];
   for (const race of catalog) {
-    if (
-      race.publication !== "published" ||
-      (race.country ?? "香港") !== "香港" ||
-      ["cancelled", "postponed"].includes(race.status)
-    )
-      continue;
+    if (!isResearchRace(race)) continue;
     for (const group of race.groups) {
-      const date = group.endDate ?? group.date;
+      const date = researchEndDate(group);
       if (!date || date < since) continue;
       for (const round of rounds) {
         if (Date.parse(today) - Date.parse(date) < round * day) continue;
@@ -44,8 +39,7 @@ export function queuePostRaceResearch(
   const jobs = new EditorialJobs(content);
   for (const item of candidates) {
     if (!eligible.has(researchDueKey(item))) continue;
-    const { race_id, year, group, round } = item;
-    jobs.start({ step: "research", race_id, year, group }, { round, nested: true });
+    jobs.scheduleResearch(item);
   }
 }
 

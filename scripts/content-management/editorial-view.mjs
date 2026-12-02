@@ -176,14 +176,16 @@ function researchState(job, coverage) {
   return job.state;
 }
 
-function jobPanel(content, job) {
-  const race = job.race_id && new Workflow(content).race(job.race_id);
+function jobPanel(content, job, service) {
+  const race = content.catalog.find(({ id }) => id === job.race_id);
+  const active = service.isActive(job);
   const scope = { race: job.race_id, year: job.year, group: job.group };
   const progress =
-    job.step === "research" ? new Workflow(content).coverage(job.race_id, job.year, job.round) : [];
+    job.step === "research" && race ? new Workflow(content).coverage(job.race_id, job.year, job.round) : [];
   const state = researchState(job, progress);
+  const versions = job.round ? service.history(job.id) : [];
   const next =
-    job.step === "research"
+    !active ? "" : job.step === "research"
       ? `<a href="${e(link("/research-progress", { ...scope, ...(job.round === 7 ? { round: 7 } : {}) }))}">逐來源進度及登入</a> ·
     <a href="${e(link("/materials", scope))}">查看及匯入本屆材料</a>
     ${submit("start", hidden("step", "assessment") + hidden("race_id", job.race_id) + hidden("year", job.year) + hidden("group", job.group), "開啟五項分析")}`
@@ -192,6 +194,8 @@ function jobPanel(content, job) {
         : "";
   return `<section class="panel"><h2>${e([race?.name || editorialSteps[job.step], job.year, job.group, job.round ? `賽後第 ${job.round} 日` : null].filter(Boolean).join(" · "))}</h2>
     <p>${e(jobStates[state])} · <time datetime="${e(job.updated_at)}">${e(job.updated_at)}</time></p>
+    ${active ? "" : '<p class="banner">已移出有效隊列，保留原有進度及紀錄。符合目前賽程嘅到期批次入庫後，可繼續同一工作。</p>'}
+    ${job.race_end_date ? `<p>待辦依據嘅組別完結日 ${e(job.race_end_date)}</p>` : ""}
     ${job.note ? `<p>${e(job.note)}</p>` : ""}
     ${progress.length ? `<p>已完成 ${progress.filter(({ data }) => ["reviewed", "no_results"].includes(data.state)).length}／${progress.length} 類來源</p>` : ""}
     ${job.items
@@ -213,13 +217,16 @@ function jobPanel(content, job) {
       }</article>`,
       )
       .join("")}
-    ${next}<details><summary>研究助手工作識別</summary><code>${e(job.id)}</code></details></section>`;
+    ${next}${versions.length ? `<details><summary>待辦版本及進度紀錄</summary><ul>${versions.map((entry) =>
+      `<li>第 ${entry.revision} 版 · ${e(entry.race_end_date ?? "原有紀錄")} · ${e(jobStates[entry.state])}${entry.note ? `<p>${e(entry.note)}</p>` : ""}</li>`).join("")}</ul></details>` : ""}<details><summary>研究助手工作識別</summary><code>${e(job.id)}</code></details></section>`;
 }
 
 export function renderEditorial(content, token, params) {
   const step = params.get("step");
   const service = new EditorialJobs(content);
-  const all = service.list();
+  const history = service.list({ includeInactive: true });
+  const all = history.filter((job) => service.isActive(job));
+  const archived = step === "research" ? history.filter((job) => !service.isActive(job)) : [];
   const selected = params.get("job") ? service.get(params.get("job")) : null;
   const workflow = new Workflow(content);
   const copies = workflow.list("website");
@@ -238,7 +245,7 @@ export function renderEditorial(content, token, params) {
       ]
         .filter(Boolean)
         .join(" · "),
-    )}</a> · ${e(jobStates[displayState(job)])}</li>`;
+    )}</a> · ${e(service.isActive(job) ? jobStates[displayState(job)] : "已移出有效隊列")}</li>`;
   const actions = Object.entries(editorialSteps)
     .map(([key, title]) => `<a class="button" href="/editorial?step=${key}">${e(title)}</a>`)
     .join(" ");
@@ -280,9 +287,9 @@ export function renderEditorial(content, token, params) {
            ? `<h2>待人工審核</h2><ul>${reviews(waiting) || "<li>暫時未有待審稿件。</li>"}</ul>
        <h2>已確認網頁稿</h2><ul>${confirmed.map((row) => `<li><a href="/website-copy?id=${e(row.id)}">${e(row.data.title)}</a> · ${row.data.year} ${e(row.data.group)} · <a href="${e(link("/public-selection", { kind: "score", id: row.id }))}">接入公開網站</a></li>`).join("") || "<li>暫時未有已確認五項評分稿。</li>"}</ul>`
            : selected?.step === step
-             ? jobPanel(content, selected)
+             ? jobPanel(content, selected, service)
              : `<section class="panel">${startForm(content, step)}</section>
-       <h2>工作紀錄</h2><ul>${work.map(jobLink).join("") || "<li>暫時未有工作。</li>"}</ul><p><a href="/agent-tools">研究助手連線及操作</a></p>`
+       <h2>工作紀錄</h2><ul>${work.map(jobLink).join("") || "<li>暫時未有工作。</li>"}</ul>${archived.length ? `<details><summary>已移出有效隊列嘅賽後待辦</summary><ul>${archived.map(jobLink).join("")}</ul></details>` : ""}<p><a href="/agent-tools">研究助手連線及操作</a></p>`
        }`
       : `<h1>內容管理</h1><section class="actions">${actions}</section><section class="panel"><h2>需要我處理</h2><ul>${needsAction.map(jobLink).join("")}${reviews(waiting) || ""}</ul>${!waiting.length && !needsAction.length ? "<p>暫時未有待辦。</p>" : ""}</section><p><a href="/drafts">評論草稿</a> · <a href="/agent-tools">研究助手</a></p>`,
     client,
