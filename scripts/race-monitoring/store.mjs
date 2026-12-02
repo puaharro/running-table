@@ -1,4 +1,5 @@
-import { queuePostRaceResearch } from "./research-jobs.mjs";
+import { EditorialJobs } from "../content-management/editorial-jobs.mjs";
+import { hongKongDate, queuePostRaceResearch } from "./research-jobs.mjs";
 import { ReviewError } from "../threads/review-store.mjs";
 import { applyFinding, validateCatalog } from "../content-management/catalog-release.mjs";
 import { publicHash } from "../../src/lib/cms-runtime-schema.mjs";
@@ -292,6 +293,18 @@ export class MonitoringStore {
               }),
             );
         }
+      } else if (event?.kind === "research_due") {
+        if (
+          event.version !== 1 || !iso(event.at) ||
+          !path.endsWith("/research-due-" + hongKongDate(event.at) + ".json") ||
+          !Array.isArray(event.items) || event.items.length > 3000 ||
+          event.items.some((item) =>
+            !id(item?.race_id) || !id(item.group) ||
+            !Number.isInteger(item.year) || item.year < 1900 || item.year > 2200 ||
+            ![2, 7].includes(item.round) || !iso(item.date) ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(item.date))
+        ) fail("私人賽後研究交接格式無效");
+        queuePostRaceResearch(this.content, event.at, event.items);
       } else if (event?.kind === "summary") {
         const summary = event.summary;
         if (
@@ -341,6 +354,23 @@ export class MonitoringStore {
        ON CONFLICT(repository,month) DO UPDATE SET sha=excluded.sha`,
     );
     this.transaction(() => {
+      // Reconcile recorded rounds after catalog updates, even for unchanged journal months.
+      const researchBatches = this.db.prepare(
+        "SELECT payload FROM monitoring_events WHERE json_extract(payload, '$.kind')='research_due'"
+      ).iterate();
+      for (const { payload } of researchBatches) {
+        const event = JSON.parse(payload);
+        queuePostRaceResearch(this.content, event.at, event.items);
+      }
+      // Older CMS rows were queued from official runs without a group ID.
+      const jobs = new EditorialJobs(this.content);
+      if (jobs.list({ includeInactive: true }).some((job) => job.round && !job.group_id)) {
+        const lastRun = this.db.prepare(
+          `SELECT json_extract(payload, '$.payload.at') AS at FROM monitoring_events
+           WHERE json_extract(payload, '$.kind')='run' ORDER BY julianday(at) DESC LIMIT 1`,
+        ).get();
+        if (lastRun) queuePostRaceResearch(this.content, lastRun.at);
+      }
       for (const { month, sha } of batch.completedMonths)
         checkpoint.run(batch.repository, month, sha);
     });

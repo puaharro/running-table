@@ -1,37 +1,62 @@
-import { EditorialJobs, researchDueDate } from "../content-management/editorial-jobs.mjs";
+import {
+  EditorialJobs,
+  isResearchRace,
+  researchDueDate,
+  researchEndDate,
+} from "../content-management/editorial-jobs.mjs";
 
 const rounds = [2, 7];
+const since = "2026-12-01";
 
-export function postRaceRounds(catalog, at, since = "2026-12-01") {
-  const today = new Date(Date.parse(at) + 8 * 3600000).toISOString().slice(0, 10);
-  const work = [];
+export const hongKongDate = (at) =>
+  new Date(Date.parse(at) + 8 * 3600000).toISOString().slice(0, 10);
+
+export function dueResearch(catalog, at) {
+  const today = hongKongDate(at);
+  const due = [];
   for (const race of catalog) {
-    if (
-      race.publication !== "published" ||
-      (race.country ?? "香港") !== "香港" ||
-      ["cancelled", "postponed"].includes(race.status)
-    )
-      continue;
+    if (!isResearchRace(race)) continue;
     for (const group of race.groups) {
-      const date = group.endDate ?? group.date ?? race.endDate ?? race.date;
+      const date = researchEndDate(group, race);
       if (!date || date < since) continue;
       for (const round of rounds) {
         const dueDate = researchDueDate(date, round);
         if (!dueDate || today < dueDate) continue;
-        work.push({
-          scope: { step: "research", race_id: race.id, year: Number(race.date.slice(0, 4)), group: group.id },
+        due.push({
+          race_id: race.id,
+          year: Number(race.date.slice(0, 4)),
+          group: group.id,
+          date,
           round,
-          due: today === dueDate,
         });
       }
     }
   }
-  return work;
+  return due;
 }
 
-export function queuePostRaceResearch(content, at) {
-  const work = postRaceRounds(content.baseCatalog, at);
-  if (!work.length) return;
+export function postRaceRounds(catalog, at) {
+  const today = hongKongDate(at);
+  return dueResearch(catalog, at).map(({ race_id, year, group, date, round }) => ({
+    scope: { step: "research", race_id, year, group },
+    round,
+    due: today === researchDueDate(date, round),
+  }));
+}
+
+export function queuePostRaceResearch(
+  content,
+  at,
+  candidates = dueResearch(content.baseCatalog, at),
+) {
+  const eligible = new Set(dueResearch(content.baseCatalog, at).map(researchDueKey));
   const jobs = new EditorialJobs(content);
-  for (const { scope, round } of work) jobs.start(scope, { round, nested: true });
+  for (const item of candidates) {
+    if (!eligible.has(researchDueKey(item))) continue;
+    jobs.scheduleResearch(item);
+  }
+}
+
+function researchDueKey({ race_id, year, group, date, round }) {
+  return JSON.stringify([race_id, year, group, date, round]);
 }

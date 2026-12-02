@@ -491,10 +491,21 @@ test("five scores stay with their evidence, group and edition throughout human r
     const refreshed = createScoredCopy(content, { id: analysis.id, expected_revision: 2 });
     assert.equal(refreshed.revision, 2);
     assert.equal(refreshed.status, "draft");
-    importMaterials(content, [{ ...sample, url: "https://example.com/new", text: "新增證據" }]);
+    importMaterials(content, [{ ...sample, topic: "baggage", url: "https://example.com/new", text: "新增證據" }]);
+    assert.equal(createScoredCopy(content, { id: analysis.id, expected_revision: 2 }).revision, 2);
+    const newEvidence = materials(content, race.id).find((item) => item.url.endsWith("/new"));
+    content.db.prepare("INSERT INTO agent_research_links VALUES(?,?)").run(
+      newEvidence.id, JSON.stringify({ dataset_id: "fixture-baggage", record_key: "comment:new" }),
+    );
+    content.researchReviews = {
+      decisions: (id) => id === "fixture-dataset"
+        ? [{ record_key: "comment:fixture", decision, revision }]
+        : [{ record_key: "comment:new", decision: "keep", revision: 1 }],
+    };
+    assert.deepEqual(w.changedAssessmentTopics(w.get(analysis.id)), ["寄存"]);
     assert.throws(
       () => createScoredCopy(content, { id: analysis.id, expected_revision: 2 }),
-      /材料版本已變/,
+      /材料版本已變.*寄存/,
     );
   } finally {
     content.close();

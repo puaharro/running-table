@@ -33,6 +33,7 @@ export function scoredSelection(content, input, { file = index } = {}) {
     },
     public_copy: copy,
     assessment: bundle.assessment,
+    ...(bundle.highlights ? { highlights: bundle.highlights } : {}),
   };
   const selection = { hash: publicHash(record), record };
   validateScoredSelection(selection);

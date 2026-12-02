@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Workflow } from "./workflow.mjs";
-import { scopedMaterials } from "./editorial-data.mjs";
+import { assessmentMaterials, scopedMaterials } from "./editorial-data.mjs";
 import { ReviewError } from "../threads/review-store.mjs";
 
 const fail = (message, status = 400) => {
@@ -25,11 +25,12 @@ export function researchDueDate(date, round) {
 }
 
 export function researchCoverage(workflow, job) {
-  const rows = workflow.coverage(job.race_id, job.year);
+  const rows = workflow.coverage(job.race_id, job.year, job.round);
   if (!job.round) return rows.map((row) => ({ ...row, roundComplete: completedSource(row) }));
   const race = workflow.race(job.race_id);
-  const group = race.groups.find(({ id, name }) => id === job.group || name === job.group);
-  const dueDate = researchDueDate(group?.endDate ?? group?.date ?? race.endDate ?? race.date, job.round);
+  const group = race.groups.find(({ id }) => id === job.group_id);
+  const date = job.race_end_date ?? researchEndDate(group, race);
+  const dueDate = researchDueDate(date, job.round);
   const cutoff = Date.parse(dueDate + "T00:00:00+08:00");
   return rows.map((row) => ({
     ...row,
@@ -37,6 +38,15 @@ export function researchCoverage(workflow, job) {
     checkedThisRound: Date.parse(row.data.checked_at) >= cutoff,
   }));
 }
+
+export const isResearchRace = (race) =>
+  race?.publication === "published" &&
+  (race.country ?? "香港") === "香港" &&
+  !["cancelled", "postponed"].includes(race.status);
+
+export const researchEndDate = (group, race) =>
+  group && (group.endDate ?? group.date ?? race.endDate ?? race.date);
+const jobId = (scope) => createHash("sha256").update(JSON.stringify(scope)).digest("hex");
 
 export class EditorialJobs {
   constructor(content) {
@@ -48,10 +58,26 @@ export class EditorialJobs {
       id TEXT NOT NULL, revision INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(id, revision));`);
   }
 
-  list() {
+  list({ includeInactive = false } = {}) {
     return this.db
       .prepare("SELECT payload FROM editorial_jobs ORDER BY rowid DESC")
       .all()
+      .map((row) => JSON.parse(row.payload))
+      .filter((job) => includeInactive || this.isActive(job));
+  }
+
+  isActive(job) {
+    if (!job.round) return true;
+    const race = this.content.baseCatalog.find(({ id }) => id === job.race_id);
+    if (!isResearchRace(race) || Number(race.date.slice(0, 4)) !== job.year) return false;
+    const group = race.groups.find(({ id }) => id === job.group_id);
+    return Boolean(job.race_end_date && job.race_end_date === researchEndDate(group, race));
+  }
+
+  history(id) {
+    return this.db
+      .prepare("SELECT payload FROM editorial_job_versions WHERE id=? ORDER BY revision DESC")
+      .all(id)
       .map((row) => JSON.parse(row.payload));
   }
 
@@ -61,7 +87,7 @@ export class EditorialJobs {
     return JSON.parse(row.payload);
   }
 
-  start(input, { round, nested = false } = {}) {
+  start(input, { nested = false } = {}) {
     if (!input || typeof input !== "object") fail("請指定工作。");
     let { step, race_id, year, group } = input;
     if (!["scan", "details", "research", "assessment"].includes(step)) fail("請選擇工作。");
@@ -83,10 +109,8 @@ export class EditorialJobs {
         group = race.groups.find((item) => item.id === group)?.name ?? group;
       }
     }
-    if (round !== undefined && (step !== "research" || ![2, 7].includes(round)))
-      fail("賽後研究輪次無效。");
-    const scope = { step, race_id, year, group, ...(round ? { round } : {}) };
-    const id = createHash("sha256").update(JSON.stringify(scope)).digest("hex");
+    const scope = { step, race_id, year, group };
+    const id = jobId(scope);
     const row = this.db.prepare("SELECT payload FROM editorial_jobs WHERE id=?").get(id);
     const current = row && JSON.parse(row.payload);
     const job = {
@@ -98,14 +122,54 @@ export class EditorialJobs {
       items: [],
       note: "",
     };
-    return round && current ? current : this.write(job, current?.revision ?? 0, { nested });
+    return this.write(job, current?.revision ?? 0, { nested });
+  }
+
+  scheduleResearch({ race_id, year, group: group_id, date, round }) {
+    const race = this.content.baseCatalog.find(({ id }) => id === race_id);
+    const group = race.groups.find(({ id }) => id === group_id);
+    const scope = { step: "research", race_id, year, group_id, round };
+    const stableId = jobId(scope);
+    const stable = this.db.prepare(
+      `SELECT payload FROM editorial_jobs
+       WHERE json_extract(payload, '$.race_id')=?
+         AND json_extract(payload, '$.year')=?
+         AND json_extract(payload, '$.group_id')=?
+         AND json_extract(payload, '$.round')=?
+       LIMIT 1`,
+    ).get(race_id, year, group_id, round);
+    // The original queue used the group label as the identifier. Link it only
+    // when the current catalog uniquely identifies that label.
+    const legacy = !stable && race.groups.filter(({ name }) => name === group.name).length === 1
+      ? this.db.prepare(
+          "SELECT payload FROM editorial_jobs WHERE id=? AND json_extract(payload, '$.group_id') IS NULL",
+        ).get(jobId({ step: "research", race_id, year, group: group.name, round }))
+      : null;
+    const current = stable || legacy ? JSON.parse((stable || legacy).payload) : null;
+    if (current?.group_id === group_id && current.group === group.name &&
+        current.race_end_date === date) return current;
+
+    return this.write({
+      state: "queued",
+      items: [],
+      note: "",
+      ...current,
+      ...(current?.state === "complete" && current.race_end_date &&
+        current.race_end_date !== date ? { state: "running" } : {}),
+      ...scope,
+      group: group.name,
+      race_end_date: date,
+      id: current?.id ?? stableId,
+      revision: (current?.revision ?? 0) + 1,
+      updated_at: new Date().toISOString(),
+    }, current?.revision ?? 0, { nested: true });
   }
 
   update(input, { nested = false } = {}) {
     if (!input || typeof input !== "object") fail("請指定工作進度。");
     const { id, expected_revision, state, note, items } = input;
     const job = this.get(id);
-    if (job.revision !== expected_revision || job.state === "complete")
+    if (job.revision !== expected_revision || job.state === "complete" || !this.isActive(job))
       fail("工作版本已更新。", 409);
     if (
       !["running", "awaiting_login", "review", "complete"].includes(state) ||
@@ -135,7 +199,7 @@ export class EditorialJobs {
               data.race_id === job.race_id &&
               data.year === job.year &&
               data.group === job.group &&
-              basis.materials === new Workflow(this.content).assessmentBasis(data),
+              !new Workflow(this.content).changedAssessmentTopics({ basis, data }).length,
           )
       )
         fail("請先保存同一範圍的分析。");
@@ -247,7 +311,7 @@ export class EditorialJobs {
       const current = this.db
         .prepare("SELECT revision, payload FROM editorial_jobs WHERE id=?")
         .get(job.id);
-      if (job.state === "queued" && current && JSON.parse(current.payload).state !== "complete") {
+      if (!job.round && job.state === "queued" && current && JSON.parse(current.payload).state !== "complete") {
         this.db.exec(nested ? "RELEASE editorial_job" : "COMMIT");
         return JSON.parse(current.payload);
       }
@@ -286,10 +350,13 @@ export class EditorialJobs {
   context(id) {
     const job = this.get(id);
     const workflow = new Workflow(this.content);
-    const evidence = job.race_id && ["research", "assessment"].includes(job.step);
+    const race = this.content.catalog.find(({ id }) => id === job.race_id);
+    const active = this.isActive(job);
+    const evidence = race && ["research", "assessment"].includes(job.step);
     return {
       job,
-      catalog: job.race_id ? [workflow.race(job.race_id)] : this.content.catalog,
+      ...(job.round ? { active } : {}),
+      catalog: job.race_id ? (race ? [race] : []) : this.content.catalog,
       ...(evidence
         ? {
             coverage: job.step === "research"
@@ -310,23 +377,32 @@ export function createScoredCopy(content, input) {
   const { race_id, year, group, items } = analysis.data;
   if (analysis.kind !== "assessment" || analysis.revision !== expected_revision)
     fail("請選擇指定分析版本。", 409);
+  const websiteId = id.replace(/^assessment-/, "website-");
+  const existing = workflow.list("website").find((row) => row.id === websiteId);
+  const prior = existing && workflow.history(id).find(
+    (row) => row.revision === existing.data.assessment_revision,
+  );
   const data = {
     race_id,
     year,
     group,
     assessment_id: id,
     assessment_revision: expected_revision,
-    title: (workflow.race(race_id).name + "｜跑手分享").slice(0, 160),
+    title: existing?.data.title ?? (workflow.race(race_id).name + "｜跑手分享").slice(0, 160),
     draft_id: null,
-    sections: items.map(({ topic, body, limitations }, index) => ({
-      topic,
-      body,
-      limitations,
-      urls: analysis.basis.urls[index],
-    })),
+    sections: items.map(({ topic, body, limitations }, index) => {
+      const unchanged = prior && JSON.stringify(prior.data.items[index]) === JSON.stringify(items[index]) &&
+        JSON.stringify(prior.basis.urls[index]) === JSON.stringify(analysis.basis.urls[index]) &&
+        prior.basis.topics?.[index] === analysis.basis.topics?.[index];
+      return unchanged ? existing.data.sections[index] : { topic, body, limitations, urls: analysis.basis.urls[index] };
+    }),
   };
-  const websiteId = id.replace(/^assessment-/, "website-");
-  const existing = workflow.list("website").find((row) => row.id === websiteId);
+  if (existing?.data.highlights) {
+    const evidence = new Map(assessmentMaterials(content, data).map((item) => [item.id, item]));
+    data.highlights = Object.fromEntries(Object.entries(existing.data.highlights).map(([key, item]) =>
+      [key, { ...item, material_ids: item.material_ids.filter((id) => evidence.get(id)?.review.decision === "keep") }],
+    ));
+  }
   workflow.websiteAssessment(data);
   if (existing?.data.assessment_revision === expected_revision) return existing;
   return workflow.save({

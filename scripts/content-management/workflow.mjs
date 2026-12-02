@@ -1,4 +1,5 @@
-import { assessmentMaterials, scopedMaterials, validateAssessment } from "./editorial-data.mjs";
+import { validateReviewHighlights } from "../../src/lib/cms-runtime-schema.mjs";
+import { assessmentMaterials, scopedMaterials, topicKeys, validateAssessment } from "./editorial-data.mjs";
 import { researchBasis, draftBasisStatus } from "./research-state.mjs";
 import { materials } from "./materials.mjs";
 import { isIP } from "node:net";
@@ -15,6 +16,8 @@ export const COVERAGE = {
   no_results: "已搜尋但無相關結果",
   inaccessible: "嘗試後仍無法存取",
 };
+const coverageId = (raceId, year, platform, round) =>
+  `coverage:${raceId}:${year}:${platform}${round === 7 ? ":7" : ""}`;
 const digest = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 function fail(message, status = 400) {
   throw new ReviewError(status, message);
@@ -128,44 +131,44 @@ export class Workflow {
     if (!r) fail("請選擇現有或私人新增賽事。");
     return r;
   }
-  coverage(raceId, year) {
+  coverage(raceId, year, round) {
     this.race(raceId);
-    return Object.keys(SOURCES).map(
-      (platform) =>
-        this.list("coverage").find(
-          (r) => r.data.race_id === raceId && r.data.year === year && r.data.platform === platform,
-        ) ?? {
-          id: `coverage:${raceId}:${year}:${platform}`,
-          revision: 0,
-          status: "draft",
-          data: {
-            race_id: raceId,
-            year,
-            platform,
-            state: "not_started",
-            query: "",
-            checked_at: "",
-            links: [],
-            notes: "",
-          },
+    const existing = new Map(this.list("coverage").map((row) => [row.id, row]));
+    return Object.keys(SOURCES).map((platform) => {
+      const id = coverageId(raceId, year, platform, round);
+      return existing.get(id) ?? {
+        id,
+        revision: 0,
+        status: "draft",
+        data: {
+          race_id: raceId,
+          year,
+          platform,
+          ...(round === 7 ? { round } : {}),
+          state: "not_started",
+          query: "",
+          checked_at: "",
+          links: [],
+          notes: "",
         },
-    );
+      };
+    });
   }
-  basis(data) {
+  basis(data, { scoped = Boolean(data.assessment_id) } = {}) {
     const race = this.race(data.race_id);
     const draft = data.draft_id ? this.content.get(data.draft_id) : null;
     if (draft && (draft.race_id !== data.race_id || draft.year !== data.year))
       fail("草稿與網站稿賽事／年份不符。");
     return {
       ...(data.assessment_id ? { assessment_hash: digest(this.websiteAssessment(data).data) } : {}),
-      research: researchBasis(
+      ...(scoped && !draft ? { scoped: true } : { research: researchBasis(
         this.content,
         draft?.material_ids ??
           (data.assessment_id
             ? scopedMaterials(this.content, data)
             : materials(this.content, data.race_id).filter((m) => m.year === data.year)
           ).map((m) => m.id),
-      ),
+      ) }),
       race_digest: data.assessment_id
         ? digest({
             id: race.id,
@@ -177,7 +180,9 @@ export class Workflow {
       draft_revision: draft?.revision ?? null,
       coverage: this.coverage(data.race_id, data.year).map((r) => ({
         id: r.id,
-        revision: r.revision,
+        ...(scoped && !draft
+          ? { state: r.data.state, links: r.data.links }
+          : { revision: r.revision }),
       })),
     };
   }
@@ -188,6 +193,19 @@ export class Workflow {
         .sort((a, b) => a.material_id.localeCompare(b.material_id)),
     );
   }
+  assessmentTopicBasis(data) {
+    const evidence = assessmentMaterials(this.content, data);
+    return topicKeys.map((topic) => digest(evidence
+      .filter((item) => item.topic === topic && ["keep", "exclude"].includes(item.review.decision))
+      .map(({ review: { revision, ...decision } }) => decision)
+      .sort((a, b) => a.material_id.localeCompare(b.material_id))));
+  }
+  changedAssessmentTopics(assessment) {
+    if (!assessment.basis.topics)
+      return assessment.basis.materials === this.assessmentBasis(assessment.data) ? [] : TOPICS;
+    const current = this.assessmentTopicBasis(assessment.data);
+    return TOPICS.filter((_, index) => assessment.basis.topics[index] !== current[index]);
+  }
   websiteAssessment(data) {
     const assessment = this.get(data.assessment_id);
     if (
@@ -195,10 +213,15 @@ export class Workflow {
       assessment.revision !== data.assessment_revision ||
       assessment.data.race_id !== data.race_id ||
       assessment.data.year !== data.year ||
-      assessment.data.group !== data.group ||
-      assessment.basis.materials !== this.assessmentBasis(assessment.data)
+      assessment.data.group !== data.group
     )
       fail("分析或材料版本已變，請更新分析再建立網站稿。", 409);
+    const changed = this.changedAssessmentTopics(assessment);
+    if (changed.length) {
+      const highlights = Object.values(data.highlights ?? {}).filter((item) => changed.includes(item.topic));
+      fail("材料版本已變，請重審：" + changed.join("、") +
+        (highlights.length ? "，以及引用呢啲主題嘅重點。" : "。"), 409);
+    }
     return assessment;
   }
   save(input, { nested = false, actor = { type: "human" } } = {}) {
@@ -234,11 +257,14 @@ export class Workflow {
         fail("賽事日期與年份不符；未知請留空。");
       if (d.official_url) d.official_url = officialUrl(d.official_url);
     } else if (input.kind === "coverage") {
-      exact(d, ["race_id", "year", "platform", "state", "query", "checked_at", "links", "notes"]);
+      exact(d, [
+        "race_id", "year", "platform", "state", "query", "checked_at", "links", "notes",
+        ...(d.round === 7 ? ["round"] : []),
+      ]);
       this.race(d.race_id);
       if (
         !Object.hasOwn(SOURCES, d.platform) ||
-        input.id !== `coverage:${d.race_id}:${d.year}:${d.platform}` ||
+        input.id !== coverageId(d.race_id, d.year, d.platform, d.round) ||
         !Object.hasOwn(COVERAGE, d.state) ||
         !text(d.query, 500) ||
         !text(d.notes, 4000) ||
@@ -265,7 +291,11 @@ export class Workflow {
       this.race(d.race_id);
       if (!/^assessment-[a-f0-9-]{36}$/.test(input.id)) fail("分析識別無效。");
       const items = validateAssessment(this.content, d, TOPICS, exact, url);
-      basis = { materials: this.assessmentBasis(d), urls: items.map((item) => item.urls) };
+      basis = {
+        materials: this.assessmentBasis(d),
+        topics: this.assessmentTopicBasis(d),
+        urls: items.map((item) => item.urls),
+      };
     } else {
       const scored = Object.hasOwn(d, "assessment_id");
       exact(d, [
@@ -275,8 +305,30 @@ export class Workflow {
         "draft_id",
         "sections",
         ...(scored ? ["assessment_id", "assessment_revision", "group"] : []),
+        ...(scored && Object.hasOwn(d, "highlights") ? ["highlights"] : []),
       ]);
       if (scored) this.websiteAssessment(d);
+      if (d.highlights !== undefined) {
+        const evidence = new Map(assessmentMaterials(this.content, d).map((item) => [item.id, item]));
+        exact(d.highlights, ["strength", "limitation"]);
+        for (const item of Object.values(d.highlights)) {
+          exact(item, ["text", "topic", "material_ids"]);
+          if (!Array.isArray(item.material_ids) || item.material_ids.length > 30 ||
+            new Set(item.material_ids).size !== item.material_ids.length ||
+            item.material_ids.some((id) => {
+              const material = evidence.get(id);
+              return !material || material.topic !== topicKeys[TOPICS.indexOf(item.topic)] ||
+                material.review.decision !== "keep";
+            }))
+            fail("請選擇同屆同組同主題嘅已採用材料。");
+        }
+        try {
+          validateReviewHighlights(Object.fromEntries(Object.entries(d.highlights)
+            .map(([key, { text, topic }]) => [key, { text, topic }])));
+        } catch {
+          fail("請填寫兩段重點並選擇支持主題。");
+        }
+      }
       this.race(d.race_id);
       if (
         !/^website-[a-f0-9-]{36}$/.test(input.id) ||
@@ -410,7 +462,7 @@ export class Workflow {
       draftBasisStatus(this.content, this.content.get(r.data.draft_id)).stale
     )
       fail("參考草稿研究依據已變，請先更新草稿及網站稿。", 409);
-    if (r.kind === "website" && digest(this.basis(r.data)) !== digest(r.basis))
+    if (r.kind === "website" && digest(this.basis(r.data, { scoped: r.basis.scoped === true })) !== digest(r.basis))
       fail("依據版本已改，請另存網站稿新版本再覆核。", 409);
   }
   hash(r) {

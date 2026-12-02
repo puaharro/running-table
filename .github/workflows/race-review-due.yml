@@ -1,0 +1,40 @@
+name: Race review due check
+on:
+  schedule:
+    - cron: "0 2 * * *" # 10:00 Asia/Hong_Kong and Asia/Taipei
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Preview only
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: race-review-due
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "24"
+      - name: Preview due rounds
+        if: >-
+          (github.event_name == 'workflow_dispatch' && inputs.preview) ||
+          github.ref != 'refs/heads/main' || vars.RACE_RESEARCH_WRITES_ENABLED != 'true'
+        run: node scripts/race-monitoring/research-due.mjs --preview
+      - name: Save due rounds to the private journal
+        if: >-
+          github.ref == 'refs/heads/main' && vars.RACE_RESEARCH_WRITES_ENABLED == 'true' &&
+          (github.event_name == 'schedule' || !inputs.preview)
+        env:
+          RACE_RESEARCH_WRITES_ENABLED: ${{ vars.RACE_RESEARCH_WRITES_ENABLED }}
+          RACE_MONITOR_HISTORY_REPO: ${{ vars.RACE_MONITOR_HISTORY_REPO }}
+          RACE_MONITOR_HISTORY_TOKEN: ${{ secrets.RACE_MONITOR_HISTORY_TOKEN }}
+        run: node scripts/race-monitoring/research-due.mjs

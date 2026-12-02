@@ -232,12 +232,20 @@ test("a public scored selection is pinned to the approved year and group", async
     expected_revision: 0,
     data: { race_id: race.id, year, group: group.id, items },
   });
-  const copy = createScoredCopy(content, { id: analysis.id, expected_revision: 1 });
-  const input = { id: copy.id, revision: 1 };
+  const initial = createScoredCopy(content, { id: analysis.id, expected_revision: 1 });
+  const highlights = {
+    strength: { text: "虛構優點", topic: TOPICS[0], material_ids: [] },
+    limitation: { text: "虛構限制", topic: TOPICS[2], material_ids: [] },
+  };
+  const copy = w.save({
+    id: initial.id, expected_revision: initial.revision, kind: "website",
+    data: { ...initial.data, highlights },
+  });
+  const input = { id: copy.id, revision: copy.revision };
   assert.throws(() => scoredSelection(content, input, { file }), /人工確認/);
   w.confirm({
     id: copy.id,
-    expected_revision: 1,
+    expected_revision: copy.revision,
     content_hash: w.hash(copy),
     acknowledge: true,
     allow_incomplete: true,
@@ -255,4 +263,9 @@ test("a public scored selection is pinned to the approved year and group", async
   assert.equal(publicCopy.year, year);
   assert.equal(publicCopy.groupId, group.id);
   assert.equal(publicCopy.assessment.items.length, 5);
+  assert.deepEqual(publicCopy.highlights, {
+    strength: { text: "虛構優點", topic: TOPICS[0] },
+    limitation: { text: "虛構限制", topic: TOPICS[2] },
+  });
+  assert.doesNotMatch(JSON.stringify(selected), /material_ids/);
 });
