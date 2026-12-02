@@ -119,6 +119,29 @@
   position: absolute;
   inset: 0 auto auto 0;
 }
+.race-detail-page
+  :is(
+    #registration-groups:target,
+    #registration-groups:has(.race-legacy-anchor:target),
+    #race-transport:target
+  ) {
+  border-color: var(--home-action);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .race-detail-page
+    :is(
+      #registration-groups:target,
+      #registration-groups:has(.race-legacy-anchor:target),
+      #race-transport:target
+    ) {
+    animation: race-destination-highlight 620ms ease-out;
+  }
+}
+@keyframes race-destination-highlight {
+  from {
+    box-shadow: 0 0 0 3px var(--home-accent);
+  }
+}
 .race-page-section {
   margin-bottom: var(--space-6);
 }
@@ -367,6 +390,16 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public-registration-card [data-group-feedback] {
+    animation: race-group-reveal 180ms ease-out;
+  }
+}
+@keyframes race-group-reveal {
+  from {
+    opacity: 0.78;
+  }
 }
 .public-registration-options > li {
   padding-block-start: var(--space-3);
@@ -1527,12 +1560,40 @@
   margin: 0;
 }
 .runner-account-editions-header nav {
-  display: flex;
-  flex-wrap: wrap;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(54px, 1fr));
   gap: var(--space-1);
   padding: var(--space-1);
   border-radius: var(--radius-card);
   background: var(--home-tint);
+}
+.runner-account-editions-header nav::after {
+  content: "";
+  position: absolute;
+  inset-block-end: var(--space-1);
+  inset-inline-start: var(--space-1);
+  inline-size: calc((100% - 3 * var(--space-1)) / 2);
+  block-size: 3px;
+  border-radius: var(--radius-badge);
+  background: var(--action-on-dark);
+  pointer-events: none;
+}
+.runner-account-editions:has(.runner-account-past :target) .runner-account-editions-header nav::after {
+  transform: translateX(calc(100% + var(--space-1)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .runner-account-editions-header nav::after {
+    transition: transform 180ms ease-out;
+  }
+  .runner-account-editions :is(.runner-account-current, .runner-account-past):has(:target) {
+    animation: runner-edition-reveal 200ms ease-out;
+  }
+}
+@keyframes runner-edition-reveal {
+  from {
+    opacity: 0.87;
+  }
 }
 .runner-account-editions-header a {
   display: inline-flex;

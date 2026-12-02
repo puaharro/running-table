@@ -42,6 +42,8 @@ export function RaceExplorer({
   const reduceMotion = useReducedMotion();
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const [instantQuickView, setInstantQuickView] = useState(false);
+  const [viewChange, setViewChange] = useState(0);
+  const [sortCue, setSortCue] = useState<Filters["sort"] | null>(null);
   const [page, setPage] = useState(1);
   const favorites = useFavorites();
   const [savedOnly, setSavedOnly] = useState(false);
@@ -100,9 +102,23 @@ export function RaceExplorer({
   }, [copyState]);
   const [filterCategory, setFilterCategory] = useState<FilterCategory | null>(null);
   const [filtersExpanded, setFiltersExpanded] = useState(false);
-  const dismissFilters = useCallback(() => setFiltersExpanded(false), []);
+  const [filterConfirmed, setFilterConfirmed] = useState(false);
+  const sheetFilters = useRef<{ initial: string; current: string } | null>(null);
+  function openFilters() {
+    const href = resultsHref(filters);
+    sheetFilters.current = { initial: href, current: href };
+    setFilterConfirmed(false);
+    setFiltersExpanded(true);
+  }
+  const dismissFilters = useCallback(() => {
+    const session = sheetFilters.current;
+    sheetFilters.current = null;
+    if (session && session.initial !== session.current) setFilterConfirmed(true);
+    setFiltersExpanded(false);
+  }, []);
   useEffect(() => {
     const sync = () => {
+      setSortCue(null);
       const {
         filters: next,
         savedOnly: requestedSaved,
@@ -114,6 +130,7 @@ export function RaceExplorer({
         return;
       }
       setFilters(next);
+      if (sheetFilters.current) sheetFilters.current.current = resultsHref(next);
       setPage(nextPage);
       rememberResultsHref(resultsHref(next, resultsAnchorRaceId(window.location.hash), nextPage));
     };
@@ -130,11 +147,13 @@ export function RaceExplorer({
     };
   }, []);
   function update(next: Filters) {
+    const href = resultsHref(next);
+    if (sheetFilters.current) sheetFilters.current.current = href;
     setFilters(next);
     setPage(1);
     shareRequest.current += 1;
     setCopyState(null);
-    replaceResultsHref(resultsHref(next), english);
+    replaceResultsHref(href, english);
   }
   useEffect(() => {
     const raceId = resultsAnchorRaceId(window.location.hash);
@@ -148,6 +167,10 @@ export function RaceExplorer({
   }, [ready, page]);
   function field<K extends keyof Filters>(key: K, value: Filters[K]) {
     update({ ...filters, [key]: value });
+  }
+  function changeSort(sort: Filters["sort"]) {
+    if (sort !== filters.sort) setSortCue(sort);
+    field("sort", sort);
   }
   function toggle(key: "distances" | "regions", value: string) {
     const values: string[] = filters[key];
@@ -216,7 +239,10 @@ export function RaceExplorer({
     ["saved", t("我的收藏", "Saved races")],
     ["all", t("全部", "All")],
   ] as const;
-  const relaxOption = results.length ? undefined : calendarFilterRelaxation(races, filters, now);
+  const relaxOption =
+    results.length || (savedOnly && !searchableRaces.length)
+      ? undefined
+      : calendarFilterRelaxation(searchableRaces, filters, now);
   const relaxLabels = {
     month: t("取消月份", "Remove month"),
     date: t("取消日期範圍", "Remove date range"),
@@ -271,7 +297,8 @@ export function RaceExplorer({
             aria-haspopup="dialog"
             aria-expanded={filtersExpanded}
             aria-controls="calendar-filter-panel"
-            onClick={() => setFiltersExpanded(!filtersExpanded)}
+            data-filter-confirmed={filterConfirmed}
+            onClick={openFilters}
           >
             <Icon name="filter" size={18} /> {t("篩選", "Filters")}
             <span
@@ -336,6 +363,7 @@ export function RaceExplorer({
                       data-entry-status={key === "open" ? "open" : undefined}
                       aria-pressed={selectedView === key}
                       onClick={(event) => {
+                        if (selectedView !== key) setViewChange((change) => change + 1);
                         setInstantQuickView(event.detail === 0);
                         changeSavedOnly(key === "saved", {
                           ...filters,
@@ -381,12 +409,15 @@ export function RaceExplorer({
                   <select
                     aria-label={t("排序方式", "Sort order")}
                     value={filters.sort}
-                    onChange={(e) => field("sort", e.target.value as Filters["sort"])}
+                    onChange={(e) => changeSort(e.target.value as Filters["sort"])}
                   >
                     <option value="date">{t("按比賽日期", "Race date")}</option>
                     <option value="deadline">{t("按報名截止", "Entry deadline")}</option>
                     <option value="recent">{t("按最近更新", "Recently updated")}</option>
                   </select>
+                  {sortCue === filters.sort && (
+                    <span key={sortCue} className="calendar-sort-cue" aria-hidden="true" />
+                  )}
                 </label>
                 <button
                   type="button"
@@ -440,6 +471,8 @@ export function RaceExplorer({
               ready={ready}
               savedOnly={savedOnly}
               highlightDeadlines={acceptingOnly && !savedOnly}
+              viewChange={viewChange}
+              showSortCue={sortCue === filters.sort}
               error={error}
               noListedCountry={
                 filters.countries.length > 0 &&
@@ -458,7 +491,7 @@ export function RaceExplorer({
                   },
                 }
               }
-              onSort={(sort) => field("sort", sort)}
+              onSort={changeSort}
               onFilterDistance={(distance) => {
                 const focused = document.activeElement;
                 update(toggleDistanceTag(filters, distance));
@@ -474,7 +507,7 @@ export function RaceExplorer({
                 update({ ...defaultFilters, view: "all" });
                 resultsCount.current?.focus({ preventScroll: true });
               }}
-              onOpenFilters={() => setFiltersExpanded(true)}
+              onOpenFilters={openFilters}
               onChangePage={changePage}
             />
           </div>

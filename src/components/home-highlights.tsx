@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { language, localPath } from "@/lib/english-races";
 import { homeRaceNews } from "@/lib/home-race-news";
 import { HomePhoto } from "./home-photo";
@@ -20,6 +21,26 @@ export function HomeHighlights({
   const t = language(english);
   const now = useClock(initialNow);
   const news = homeRaceNews(races, now, english);
+  const nearestDeadlineId = news.find((item) => item.kind === "deadline" && item.date)?.id;
+  const nearestDeadline = useRef<HTMLTimeElement>(null);
+  const [highlightedDeadline, setHighlightedDeadline] = useState<string>();
+
+  useEffect(() => {
+    const deadline = nearestDeadline.current;
+    if (!nearestDeadlineId || highlightedDeadline || !deadline) return;
+    if (!("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setHighlightedDeadline(nearestDeadlineId);
+      }
+    });
+    observer.observe(deadline);
+    return () => observer.disconnect();
+  }, [nearestDeadlineId, highlightedDeadline]);
+
   return (
     <>
       <section className="shell home-calendar-section" aria-labelledby="home-news-heading">
@@ -44,7 +65,19 @@ export function HomeHighlights({
                           {item.date && (
                             <>
                               {" "}
-                              · <time dateTime={item.date.value}>{item.date.label}</time>
+                              ·{" "}
+                              <time
+                                dateTime={item.date.value}
+                                ref={item.id === nearestDeadlineId ? nearestDeadline : undefined}
+                                data-nearest={item.id === nearestDeadlineId || undefined}
+                                data-highlighted={
+                                  item.id === nearestDeadlineId && item.id === highlightedDeadline
+                                    ? true
+                                    : undefined
+                                }
+                              >
+                                {item.date.label}
+                              </time>
                             </>
                           )}
                         </p>

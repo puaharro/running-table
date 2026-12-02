@@ -1,4 +1,17 @@
 /* NXTGO design system. Semantic values live here, once. */
+@font-face {
+  font-family: "NXTGO Pages HK";
+  src: url("/fonts/nxtgo-pages-hk.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+body:has(main:is(.search-page, .race-detail-page, .guides-page, .content-main)) {
+  --font-body:
+    "Inter Variable", "NXTGO Pages HK", "Noto Sans HK Variable", "PingFang HK", "Microsoft JhengHei",
+    sans-serif;
+  --font-display: "Inter Variable", "NXTGO Pages HK", "Noto Sans HK Variable", sans-serif;
+}
 :root {
   color-scheme: light;
   --text-primary: #202a24;

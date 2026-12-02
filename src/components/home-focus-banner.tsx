@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import Link from "next/link";
 import { englishDate, language } from "@/lib/english-races";
-import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { Icon } from "./ui";
 import { HomePhoto, runnerAccountPhotos } from "./home-photo";
 import { useClock } from "@/lib/use-clock";
@@ -40,7 +39,6 @@ export function HomeFocusBanner({
 }) {
   const t = language(english);
   const now = useClock(initialNow);
-  const reduceMotion = useReducedMotion();
   const today = hongKongToday(new Date(now));
   const available = slides.filter((slide) => !slide.validUntil || slide.validUntil >= today);
   const [activeId, setActiveId] = useState(slides[0]?.id);
@@ -49,12 +47,28 @@ export function HomeFocusBanner({
   const measuredStep = useRef(0);
   const currentSlide = useRef(0);
   const targetSlide = useRef<number | null>(null);
+  const mouseDrag = useRef<{ id: number; x: number; left: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
   const active = Math.max(
     0,
     available.findIndex((slide) => slide.id === activeId),
   );
   const availabilityKey = available.map((slide) => slide.id).join(":");
   const firstId = available[0]?.id;
+  const settle = useCallback((node: HTMLDivElement, index: number) => {
+    if (mouseDrag.current?.moved) return;
+    const id = node.children[index]?.getAttribute("data-slide-id");
+    if (!id) return;
+    targetSlide.current = null;
+    if (index === currentSlide.current) return;
+    if (node.children[currentSlide.current]?.contains(document.activeElement)) {
+      node.focus({ preventScroll: true });
+    }
+    currentSlide.current = index;
+    setActiveId(id);
+    setSettledId(id);
+  }, []);
+
   useEffect(() => {
     setActiveId(firstId);
     setSettledId(null);
@@ -65,30 +79,18 @@ export function HomeFocusBanner({
     measuredStep.current = slideStep(node);
     node.scrollTo({ left: 0, behavior: "instant" });
 
-    function settle(index: number) {
-      const slide = node.children[index];
-      const id = slide?.getAttribute("data-slide-id");
-      if (!id) return;
-      targetSlide.current = null;
-      if (index === currentSlide.current) return;
-      if (node.children[currentSlide.current]?.contains(document.activeElement)) {
-        node.focus({ preventScroll: true });
-      }
-      currentSlide.current = index;
-      setActiveId(id);
-      setSettledId(id);
-    }
-
     function handleSnapChange(event: Event) {
       const { snapTargetInline } = event as Event & { snapTargetInline: Element | null };
-      if (snapTargetInline) settle(Array.from(node.children).indexOf(snapTargetInline));
+      if (!snapTargetInline) return;
+      const index = Array.from(node.children).indexOf(snapTargetInline);
+      if (Math.abs(node.scrollLeft - index * measuredStep.current) < 1) settle(node, index);
     }
 
     function handleScrollEnd() {
       const step = measuredStep.current;
       if (!step) return;
       const index = Math.round(node.scrollLeft / step);
-      if (Math.abs(node.scrollLeft - index * step) < 1) settle(index);
+      if (Math.abs(node.scrollLeft - index * step) < 1) settle(node, index);
     }
 
     let timer: number | undefined;
@@ -101,9 +103,10 @@ export function HomeFocusBanner({
     const supportsScrollEnd = Reflect.has(node, "onscrollend");
     if (supportsSnapEvents) {
       node.addEventListener("scrollsnapchange", handleSnapChange);
-    } else if (supportsScrollEnd) {
+    }
+    if (supportsScrollEnd) {
       node.addEventListener("scrollend", handleScrollEnd);
-    } else {
+    } else if (!supportsSnapEvents) {
       node.addEventListener("scroll", handleScroll, { passive: true });
     }
 
@@ -121,8 +124,10 @@ export function HomeFocusBanner({
       node.removeEventListener("scrollend", handleScrollEnd);
       node.removeEventListener("scroll", handleScroll);
       window.clearTimeout(timer);
+      mouseDrag.current = null;
+      delete node.dataset.dragging;
     };
-  }, [availabilityKey, firstId]);
+  }, [availabilityKey, firstId, settle]);
   if (!available.length) return null;
 
   function show(index: number) {
@@ -130,14 +135,51 @@ export function HomeFocusBanner({
     if (!node || !available[index]) return;
     const left = index * measuredStep.current;
     const alreadyAligned = Math.abs(node.scrollLeft - left) < 1;
-    if (alreadyAligned && targetSlide.current === null) return;
+    if (alreadyAligned) {
+      settle(node, index);
+      return;
+    }
     targetSlide.current = index;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     node.scrollTo({
       left,
-      behavior: alreadyAligned || reducedMotion ? "instant" : "smooth",
+      behavior: reducedMotion ? "instant" : "smooth",
     });
-    if (alreadyAligned && index === currentSlide.current) targetSlide.current = null;
+    if (reducedMotion && Math.abs(node.scrollLeft - left) < 1) settle(node, index);
+  }
+
+  function moveBanner(event: PointerEvent<HTMLDivElement>) {
+    const drag = mouseDrag.current;
+    if (drag?.id !== event.pointerId) return;
+    const offset = event.clientX - drag.x;
+    if (!drag.moved && Math.abs(offset) < 6) return;
+
+    const node = event.currentTarget;
+    if (!drag.moved) {
+      drag.moved = true;
+      suppressClick.current = true;
+      node.setPointerCapture(event.pointerId);
+      node.dataset.dragging = "true";
+    }
+    node.scrollTo({ left: drag.left - offset, behavior: "instant" });
+  }
+
+  function finishDrag(event: PointerEvent<HTMLDivElement>) {
+    const drag = mouseDrag.current;
+    if (drag?.id !== event.pointerId) return;
+    mouseDrag.current = null;
+    if (!drag.moved) return;
+
+    const node = event.currentTarget;
+    const step = measuredStep.current;
+    const offset = drag.x - event.clientX;
+    const start = Math.round(drag.left / step);
+    const advance =
+      event.type === "pointerup" && Math.abs(offset) >= Math.min(60, step * 0.2)
+        ? Math.sign(offset)
+        : 0;
+    delete node.dataset.dragging;
+    show(Math.max(0, Math.min(available.length - 1, start + advance)));
   }
 
   return (
@@ -154,8 +196,31 @@ export function HomeFocusBanner({
         tabIndex={0}
         role="group"
         aria-label={t("投影片", "slide")}
-        onPointerDown={() => {
+        onPointerDown={(event) => {
           targetSlide.current = null;
+          suppressClick.current = false;
+          if (available.length < 2 || event.pointerType !== "mouse" || event.button !== 0) return;
+          mouseDrag.current = {
+            id: event.pointerId,
+            x: event.clientX,
+            left: event.currentTarget.scrollLeft,
+            moved: false,
+          };
+        }}
+        onPointerMove={moveBanner}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onLostPointerCapture={finishDrag}
+        onPointerLeave={() => {
+          if (!mouseDrag.current?.moved) mouseDrag.current = null;
+        }}
+        onDragStart={(event) => {
+          if (available.length > 1) event.preventDefault();
+        }}
+        onClickCapture={(event) => {
+          if (!suppressClick.current || event.detail === 0) return;
+          event.preventDefault();
+          event.stopPropagation();
         }}
         onWheel={() => {
           targetSlide.current = null;
@@ -217,7 +282,12 @@ export function HomeFocusBanner({
                   </time>
                 )}
                 <p>{slide.description}</p>
-                <Link href={slide.href} className="focus-banner-cta">
+                <Link
+                  href={slide.href}
+                  className="focus-banner-cta"
+                  draggable={false}
+                  prefetch={index === active ? undefined : false}
+                >
                   {slide.action}
                   <Icon name="arrow" size={20} />
                 </Link>
@@ -240,29 +310,22 @@ export function HomeFocusBanner({
           className="focus-banner-dots"
           role="group"
           aria-label={t("選擇焦點內容", "Choose a featured item")}
+          style={{ "--focus-banner-active-index": active } as CSSProperties}
         >
-          <LayoutGroup>
-            {available.map((slide, index) => (
-              <button
-                key={slide.id}
-                aria-label={t(
-                  `顯示第 ${index + 1} 張：${slide.title}`,
-                  `Show slide ${index + 1}: ${slide.title}`,
-                )}
-                aria-pressed={active === index}
-                onClick={() => show(index)}
-              >
-                <span />
-                {active === index && (
-                  <motion.span
-                    className="focus-banner-active-marker"
-                    layoutId={reduceMotion ? undefined : "focus-banner-active"}
-                    transition={{ layout: { duration: 0.22, ease: "easeOut" } }}
-                  />
-                )}
-              </button>
-            ))}
-          </LayoutGroup>
+          {available.map((slide, index) => (
+            <button
+              key={slide.id}
+              aria-label={t(
+                `顯示第 ${index + 1} 張：${slide.title}`,
+                `Show slide ${index + 1}: ${slide.title}`,
+              )}
+              aria-pressed={active === index}
+              onClick={() => show(index)}
+            >
+              <span />
+            </button>
+          ))}
+          <span className="focus-banner-active-marker" aria-hidden="true" />
         </div>
       </div>
     </section>

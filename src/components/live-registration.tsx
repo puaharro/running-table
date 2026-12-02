@@ -34,6 +34,24 @@ export function PublicRegistrationCountdown({
   const t = language(english);
   const now = useClock(initialNow);
   const [selectedGroup, setSelectedGroup] = useState("");
+  useEffect(() => {
+    function selectLinkedGroup() {
+      const hash = window.location.hash;
+      const linkedGroup = race.groups.find(
+        ({ id, channels, charityEntry }) =>
+          hash === `#group-${id}` ||
+          hash === `#entry-options-${id}` ||
+          (charityEntry && hash === `#channel-${id}-charity`) ||
+          channels.some((channel) => hash === `#channel-${channel.id}`),
+      );
+      if (!linkedGroup) return;
+      setSelectedGroup(linkedGroup.id);
+      document.getElementById("registration-groups")?.focus({ preventScroll: true });
+    }
+    selectLinkedGroup();
+    window.addEventListener("hashchange", selectLinkedGroup);
+    return () => window.removeEventListener("hashchange", selectLinkedGroup);
+  }, [race.groups]);
   const groups = race.groups.map((group) => ({
     ...group,
     channels: group.channels.filter((channel) => channel.type === "general"),
@@ -77,7 +95,12 @@ export function PublicRegistrationCountdown({
         group && <p className="public-registration-group">{englishRaceTerm(group.name, english)}</p>
       )}
       {group?.channels.length ? (
-        <ul className="public-registration-options" role="list">
+        <ul
+          key={group.id}
+          className="public-registration-options"
+          data-group-feedback={selectedGroup === group.id || undefined}
+          role="list"
+        >
           {group.channels.map((channel) => {
             const status = channelStatus(race, group, channel, now);
             const timed = countdown?.channelId === channel.id && countdown.deadline.includes("T");
@@ -109,7 +132,7 @@ export function PublicRegistrationCountdown({
           })}
         </ul>
       ) : (
-        <p>
+        <p key={group?.id} data-group-feedback={(group && selectedGroup === group.id) || undefined}>
           {t("此組未有一般公眾報名資料", "No general public entry information for this category")}
         </p>
       )}

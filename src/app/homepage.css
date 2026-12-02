@@ -1,4 +1,17 @@
 /* NXTGO: calendar-first editorial design. Tokens live in tokens.css. */
+@font-face {
+  font-family: "NXTGO Home HK";
+  src: url("/fonts/nxtgo-home-hk.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+body:has(main.homepage) {
+  --font-body:
+    "Inter Variable", "NXTGO Home HK", "Noto Sans HK Variable", "PingFang HK", "Microsoft JhengHei",
+    sans-serif;
+  --font-display: "Inter Variable", "NXTGO Home HK", "Noto Sans HK Variable", sans-serif;
+}
 .homepage {
   --home-paper: #f5f5ec;
   --home-ink: #18271e;
@@ -71,6 +84,20 @@
 }
 .homepage .home-primary:active {
   background: var(--home-action-pressed);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-intro-links .home-primary {
+    transition: transform 120ms ease-out, background-color 120ms ease-out;
+  }
+  .home-intro-links .home-primary > svg {
+    transition: transform 120ms ease-out;
+  }
+  .home-intro-links .home-primary:active {
+    transform: scale(0.98);
+  }
+  .home-intro-links .home-primary:is(:active, :focus-visible) > svg {
+    transform: translateX(4px);
+  }
 }
 .home-distance-links {
   display: flex;
@@ -200,6 +227,20 @@
 .home-news-list [data-news-kind="deadline"] time {
   color: var(--registration-deadline-text);
   font-weight: 650;
+}
+.home-news-list time[data-nearest] {
+  border-radius: var(--radius-badge);
+  background-color: var(--urgent-surface);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .home-news-list time[data-highlighted] {
+    animation: home-deadline-highlight 580ms ease-out;
+  }
+}
+@keyframes home-deadline-highlight {
+  24% {
+    background-color: color-mix(in srgb, var(--urgent-border) 25%, var(--urgent-surface));
+  }
 }
 .home-news-list h3 {
   margin: 0;
@@ -751,6 +792,19 @@
   scrollbar-width: none;
   overscroll-behavior-x: contain;
 }
+@media (any-pointer: fine) {
+  .home-focus-banner[data-multiple="true"] .focus-banner-track {
+    cursor: grab;
+    user-select: none;
+  }
+  .home-focus-banner[data-multiple="true"] .focus-banner-track :is(a, img) {
+    -webkit-user-drag: none;
+  }
+}
+.focus-banner-track[data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
 .focus-banner-track::-webkit-scrollbar {
   display: none;
 }
@@ -802,6 +856,7 @@
   inset: 0 0 0 auto;
   width: 55%;
   margin: 0;
+  overflow: hidden;
   background: var(--banner-surface);
 }
 .focus-banner-photo img {
@@ -922,8 +977,13 @@
   transform-origin: left center;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .focus-banner-slide[data-settled="true"]:not([inert]) h2::after {
-    animation: focus-start-line 280ms ease-out both;
+  .focus-banner-slide[data-settled="true"]:not([inert]) {
+    h2::after {
+      animation: focus-start-line 280ms ease-out both;
+    }
+    :is(.focus-banner-photo img, .focus-banner-art strong) {
+      animation: focus-visual-settle 420ms ease-out;
+    }
   }
   .focus-banner-cta svg {
     transition: translate 160ms ease-out;
@@ -936,6 +996,11 @@
   from {
     transform: scaleX(0);
     opacity: 0;
+  }
+}
+@keyframes focus-visual-settle {
+  24% {
+    transform: scale(1.035);
   }
 }
 .focus-banner-controls {
@@ -952,10 +1017,13 @@
   min-width: 80px;
 }
 .focus-banner-dots {
+  --focus-banner-dot-size: 44px;
+  --focus-banner-dot-gap: var(--space-2);
+  position: relative;
   grid-column: 2;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--focus-banner-dot-gap);
 }
 .focus-banner-controls button {
   display: inline-flex;
@@ -970,7 +1038,7 @@
   cursor: pointer;
 }
 .focus-banner-dots button {
-  position: relative;
+  inline-size: var(--focus-banner-dot-size);
 }
 .focus-banner-dots button > span {
   display: block;
@@ -982,13 +1050,24 @@
 .focus-banner-dots button[aria-pressed="true"] > span:first-child {
   opacity: 0;
 }
-.focus-banner-dots button > .focus-banner-active-marker {
+.focus-banner-active-marker {
   position: absolute;
-  inset: 0;
-  margin: auto;
+  inset-block-start: 50%;
+  inset-inline-start: calc((var(--focus-banner-dot-size) - 24px) / 2);
   width: 24px;
   height: 4px;
+  border-radius: 4px;
   background: var(--home-action);
+  pointer-events: none;
+  transform: translate(
+    calc(var(--focus-banner-active-index) * (var(--focus-banner-dot-size) + var(--focus-banner-dot-gap))),
+    -50%
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .focus-banner-active-marker {
+    transition: transform 220ms ease-out;
+  }
 }
 .focus-banner-controls button:hover:enabled {
   background: var(--home-tint);
@@ -1001,8 +1080,12 @@
     font-size: clamp(34px, 7.7vw, 54px);
   }
   .home-focus-banner[data-multiple="true"] .focus-banner-track {
-    gap: var(--space-2);
-    padding-inline-end: 20px;
+    --focus-banner-gap: var(--space-2);
+    --focus-banner-peek: clamp(20px, 6vw, 28px);
+    gap: var(--focus-banner-gap);
+  }
+  .home-focus-banner[data-multiple="true"] .focus-banner-slide:not(:last-child) {
+    flex-basis: calc(100% - var(--focus-banner-gap) - var(--focus-banner-peek));
   }
   .focus-banner-slide {
     padding: var(--space-5) var(--space-4);
@@ -1067,12 +1150,6 @@
     padding-inline: var(--space-3);
     gap: var(--space-1);
   }
-  .focus-banner-controls button {
-    min-width: 36px;
-  }
-  .focus-banner-dots {
-    gap: 0;
-  }
   .focus-banner-counter {
     font-size: 12px;
     min-width: 66px;
@@ -1094,12 +1171,6 @@
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
-  }
-  .focus-banner-controls button {
-    min-width: 44px;
-  }
-  .focus-banner-dots {
-    gap: var(--space-2);
   }
 }
 

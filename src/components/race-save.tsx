@@ -96,6 +96,7 @@ export function FavoriteButton({
   english?: boolean;
 }) {
   const { ids, ready, message, toggle } = useFavorites();
+  const [confirmingSave, setConfirmingSave] = useState(false);
   const saved = ids.includes(race.id);
   return (
     <span className="favorite-control">
@@ -110,13 +111,16 @@ export function FavoriteButton({
             : `${saved ? "取消收藏" : "收藏"}：${race.name}`
         }
         onClick={(event) => {
-          if (toggle(race.id) === false) onRemove?.(event.detail === 0);
+          const next = toggle(race.id);
+          setConfirmingSave(next === true);
+          if (next === false) onRemove?.(event.detail === 0);
         }}
       >
         <span
           className="favorite-icon"
           aria-hidden="true"
-          data-confirmed={saved && message === "已收藏於此瀏覽器。"}
+          data-confirmed={saved && confirmingSave}
+          onAnimationEnd={() => setConfirmingSave(false)}
         >
           <Icon name="star" size={19} />
         </span>{" "}

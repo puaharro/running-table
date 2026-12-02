@@ -310,7 +310,6 @@
   background: var(--state-selected);
   color: var(--action-primary-hover);
   border-color: var(--home-action);
-  font-weight: 700;
 }
 .search-page .calendar-race-distances button[data-distance-match="false"] {
   background: var(--surface-card);
@@ -409,6 +408,12 @@
   .calendar-filter-count[data-empty="true"] {
     visibility: hidden;
   }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .calendar-filter-toggle[data-filter-confirmed="true"] .calendar-filter-count[data-empty="false"],
+    .calendar-filter-toggle[data-filter-confirmed="true"]:has(.calendar-filter-count[data-empty="true"]) {
+      animation: calendar-filter-confirm 440ms ease-out;
+    }
+  }
   .calendar-workspace {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -448,11 +453,33 @@
   }
 }
 
+@keyframes calendar-filter-confirm {
+  20% {
+    background-color: var(--state-selected);
+  }
+}
+.calendar-empty {
+  border-block-start: 1px solid var(--home-line);
+}
 .calendar-empty-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
   gap: var(--space-2);
+}
+.calendar-empty-secondary {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--home-action);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .calendar-overall-stars {
   display: inline-flex;
@@ -676,6 +703,18 @@
 .search-page .calendar-race-distances button:is(:hover, :focus-visible) {
   border-color: var(--home-action);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .search-page .calendar-race-distances button {
+    transition:
+      background-color 140ms ease-out,
+      border-color 140ms ease-out,
+      color 140ms ease-out,
+      transform 110ms ease-out;
+  }
+  .search-page .calendar-race-distances button:active {
+    transform: scale(0.96);
+  }
+}
 @media (max-width: 767px) {
   .search-page .calendar-race-card {
     padding-inline: var(--space-1);
@@ -847,6 +886,7 @@
     font-weight: 700;
   }
   .calendar-row-head > button {
+    position: relative;
     justify-self: start;
     min-height: 44px;
     padding: 0;
@@ -901,7 +941,65 @@
   margin-top: 0;
 }
 .calendar-board .race-results-layout {
+  position: relative;
   border-block-start: 1px solid var(--home-line);
+}
+.calendar-start-line,
+.calendar-sort-cue {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .calendar-start-line,
+  .calendar-sort-cue {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+  }
+  .calendar-start-line {
+    inset: -1px 0 auto;
+    z-index: 4;
+    height: 2px;
+    overflow: hidden;
+  }
+  .calendar-start-line::before {
+    display: block;
+    width: 24%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--action-primary) 80%, transparent);
+    content: "";
+    animation: calendar-start-sweep 320ms ease-out both;
+  }
+  .calendar-sort-cue {
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--action-primary);
+    animation: calendar-sort-confirm 420ms ease-out both;
+  }
+}
+@keyframes calendar-start-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(417%);
+  }
+}
+@keyframes calendar-sort-confirm {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 .search-page .calendar-race-card:focus-within {
   background: var(--calendar-controls-surface);

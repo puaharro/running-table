@@ -52,6 +52,8 @@ type RaceResultsListProps = {
   ready: boolean;
   savedOnly: boolean;
   highlightDeadlines: boolean;
+  viewChange: number;
+  showSortCue: boolean;
   error: string;
   noListedCountry: boolean;
   total: number;
@@ -74,6 +76,8 @@ export function RaceResultsList({
   ready,
   savedOnly,
   highlightDeadlines,
+  viewChange,
+  showSortCue,
   error,
   noListedCountry,
   total,
@@ -100,6 +104,9 @@ export function RaceResultsList({
 
   return (
     <div className="race-results-layout" ref={resultsPanel}>
+      {viewChange > 0 && (
+        <span key={viewChange} className="calendar-start-line" aria-hidden="true" />
+      )}
       <div className="race-results-main">
         <div className="race-list" data-highlight-deadlines={highlightDeadlines || undefined}>
           {visibleResults.length > 0 && (
@@ -116,6 +123,9 @@ export function RaceResultsList({
               >
                 {t("比賽日", "Race day")}{" "}
                 {filters.sort === "date" && <span aria-hidden="true">↑</span>}
+                {showSortCue && filters.sort === "date" && (
+                  <span className="calendar-sort-cue" aria-hidden="true" />
+                )}
               </button>
               <span>{t("距離", "Distance")}</span>
               <span>{t("報名概況", "Registration")}</span>
@@ -125,6 +135,9 @@ export function RaceResultsList({
                 onClick={() => onSort("deadline")}
               >
                 {deadlineLabel} {filters.sort === "deadline" && <span aria-hidden="true">↑</span>}
+                {showSortCue && filters.sort === "deadline" && (
+                  <span className="calendar-sort-cue" aria-hidden="true" />
+                )}
               </button>
               <span>{t("收藏", "Save")}</span>
             </div>
@@ -319,7 +332,7 @@ export function RaceResultsList({
           })}
         </div>
         {!total && (
-          <div className="empty-state">
+          <div className="empty-state calendar-empty">
             <Icon name="search" size={36} />
             <h2>
               {error
@@ -328,7 +341,7 @@ export function RaceResultsList({
                   ? t("沒有符合篩選條件的收藏", "No saved races match the filters")
                   : t("暫無符合條件的賽事", "No races match the filters")}
             </h2>
-            {savedOnly && (
+            {savedOnly && !relaxOption && (
               <p>
                 {t(
                   "可切換至「全部」，再按賽事旁的「收藏」。",
@@ -336,25 +349,32 @@ export function RaceResultsList({
                 )}
               </p>
             )}
-            <p>
-              {noListedCountry
-                ? t(
-                    `暫時未收錄${filters.countries.join("、")}賽事。試下其他地點。`,
-                    "No races are listed for the selected location. Try another region.",
-                  )
-                : t(
-                    "試下放寬日期、移除部分條件，或者切換「全部」。",
-                    "Try a wider date range, remove some filters or switch to All.",
-                  )}
-            </p>
+            {(noListedCountry || relaxOption) && (
+              <p>
+                {noListedCountry
+                  ? t(
+                      `暫時未收錄${filters.countries.join("、")}賽事。試下其他地點。`,
+                      "No races are listed for the selected location. Try another region.",
+                    )
+                  : t(
+                      "試下放寬一項條件，其餘篩選會保留。",
+                      "Try removing one filter to keep the rest of your selection.",
+                    )}
+              </p>
+            )}
             <div className="calendar-empty-actions">
               {relaxOption && (
-                <button className="button button-dark" onClick={relaxOption.onClick}>
-                  {relaxOption.label}
+                <button type="button" className="button button-dark" onClick={relaxOption.onClick}>
+                  {relaxOption.label} <Icon name="arrow" />
                 </button>
               )}
-              <button className={relaxOption ? "button" : "button button-dark"} onClick={onViewAll}>
-                {t("查看全部賽事", "View all races")} <Icon name="arrow" />
+              <button
+                type="button"
+                className={relaxOption ? "calendar-empty-secondary" : "button button-dark"}
+                onClick={onViewAll}
+              >
+                {t("查看全部賽事", "View all races")}
+                {!relaxOption && <Icon name="arrow" />}
               </button>
             </div>
           </div>
