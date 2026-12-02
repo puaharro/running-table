@@ -147,6 +147,9 @@ describe("exact deadlines, freshness and truthful channel statuses", () => {
     const race = records.find(({ id }) => id === "kai-tak-run-2027")!;
     const group = race.groups[0];
     const channel = group.channels[0];
+    channel.status = "unknown";
+    delete channel.soldOutSourceId;
+    channel.publicFormUnavailableSourceId = "kai-tak-run-2027-registration-20261130";
     const checked = "2026-11-30T14:00:00+08:00";
     expect(registrationFormOmissionSource(race, channel, Date.parse(checked))?.url).toBe(
       channel.registrationUrl,
