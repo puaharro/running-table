@@ -7,6 +7,16 @@ export function ScoredAccountLinks() {
     function revealTarget(focus = false) {
       const id = window.location.hash.slice(1);
       const target = document.getElementById(id);
+      if (!target) return;
+      const archive = target.closest<HTMLDetailsElement>("details[data-archived-accounts]");
+      if (archive && /^(review-|race-confirmed-experience$|runner-copy$)/.test(id)) {
+        archive.open = true;
+        const section =
+          target.closest<HTMLElement>("#race-confirmed-experience, #runner-copy") ?? target;
+        if (focus) section.focus({ preventScroll: true });
+        section.scrollIntoView({ block: "start" });
+        return;
+      }
       if (!(target instanceof HTMLDetailsElement) || !target.closest("#scored-runner-accounts"))
         return;
 

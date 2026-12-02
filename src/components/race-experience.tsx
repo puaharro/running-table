@@ -240,7 +240,7 @@ export function RaceExperienceSections({
         </section>
       )}
       {archivedPrevious ? (
-        <details className="race-runner-copy">
+        <details className="race-runner-copy" data-archived-accounts>
           <summary>{t("先前已發布稿件", "Previously published accounts")}</summary>
           {existing}
         </details>

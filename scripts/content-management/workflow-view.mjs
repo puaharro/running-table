@@ -5,14 +5,10 @@ import { shell } from "./views.mjs";
 import { Workflow, TOPICS, COVERAGE, newWorkflowId } from "./workflow.mjs";
 import { SOURCES } from "../research/sources.mjs";
 import { workspacePanel, websiteChanges } from "./workspace-view.mjs";
-import { titleWarning } from "./handoff.mjs";
+import { escapeHtml as sanitizeHtmlText, titleWarning } from "./handoff.mjs";
 import { compareRuntimeCopy, prepareRuntimeRecord } from "./runtime.mjs";
 import { runtimeTargets } from "../site-qa/runtime-targets.mjs";
-const e = (v) =>
-  String(v ?? "").replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
-  );
+const e = sanitizeHtmlText;
 const baseScript = `const token=document.querySelector('meta[name=import-token]').content,status=document.querySelector('#workflow-status');
 const editor=document.querySelector('#race-form,#website-form');let dirty=false;if(editor){editor.addEventListener('input',()=>{dirty=true;for(const b of document.querySelectorAll('#confirm-form button,#export-confirmed,#export-handoff'))b.disabled=true;status.textContent='有未保存修改，先保存新版本再確認或匯出。';});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});}
 async function post(path,input){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Import-Token':token},body:JSON.stringify(input)});const b=await r.json();if(!r.ok)throw Error(b.error||'操作失敗');return b;}
@@ -303,7 +299,23 @@ export function renderWebsite(
       assessment
         ? scoredComparison(content, r, assessment)
         : `${publicationPreview(content, r, groupId)}<details class="panel" id="website-saved-preview"><summary>預覽完整稿件</summary>${neutralPreview(d)}</details>`
-    }<form id="website-form" class="panel">${hidden(r)}<label>公開標題（不填候選／待覆核等內部狀態）<input name="title" maxlength="160" required value="${e(d.title)}"></label>${assessment ? highlightFields(content, d) : ""}${d.sections.map((s, i) => `<fieldset><legend>${e(s.topic)}</legend><label>正文（不足請標明未知）<textarea name="body${i}" maxlength="4000" rows="4" required>${e(s.body)}</textarea></label><label>觀察限制<textarea name="limitations${i}" maxlength="2000" rows="2" required>${e(s.limitations)}</textarea></label><label>原文來源連結（每行一條）<textarea name="urls${i}" rows="2">${e(s.urls.join("\n"))}</textarea></label></fieldset>`).join("")}<button>保存新版本並預覽</button><p class="meta">下方確認及匯出針對已保存版本。有未保存修改時會鎖定確認及匯出。</p></form>${confirmation(w, r)}<p id="workflow-status" role="status"></p>${history(w, r)}`,
+    }
+    <form id="website-form" class="panel">
+      ${hidden(r)}
+      <label>公開標題（不填候選／待覆核等內部狀態）<input name="title" maxlength="160" required value="${sanitizeHtmlText(d.title)}"></label>
+      ${assessment ? highlightFields(content, d) : ""}
+      ${d.sections.map(({ topic, body, limitations, urls }, i) => {
+        const safeBody = sanitizeHtmlText(body);
+        return `<fieldset>
+          <legend>${sanitizeHtmlText(topic)}</legend>
+          <label>正文（不足請標明未知）<textarea name="body${i}" maxlength="4000" rows="4" required>${safeBody}</textarea></label>
+          <label>觀察限制<textarea name="limitations${i}" maxlength="2000" rows="2" required>${sanitizeHtmlText(limitations)}</textarea></label>
+          <label>原文來源連結（每行一條）<textarea name="urls${i}" rows="2">${sanitizeHtmlText(urls.join("\n"))}</textarea></label>
+        </fieldset>`;
+      }).join("")}
+      <button>保存新版本並預覽</button>
+      <p class="meta">下方確認及匯出針對已保存版本。有未保存修改時會鎖定確認及匯出。</p>
+    </form>${confirmation(w, r)}<p id="workflow-status" role="status"></p>${history(w, r)}`,
     baseScript +
       `const form=document.querySelector('#website-form');const basis=${JSON.stringify({ race_id: d.race_id, year: d.year, draft_id: d.draft_id, ...(d.assessment_id ? { assessment_id: d.assessment_id, assessment_revision: d.assessment_revision, group: d.group } : {}) }).replaceAll("<", "\\u003c")},topics=${JSON.stringify(TOPICS)};const keys=['strength','limitation'];for(const key of keys){const topic=form.elements[key+'-topic'],select=form.elements[key+'-materials'];if(!topic)continue;const filter=()=>{for(const option of select.options){option.disabled=option.dataset.topic!==topic.value;option.hidden=option.disabled;if(option.disabled)option.selected=false;}};topic.addEventListener('change',filter);filter();}form.addEventListener('submit',e=>{e.preventDefault();submit(form.querySelector('button'),async()=>{const f=data(form),fields=new FormData(form);const highlights=keys.some(key=>f[key+'-text']||f[key+'-topic'])?Object.fromEntries(keys.map(key=>[key,{text:f[key+'-text'],topic:f[key+'-topic'],material_ids:fields.getAll(key+'-materials')}])):null;const r=await post('/api/content/workflow/save',{id:f.id,expected_revision:Number(f.revision),kind:'website',data:{...basis,...(highlights?{highlights}:{}),title:f.title,sections:topics.map((topic,i)=>({topic,body:f['body'+i],limitations:f['limitations'+i],urls:f['urls'+i].split(/\\n/).map(v=>v.trim()).filter(Boolean)}))}});dirty=false;location.href='/website-copy?id='+encodeURIComponent(r.id);});});` +
       confirmScript +
