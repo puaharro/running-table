@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Workflow } from "./workflow.mjs";
-import { scopedMaterials } from "./editorial-data.mjs";
+import { assessmentMaterials, scopedMaterials } from "./editorial-data.mjs";
 import { ReviewError } from "../threads/review-store.mjs";
 
 const fail = (message, status = 400) => {
@@ -101,7 +101,7 @@ export class EditorialJobs {
       if (
         job.step === "research" &&
         new Workflow(this.content)
-          .coverage(job.race_id, job.year)
+          .coverage(job.race_id, job.year, job.round)
           .some(({ data }) => !["reviewed", "no_results"].includes(data.state))
       )
         fail("屆次仍有來源未完成。");
@@ -114,7 +114,7 @@ export class EditorialJobs {
               data.race_id === job.race_id &&
               data.year === job.year &&
               data.group === job.group &&
-              basis.materials === new Workflow(this.content).assessmentBasis(data),
+              !new Workflow(this.content).changedAssessmentTopics({ basis, data }).length,
           )
       )
         fail("請先保存同一範圍的分析。");
@@ -271,7 +271,7 @@ export class EditorialJobs {
       catalog: job.race_id ? [workflow.race(job.race_id)] : this.content.catalog,
       ...(evidence
         ? {
-            coverage: workflow.coverage(job.race_id, job.year),
+            coverage: workflow.coverage(job.race_id, job.year, job.round),
             materials: scopedMaterials(this.content, job),
           }
         : {}),
@@ -287,23 +287,32 @@ export function createScoredCopy(content, input) {
   const { race_id, year, group, items } = analysis.data;
   if (analysis.kind !== "assessment" || analysis.revision !== expected_revision)
     fail("請選擇指定分析版本。", 409);
+  const websiteId = id.replace(/^assessment-/, "website-");
+  const existing = workflow.list("website").find((row) => row.id === websiteId);
+  const prior = existing && workflow.history(id).find(
+    (row) => row.revision === existing.data.assessment_revision,
+  );
   const data = {
     race_id,
     year,
     group,
     assessment_id: id,
     assessment_revision: expected_revision,
-    title: (workflow.race(race_id).name + "｜跑手分享").slice(0, 160),
+    title: existing?.data.title ?? (workflow.race(race_id).name + "｜跑手分享").slice(0, 160),
     draft_id: null,
-    sections: items.map(({ topic, body, limitations }, index) => ({
-      topic,
-      body,
-      limitations,
-      urls: analysis.basis.urls[index],
-    })),
+    sections: items.map(({ topic, body, limitations }, index) => {
+      const unchanged = prior && JSON.stringify(prior.data.items[index]) === JSON.stringify(items[index]) &&
+        JSON.stringify(prior.basis.urls[index]) === JSON.stringify(analysis.basis.urls[index]) &&
+        prior.basis.topics?.[index] === analysis.basis.topics?.[index];
+      return unchanged ? existing.data.sections[index] : { topic, body, limitations, urls: analysis.basis.urls[index] };
+    }),
   };
-  const websiteId = id.replace(/^assessment-/, "website-");
-  const existing = workflow.list("website").find((row) => row.id === websiteId);
+  if (existing?.data.highlights) {
+    const evidence = new Map(assessmentMaterials(content, data).map((item) => [item.id, item]));
+    data.highlights = Object.fromEntries(Object.entries(existing.data.highlights).map(([key, item]) =>
+      [key, { ...item, material_ids: item.material_ids.filter((id) => evidence.get(id)?.review.decision === "keep") }],
+    ));
+  }
   workflow.websiteAssessment(data);
   if (existing?.data.assessment_revision === expected_revision) return existing;
   return workflow.save({

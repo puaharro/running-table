@@ -46,6 +46,7 @@ export interface ScoredRunnerCopy extends RunnerCopy {
   title: string;
   groupId: string;
   selectionHash: string;
+  highlights?: Record<"strength" | "limitation", { text: string; topic: string }>;
   assessment: {
     group: string;
     revision: number;

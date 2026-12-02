@@ -45,19 +45,15 @@ function runnerAccountRows(races: Race[]) {
           reviewIds: editions.get(raceYear)?.reviewIds ?? [],
         });
       }
-      const scoredEditions = scored
-        .filter((copy) => copy.groupId === group.id)
-        .map((copy) => ({
+      for (const copy of scored.filter((item) => item.groupId === group.id)) {
+        editions.set(copy.year, {
           year: copy.year,
           anchor: `scored-${group.id}-${copy.year}`,
-          reviewIds: [],
+          reviewIds: editions.get(copy.year)?.reviewIds ?? [],
           scored: true,
-        }));
-      return {
-        race,
-        group,
-        editions: [...scoredEditions, ...editions.values()].sort((a, b) => b.year - a.year),
-      };
+        });
+      }
+      return { race, group, editions: [...editions.values()].sort((a, b) => b.year - a.year) };
     });
     if (!runnerCopy || runnerCopyGroup) return groups;
     return [

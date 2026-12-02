@@ -15,7 +15,7 @@ test("editorial jobs use selected materials, survive a retry and leave publicati
   mkdirSync(join(root, "src"));
   cpSync(new URL("../src/data/", import.meta.url), join(root, "src/data"), { recursive: true });
   mkdirSync(join(root, "src/lib"));
-  for (const module of ["registration-availability.mjs", "registration-sold-out.mjs"])
+  for (const module of ["registration-availability.mjs", "registration-sold-out.mjs", "cms-runtime-schema.mjs"])
     cpSync(new URL(`../src/lib/${module}`, import.meta.url), join(root, "src/lib", module));
 
   const race = raceCatalog[0];

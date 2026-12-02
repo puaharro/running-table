@@ -1,6 +1,6 @@
 import { selectedScoredCopies } from "./scored-release.mjs";
 import { readFileSync } from "node:fs";
-import { publicAssessment } from "./editorial-data.mjs";
+import { assessmentMaterials, publicAssessment, topicKeys } from "./editorial-data.mjs";
 import { shell } from "./views.mjs";
 import { Workflow, TOPICS, COVERAGE, newWorkflowId } from "./workflow.mjs";
 import { SOURCES } from "../research/sources.mjs";
@@ -94,21 +94,34 @@ function searchUrl(platform, query) {
       : "https://www.google.com/search?q=") + encodeURIComponent(q)
   );
 }
-export function renderProgress(content, token, raceId, year) {
+export function renderProgress(content, token, raceId, year, round) {
   const w = new Workflow(content),
     race = w.race(raceId),
-    rows = w.coverage(raceId, year);
+    rows = w.coverage(raceId, year, round);
+  const first = round === 7 ? w.coverage(raceId, year) : [];
+  const queryRace = race.name.replace(/\b(?:19|20)\d{2}\b/g, "").trim();
+  const roundLink = `/research-progress?race=${encodeURIComponent(raceId)}&amp;year=${year}`;
+  const pilots = [
+    ["Fitz", "site:fitz.hk 跑手 訪問"],
+    ["Sportsoho", "site:sportsoho.com 跑手 訪問"],
+    ["PTT Road_Running", "site:ptt.cc/bbs/Road_Running 旅跑 完賽心得"],
+    ...(round === 7 ? [["Dcard 跑步板", "site:dcard.tw 跑步 寄物 交通接駁"]] : []),
+  ].map(([label, query]) => `<li><a href="https://www.google.com/search?q=${encodeURIComponent(`${queryRace} ${year} ${query}`)}" target="_blank" rel="noopener noreferrer">${label} ↗</a></li>`).join("");
   const complete = rows.filter((r) => ["reviewed", "no_results"].includes(r.data.state)).length;
   return shell(
     "research",
     content.mode,
     token,
-    `<h1>逐來源研究進度</h1><p>${e(race.name)} · ${year} 年</p><p class="banner">已完成 ${complete} / ${rows.length} 類。${complete === rows.length ? "搜尋覆蓋已記錄；不代表材料已核實。" : "尚有未完成來源，不可聲稱已查齊。"}</p><p>搜尋摘要只作線索。需要登入請通知營運者在原站完成登入，唔索取密碼、Cookie 或 token；等待時可查其他來源。</p><nav class="panel" aria-label="七類來源狀態"><ul>${rows.map((row) => `<li><a href="#source-${row.data.platform}">${e(SOURCES[row.data.platform].label)}</a>：${e(COVERAGE[row.data.state])}</li>`).join("")}</ul></nav><div class="actions"><a href="/materials?race=${e(raceId)}">保存研究材料 →</a><a href="/website-copy?race=${e(raceId)}&year=${year}">網站稿及預覽 →</a></div>${rows
+    `<h1>逐來源研究進度</h1><p>${e(race.name)} · ${year} 年 · ${round === 7 ? "D+7 補查" : "首輪查閱"}</p><p><a href="${roundLink}${round === 7 ? "" : "&amp;round=7"}">${round === 7 ? "返回首輪查閱" : "開啟 D+7 補查"}</a></p><p class="banner">已完成 ${complete} / ${rows.length} 類。${complete === rows.length ? "搜尋覆蓋已記錄；不代表材料已核實。" : "尚有未完成來源，不可聲稱已查齊。"}</p><p>搜尋摘要只作線索。需要登入請通知營運者在原站完成登入，唔索取密碼、Cookie 或 token；等待時可查其他來源。</p><nav class="panel" aria-label="七類來源狀態"><ul>${rows.map((row) => `<li><a href="#source-${row.data.platform}">${e(SOURCES[row.data.platform].label)}</a>：${e(COVERAGE[row.data.state])}</li>`).join("")}</ul></nav><details class="panel"><summary>試行來源搜尋</summary><ul>${pilots}</ul><p>試行來源另記查閱成本、有用跑手數同補到嘅主題。已核對原文可存入材料庫；先標明係跑手自述、訪問定大會資料。</p></details><div class="actions"><a href="/materials?race=${e(raceId)}">保存研究材料 →</a><a href="/website-copy?race=${e(raceId)}&year=${year}">網站稿及預覽 →</a></div>${rows
       .map((r) => {
         const d = r.data,
-          query = d.query || `${race.name} ${year}`;
+          query = d.query || `${queryRace} ${year}`;
         const homepage = SOURCES[d.platform].domains[0];
-        return `<section class="panel" id="source-${d.platform}"><h2>${e(SOURCES[d.platform].label)} <span class="status">${e(COVERAGE[d.state])}</span></h2><div class="actions"><a href="${e(searchUrl(d.platform, query))}" target="_blank" rel="noopener noreferrer">開來源搜尋 ↗</a>${homepage ? `<a href="https://${e(homepage)}/" target="_blank" rel="noopener noreferrer">開來源網站／登入 ↗</a>` : ""}</div>${d.state === "awaiting_login" ? '<p class="banner">需要你協助登入。請在原站完成登入後，按「我已登入，繼續查此來源」；呢個按鈕只改為搜尋中，唔代表已讀原文。</p>' : ""}<form class="coverage-form">${hidden(r)}<input type="hidden" name="platform" value="${d.platform}"><label>實際搜尋字詞<input name="query" maxlength="500" value="${e(query)}" required><span class="meta">修改字詞後先保存，再開上方搜尋連結。</span></label><label>進度<select name="state">${Object.entries(
+        const initial = first.find((row) => row.data.platform === d.platform)?.data;
+        const checkpoint = initial?.checked_at
+          ? `<p>首輪記錄 ${e(initial.checked_at)} · ${e(COVERAGE[initial.state])}。補查上次查閱後的新材料，並記錄搜尋範圍。</p>`
+          : round === 7 ? "<p>此來源未有首輪查閱時間。先完成同屆共用首查，再記錄補查。</p>" : "";
+        return `<section class="panel" id="source-${d.platform}"><h2>${e(SOURCES[d.platform].label)} <span class="status">${e(COVERAGE[d.state])}</span></h2>${checkpoint}<div class="actions"><a href="${e(searchUrl(d.platform, query))}" target="_blank" rel="noopener noreferrer">開來源搜尋 ↗</a>${homepage ? `<a href="https://${e(homepage)}/" target="_blank" rel="noopener noreferrer">開來源網站／登入 ↗</a>` : ""}</div>${d.state === "awaiting_login" ? '<p class="banner">需要你協助登入。請在原站完成登入後，按「我已登入，繼續查此來源」；呢個按鈕只改為搜尋中，唔代表已讀原文。</p>' : ""}<form class="coverage-form">${hidden(r)}<input type="hidden" name="platform" value="${d.platform}"><label>實際搜尋字詞<input name="query" maxlength="500" value="${e(query)}" required><span class="meta">修改字詞後先保存，再開上方搜尋連結。</span></label><label>進度<select name="state">${Object.entries(
           COVERAGE,
         )
           .map(([k, v]) => `<option value="${k}"${d.state === k ? " selected" : ""}>${v}</option>`)
@@ -118,12 +131,25 @@ export function renderProgress(content, token, raceId, year) {
       })
       .join("")}<p id="workflow-status" role="status"></p>`,
     baseScript +
-      `const raceId=${JSON.stringify(raceId).replaceAll("<", "\\u003c")},year=${year};async function saveCoverage(form,state){const f=data(form);await post('/api/content/workflow/save',{id:f.id,expected_revision:Number(f.revision),kind:'coverage',data:{race_id:raceId,year,platform:f.platform,state:state||f.state,query:f.query,checked_at:f.checked_at,links:f.links.split(/\\n/).map(v=>v.trim()).filter(Boolean),notes:f.notes}});location.reload();}for(const form of document.querySelectorAll('.coverage-form')){form.addEventListener('submit',e=>{e.preventDefault();submit(form.querySelector('button'),()=>saveCoverage(form));});for(const b of form.querySelectorAll('[data-login]'))b.addEventListener('click',()=>{if(b.dataset.login==='awaiting_login'&&!form.elements.notes.value.trim())form.elements.notes.value='需要營運者協助登入來源網站，登入後續查。';submit(b,()=>saveCoverage(form,b.dataset.login));});}`,
+      `const raceId=${JSON.stringify(raceId).replaceAll("<", "\\u003c")},year=${year};async function saveCoverage(form,state){const f=data(form);await post('/api/content/workflow/save',{id:f.id,expected_revision:Number(f.revision),kind:'coverage',data:{race_id:raceId,year,${round === 7 ? "round:7," : ""}platform:f.platform,state:state||f.state,query:f.query,checked_at:f.checked_at,links:f.links.split(/\\n/).map(v=>v.trim()).filter(Boolean),notes:f.notes}});location.reload();}for(const form of document.querySelectorAll('.coverage-form')){form.addEventListener('submit',e=>{e.preventDefault();submit(form.querySelector('button'),()=>saveCoverage(form));});for(const b of form.querySelectorAll('[data-login]'))b.addEventListener('click',()=>{if(b.dataset.login==='awaiting_login'&&!form.elements.notes.value.trim())form.elements.notes.value='需要營運者協助登入來源網站，登入後續查。';submit(b,()=>saveCoverage(form,b.dataset.login));});}`,
   );
 }
+const highlightLabels = { strength: "最大優點", limitation: "主要不足" };
+
+function highlightFields(content, data) {
+  const evidence = assessmentMaterials(content, data).filter((item) => item.review.decision === "keep");
+  return Object.entries(highlightLabels).map(([key, label]) => {
+    const item = data.highlights?.[key];
+    return `<fieldset><legend>${label}</legend>
+      <label>重點文字<textarea name="${key}-text" maxlength="500" rows="2">${e(item?.text)}</textarea></label>
+      <label>支持主題<select name="${key}-topic"><option value="">請選擇</option>${TOPICS.map((topic) => `<option${topic === item?.topic ? " selected" : ""}>${e(topic)}</option>`).join("")}</select></label>
+      <label>採用材料<select name="${key}-materials" multiple>${evidence.map((row) => `<option value="${e(row.id)}" data-topic="${e(TOPICS[topicKeys.indexOf(row.topic)])}"${item?.material_ids.includes(row.id) ? " selected" : ""}>${e(row.text.slice(0, 100))}</option>`).join("")}</select></label></fieldset>`;
+  }).join("");
+}
+
 function neutralPreview(d, assessment) {
   const urls = [...new Set(d.sections.flatMap((s) => s.urls))];
-  return `<article class="panel"><h2>${e(d.title)}</h2><p class="meta">跑手分享 · ${assessment ? e(assessment.group) : "無評分"}。個人自述不代表所有參賽者，未經逐項獨立核實。</p>${d.sections.map((s, i) => `<section><h3>${e(s.topic)}</h3>${assessment ? `<p><strong>${assessment.items[i].score ?? "未評"}${assessment.items[i].score ? " / 5" : ""}</strong> · ${e(assessment.items[i].reason)}</p><p>${e(assessment.items[i].limitations)}</p><p>${assessment.items[i].urls.map((u) => `<a href="${e(u)}" rel="noopener noreferrer">評分來源</a>`).join(" · ")}</p>` : ""}<p style="white-space:pre-wrap">${e(s.body)}</p><p style="white-space:pre-wrap"><strong>觀察限制：</strong>${e(s.limitations)}</p><p>${s.urls.map((u) => `<a href="${e(u)}" target="_blank" rel="noopener noreferrer">來源${urls.indexOf(u) + 1} ↗</a>`).join(" · ") || "來源：未知／未有足夠材料"}</p></section>`).join("")}</article>`;
+  return `<article class="panel"><h2>${e(d.title)}</h2><p class="meta">跑手分享 · ${assessment ? e(assessment.group) : "無評分"}。個人自述不代表所有參賽者，未經逐項獨立核實。</p>${Object.entries(d.highlights ?? {}).map(([key, item]) => `<p><strong>${highlightLabels[key]}</strong> ${e(item.text)} · ${e(item.topic)}</p>`).join("")}${d.sections.map((s, i) => `<section><h3>${e(s.topic)}</h3>${assessment ? `<p><strong>${assessment.items[i].score ?? "未評"}${assessment.items[i].score ? " / 5" : ""}</strong> · ${e(assessment.items[i].reason)}</p><p>${e(assessment.items[i].limitations)}</p><p>${assessment.items[i].urls.map((u) => `<a href="${e(u)}" rel="noopener noreferrer">評分來源</a>`).join(" · ")}</p>` : ""}<p style="white-space:pre-wrap">${e(s.body)}</p><p style="white-space:pre-wrap"><strong>觀察限制：</strong>${e(s.limitations)}</p><p>${s.urls.map((u) => `<a href="${e(u)}" target="_blank" rel="noopener noreferrer">來源${urls.indexOf(u) + 1} ↗</a>`).join(" · ") || "來源：未知／未有足夠材料"}</p></section>`).join("")}</article>`;
 }
 function publicationPreview(content, row, groupId) {
   if (row.status !== "confirmed") return "";
@@ -180,10 +206,7 @@ function scoredComparison(content, row, assessment) {
     )?.copy ??
     legacy;
   const legacyKeys = ["course", "aid", "", "", "organization"];
-  const before = current
-    ? neutralPreview(
-        current,
-        selectedScore?.assessment ??
+  const currentAssessment = selectedScore?.assessment ??
           (legacy?.assessments
             ? {
                 group,
@@ -197,10 +220,29 @@ function scoredComparison(content, row, assessment) {
                   };
                 }),
               }
-            : null),
-      )
+            : null);
+  const before = current ? neutralPreview(current, currentAssessment)
     : "<p>未有同屆同組的已接入稿件。</p>";
-  return `<section class="panel"><h2>現行版與候選版</h2><div class="grid"><div><h3>現行版</h3>${before}</div><div><h3>候選版</h3>${neutralPreview(row.data, assessment)}</div></div></section>`;
+  const fields = (section, item) => ({
+    正文: section?.body,
+    分數: item ? item.score ?? "未評" : undefined,
+    理由: item?.reason,
+    觀察限制: [section?.limitations, item?.limitations].filter(Boolean).join("\n"),
+    來源: [...new Set([...(section?.urls ?? []), ...(item?.urls ?? [])])].join("\n"),
+  });
+  const diff = (label, old, next) => old === next ? "" :
+    `<h4>${e(label)}</h4><div class="grid"><div>現行<pre>${e(old ?? "—")}</pre></div><div>候選<pre>${e(next ?? "—")}</pre></div></div>`;
+  const highlights = Object.entries(highlightLabels).map(([key, label]) => {
+    const show = (item) => item && `${item.text} · ${item.topic}`;
+    return diff(label, show(current?.highlights?.[key]), show(row.data.highlights?.[key]));
+  }).join("");
+  const changes = row.data.sections.map((section, index) => {
+    const old = fields(current?.sections?.[index], currentAssessment?.items[index]);
+    const next = fields(section, assessment.items[index]);
+    const content = Object.keys(next).map((key) => diff(key, old[key], next[key])).join("");
+    return content ? `<details><summary>${e(section.topic)}</summary>${content}</details>` : "";
+  }).join("");
+  return `<section class="panel"><h2>現行版與候選版</h2>${highlights}${changes}<div class="grid"><details><summary>現行版</summary>${before}</details><details id="website-saved-preview"><summary>完整候選版</summary>${neutralPreview(row.data, assessment)}</details></div></section>`;
 }
 export function renderWebsite(
   content,
@@ -261,9 +303,9 @@ export function renderWebsite(
       assessment
         ? scoredComparison(content, r, assessment)
         : `${publicationPreview(content, r, groupId)}<details class="panel" id="website-saved-preview"><summary>預覽完整稿件</summary>${neutralPreview(d)}</details>`
-    }<form id="website-form" class="panel">${hidden(r)}<label>公開標題（不填候選／待覆核等內部狀態）<input name="title" maxlength="160" required value="${e(d.title)}"></label>${d.sections.map((s, i) => `<fieldset><legend>${e(s.topic)}</legend><label>正文（不足請標明未知）<textarea name="body${i}" maxlength="4000" rows="4" required>${e(s.body)}</textarea></label><label>觀察限制<textarea name="limitations${i}" maxlength="2000" rows="2" required>${e(s.limitations)}</textarea></label><label>原文來源連結（每行一條）<textarea name="urls${i}" rows="2">${e(s.urls.join("\n"))}</textarea></label></fieldset>`).join("")}<button>保存新版本並預覽</button><p class="meta">下方確認及匯出針對已保存版本。有未保存修改時會鎖定確認及匯出。</p></form>${confirmation(w, r)}<p id="workflow-status" role="status"></p>${history(w, r)}`,
+    }<form id="website-form" class="panel">${hidden(r)}<label>公開標題（不填候選／待覆核等內部狀態）<input name="title" maxlength="160" required value="${e(d.title)}"></label>${assessment ? highlightFields(content, d) : ""}${d.sections.map((s, i) => `<fieldset><legend>${e(s.topic)}</legend><label>正文（不足請標明未知）<textarea name="body${i}" maxlength="4000" rows="4" required>${e(s.body)}</textarea></label><label>觀察限制<textarea name="limitations${i}" maxlength="2000" rows="2" required>${e(s.limitations)}</textarea></label><label>原文來源連結（每行一條）<textarea name="urls${i}" rows="2">${e(s.urls.join("\n"))}</textarea></label></fieldset>`).join("")}<button>保存新版本並預覽</button><p class="meta">下方確認及匯出針對已保存版本。有未保存修改時會鎖定確認及匯出。</p></form>${confirmation(w, r)}<p id="workflow-status" role="status"></p>${history(w, r)}`,
     baseScript +
-      `const form=document.querySelector('#website-form');const basis=${JSON.stringify({ race_id: d.race_id, year: d.year, draft_id: d.draft_id, ...(d.assessment_id ? { assessment_id: d.assessment_id, assessment_revision: d.assessment_revision, group: d.group } : {}) }).replaceAll("<", "\\u003c")},topics=${JSON.stringify(TOPICS)};form.addEventListener('submit',e=>{e.preventDefault();submit(form.querySelector('button'),async()=>{const f=data(form);const r=await post('/api/content/workflow/save',{id:f.id,expected_revision:Number(f.revision),kind:'website',data:{...basis,title:f.title,sections:topics.map((topic,i)=>({topic,body:f['body'+i],limitations:f['limitations'+i],urls:f['urls'+i].split(/\\n/).map(v=>v.trim()).filter(Boolean)}))}});dirty=false;location.href='/website-copy?id='+encodeURIComponent(r.id);});});` +
+      `const form=document.querySelector('#website-form');const basis=${JSON.stringify({ race_id: d.race_id, year: d.year, draft_id: d.draft_id, ...(d.assessment_id ? { assessment_id: d.assessment_id, assessment_revision: d.assessment_revision, group: d.group } : {}) }).replaceAll("<", "\\u003c")},topics=${JSON.stringify(TOPICS)};const keys=['strength','limitation'];for(const key of keys){const topic=form.elements[key+'-topic'],select=form.elements[key+'-materials'];if(!topic)continue;const filter=()=>{for(const option of select.options){option.disabled=option.dataset.topic!==topic.value;option.hidden=option.disabled;if(option.disabled)option.selected=false;}};topic.addEventListener('change',filter);filter();}form.addEventListener('submit',e=>{e.preventDefault();submit(form.querySelector('button'),async()=>{const f=data(form),fields=new FormData(form);const highlights=keys.some(key=>f[key+'-text']||f[key+'-topic'])?Object.fromEntries(keys.map(key=>[key,{text:f[key+'-text'],topic:f[key+'-topic'],material_ids:fields.getAll(key+'-materials')}])):null;const r=await post('/api/content/workflow/save',{id:f.id,expected_revision:Number(f.revision),kind:'website',data:{...basis,...(highlights?{highlights}:{}),title:f.title,sections:topics.map((topic,i)=>({topic,body:f['body'+i],limitations:f['limitations'+i],urls:f['urls'+i].split(/\\n/).map(v=>v.trim()).filter(Boolean)}))}});dirty=false;location.href='/website-copy?id='+encodeURIComponent(r.id);});});` +
       confirmScript +
       panel.script +
       handoffScript,

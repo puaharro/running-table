@@ -116,13 +116,14 @@ function assessmentForm(content, job) {
         "開啟未連結材料嘅逐條覆核",
       )
     : "";
+  const changed = prior ? w.changedAssessmentTopics(prior) : [];
   const form = `${reviewForm}<p>1 分代表有明顯問題，3 分代表一般，5 分代表突出。證據不足選「未評」。請喺評語記低支持同相反嘅觀察。</p>
   <form data-command="assessment">${hidden("id", prior?.id ?? newWorkflowId("assessment"))}
   ${hidden("expected_revision", prior?.revision ?? 0)}${hidden("race_id", race_id)}
   ${hidden("year", year)}${hidden("group", group)}
   ${TOPICS.map((topic, i) => {
     const item = prior?.data.items[i];
-    return `<fieldset data-topic="${e(topic)}"><legend>${e(topic)}</legend>
+    return `<fieldset data-topic="${e(topic)}"><legend>${e(topic)}${changed.includes(topic) ? " · 需重審" : ""}</legend>
       <label>分數<select name="score${i}"><option value="">未評</option>${[1, 2, 3, 4, 5]
         .map((n) => `<option${item?.score === n ? " selected" : ""}>${n}</option>`)
         .join("")}</select></label>
@@ -147,16 +148,16 @@ function assessmentForm(content, job) {
       }</fieldset>`;
   }).join("")}<button>保存五項分析</button></form>`;
   if (!prior) return form;
-  const fresh = prior.basis.materials === w.assessmentBasis(prior.data);
+
   return (
     form +
-    (fresh
+    (!changed.length
       ? submit(
           "copy",
           hidden("id", prior.id) + hidden("expected_revision", prior.revision),
           "建立網頁更新稿",
         )
-      : '<p class="banner">材料已更新。請重查及保存分析，再建立網頁稿。</p>')
+      : `<p class="banner">材料已更新。請重審 ${e(changed.join("、"))}，再保存分析及建立網頁稿。</p>`)
   );
 }
 
@@ -179,11 +180,11 @@ function jobPanel(content, job) {
   const race = job.race_id && new Workflow(content).race(job.race_id);
   const scope = { race: job.race_id, year: job.year, group: job.group };
   const progress =
-    job.step === "research" ? new Workflow(content).coverage(job.race_id, job.year) : [];
+    job.step === "research" ? new Workflow(content).coverage(job.race_id, job.year, job.round) : [];
   const state = researchState(job, progress);
   const next =
     job.step === "research"
-      ? `<a href="${e(link("/research-progress", scope))}">逐來源進度及登入</a> ·
+      ? `<a href="${e(link("/research-progress", { ...scope, ...(job.round === 7 ? { round: 7 } : {}) }))}">逐來源進度及登入</a> ·
     <a href="${e(link("/materials", scope))}">查看及匯入本屆材料</a>
     ${submit("start", hidden("step", "assessment") + hidden("race_id", job.race_id) + hidden("year", job.year) + hidden("group", job.group), "開啟五項分析")}`
       : job.step === "assessment"
@@ -225,7 +226,7 @@ export function renderEditorial(content, token, params) {
   const work = all.filter((job) => job.step === step);
   const displayState = (job) =>
     job.step === "research"
-      ? researchState(job, workflow.coverage(job.race_id, job.year))
+      ? researchState(job, workflow.coverage(job.race_id, job.year, job.round))
       : job.state;
   const jobLink = (job) =>
     `<li><a href="${e(link("/editorial", { step: job.step, job: job.id }))}">${e(

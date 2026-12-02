@@ -1052,3 +1052,61 @@ test("private sync resumes and sees an insertion into an older month without re-
     content.close();
   }
 });
+
+test("due reviews use Hong Kong race-end days and recheck saved batches after catalog sync", async () => {
+  const { dueResearch } = await import("../scripts/race-monitoring/research-jobs.mjs");
+  const { recordResearchDue } = await import("../scripts/race-monitoring/research-due.mjs");
+  const { EditorialJobs } = await import("../scripts/content-management/editorial-jobs.mjs");
+  const [race] = catalog();
+  const [group] = race.groups;
+  race.groups = [group];
+  group.date = "2027-01-16";
+  group.endDate = "2027-01-17";
+  const before = "2027-01-18T15:59:59Z";
+  const first = "2027-01-18T16:00:00Z";
+  const both = "2027-01-24T02:00:00Z";
+  assert.deepEqual(dueResearch([race], before), []);
+  assert.deepEqual(dueResearch([race], first).map(({ round }) => round), [2]);
+  assert.deepEqual(dueResearch([race], both).map(({ round }) => round), [2, 7]);
+  assert.deepEqual(dueResearch([{ ...race, status: "postponed" }], both), []);
+  assert.deepEqual(dueResearch([{ ...race, country: "台灣" }], both), []);
+  assert.deepEqual(await recordResearchDue({ catalog: [race], at: both }), {
+    due: 2, existing: 0, saved: 0,
+  });
+
+  const records = new Map();
+  const journal = {
+    putRecord: async (path, event) => {
+      if (!records.has(path)) records.set(path, event);
+      return records.get(path);
+    },
+    records: async () => [...records].map(([path, event]) => ({
+      path, read: async () => event,
+    })),
+  };
+  assert.equal((await recordResearchDue({ catalog: [race], at: both, journal })).saved, 2);
+  assert.equal((await recordResearchDue({ catalog: [race], at: both, journal })).existing, 2);
+  assert.equal((await recordResearchDue({
+    catalog: [race], at: "2027-01-25T02:00:00Z", journal,
+  })).existing, 2);
+  const local = new ContentStore(":memory:", "demo", []);
+  try {
+    const store = new MonitoringStore(local);
+    const jobs = new EditorialJobs(local);
+    assert.equal((await store.sync(journal)).imported, 1);
+    assert.equal(jobs.list().length, 0);
+    local.baseCatalog = [{ ...race, groups: [{ ...group, endDate: "2027-01-27" }] }];
+    assert.equal((await store.sync(journal)).imported, 0);
+    assert.equal(jobs.list().length, 0);
+    local.baseCatalog = [race];
+    store.ingest("race-monitoring/v1/2027-01/official.run.json", run([], "official", first));
+    const [original] = jobs.list();
+    assert.equal(original.round, 2);
+    await store.sync(journal);
+    assert.deepEqual(jobs.list().map((job) => job.round).sort(), [2, 7]);
+    await store.sync(journal);
+    assert.deepEqual(jobs.get(original.id), original);
+  } finally {
+    local.close();
+  }
+});

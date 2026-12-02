@@ -308,7 +308,7 @@ export async function serveContent({
       throw new ReviewError(400, "請填有效年份。");
     html(
       url.pathname === "/research-progress"
-        ? renderProgress(content, token, raceId, year)
+        ? renderProgress(content, token, raceId, year, Number(url.searchParams.get("round")))
         : renderWebsite(content, token, { raceId, year, draftId: url.searchParams.get("draft") }),
     );
     return true;

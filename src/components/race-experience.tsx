@@ -1,3 +1,5 @@
+import { ScoredAccountLinks } from "./scored-account-links";
+import { RunnerAccountEdition } from "./runner-account-topics";
 import { englishRaceTerm } from "@/lib/race-terms.en";
 import { scoredRunnerCopies } from "@/lib/runner-copy";
 import { RunnerAccountTopics } from "./runner-account-topics";
@@ -157,55 +159,81 @@ export function RaceExperienceSections({
         >
           <h2 id="scored-accounts-title">{t("跑手評價及評分", "Runner accounts and scores")}</h2>
           <RunnerAccountHelp english={english} />
+          <ScoredAccountLinks />
           {race.groups.map((group) => {
             const copies = scored.filter((copy) => copy.groupId === group.id);
             if (!copies.length) return null;
             return (
-              <section key={group.id} className="experience-compact">
-                <h3>{group.name}</h3>
-                {copies.map((copy, i) => (
-                  <details
-                    key={copy.year}
-                    open={i === 0}
-                    name={`scored-${group.id}`}
-                    id={`scored-${group.id}-${copy.year}`}
-                    data-race-id={race.id}
-                    data-edition={copy.year}
-                    data-group-id={copy.groupId}
-                    data-copy-revision={copy.revision}
-                    data-copy-hash={copy.selectionHash}
-                  >
-                    <summary>
-                      {copy.year} · {copy.title}
-                    </summary>
-                    {copy.year < Number(currentYear) && (
-                      <p className="review-edition-note">{t("往屆體驗", "Past edition")}</p>
-                    )}
-                    <div data-scored-account>
-                      <RunnerAccountTopics sections={copy.sections} english={english} />
-                    </div>
-                    <div className="experience-topics" data-score-details>
-                      <h4>{t("五項評分", "Five scores")}</h4>
-                      {copy.assessment.items.map((item) => (
-                        <details key={item.topic} className="experience-topic">
-                          <summary>
-                            {englishRaceTerm(item.topic, english)} ·{" "}
-                            {item.score === null ? t("未評", "Unrated") : `${item.score} / 5`}
-                          </summary>
-                          <p>{item.reason}</p>
-                          <p>{item.limitations}</p>
-                          {item.urls.map((url, i) => (
-                            <p key={url}>
-                              <a href={url} rel="noopener noreferrer" target="_blank">
-                                {t("評分來源", "Score source")} {i + 1}
-                              </a>
-                            </p>
-                          ))}
-                        </details>
+              <section key={group.id} className="experience-compact scored-account-editions">
+                <header className="runner-account-editions-header">
+                  <h3>{englishRaceTerm(group.name, english)}</h3>
+                  {copies.length > 1 && (
+                    <nav aria-label={t("選擇跑手分享年份", "Choose race edition")}>
+                      {copies.map(({ year }) => (
+                        <a key={year} href={`#scored-${group.id}-${year}`}>
+                          {year}
+                        </a>
                       ))}
-                    </div>
-                  </details>
-                ))}
+                    </nav>
+                  )}
+                </header>
+                {copies.map((copy, i) => {
+                  const anchor = `scored-${group.id}-${copy.year}`;
+                  return (
+                    <details
+                      key={copy.year}
+                      open={i === 0}
+                      name={`scored-${group.id}`}
+                      id={anchor}
+                      data-race-id={race.id}
+                      data-edition={copy.year}
+                      data-group-id={copy.groupId}
+                      data-copy-revision={copy.revision}
+                      data-copy-hash={copy.selectionHash}
+                    >
+                      <summary>
+                        {copy.year} · {copy.title}
+                      </summary>
+                      <RunnerAccountEdition
+                        year={copy.year}
+                        group={group.name}
+                        currentYear={Number(currentYear)}
+                        english={english}
+                      />
+                      {copy.highlights && (
+                        <dl className="scored-account-highlights">
+                          {(
+                            [
+                              ["strength", t("最大優點", "Biggest strength")],
+                              ["limitation", t("主要不足", "Main limitation")],
+                            ] as const
+                          ).map(([key, label]) => {
+                            const highlight = copy.highlights![key];
+                            const index = copy.sections.findIndex(
+                              ({ topic }) => topic === highlight.topic,
+                            );
+                            return (
+                              <div key={key}>
+                                <dt>{label}</dt>
+                                <dd lang={english ? "zh-HK" : undefined}>
+                                  <a href={`#${anchor}-topic-${index}`}>{highlight.text}</a>
+                                </dd>
+                              </div>
+                            );
+                          })}
+                        </dl>
+                      )}
+                      <div data-scored-account>
+                        <RunnerAccountTopics
+                          sections={copy.sections}
+                          assessment={copy.assessment}
+                          english={english}
+                          anchor={anchor}
+                        />
+                      </div>
+                    </details>
+                  );
+                })}
               </section>
             );
           })}
