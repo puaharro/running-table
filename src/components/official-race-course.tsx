@@ -104,11 +104,12 @@ export function OfficialRaceCourse({ race, english }: { race: Race; english: boo
                     {course.elevation.unit}
                   </p>
                 )}
-                <dl>
-                  {course.start && location(t("起點", "Start"), course.start)}
-                  {course.finish && location(t("終點", "Finish"), course.finish)}
-                  {course.assembly && location(t("集合區", "Assembly area"), course.assembly)}
-                </dl>
+                {(course.start || course.finish) && (
+                  <dl>
+                    {course.start && location(t("起點", "Start"), course.start)}
+                    {course.finish && location(t("終點", "Finish"), course.finish)}
+                  </dl>
+                )}
                 {course.aid?.length ? stations(t("補給點", "Aid stations"), course.aid) : null}
                 {course.medical?.stations?.length
                   ? stations(t("醫療點", "Medical stations"), course.medical.stations)

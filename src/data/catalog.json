@@ -210,7 +210,12 @@
         "limit": "按出生年份分組，詳見官方活動簡介。",
         "sourceIds": [
           "mizuno-info",
-          "mizuno-news"
+          "mizuno-news",
+          "mizuno-hk-run-fest-2026-cms-c01d1ccbc80db718",
+          "mizuno-hk-run-fest-2026-cms-1ab1d0f4725e6b8b",
+          "mizuno-hk-run-fest-2026-cms-86dbb80e76cddb64",
+          "mizuno-hk-run-fest-2026-cms-cc14338da1a0bf7f",
+          "mizuno-hk-run-fest-2026-cms-c6f85783ddb62e53"
         ],
         "channels": [
           {
@@ -234,7 +239,34 @@
             ],
             "registrationNote": "大會最新消息仍列6月24日全部組別額滿；本次讀取未見重開公告。"
           }
-        ]
+        ],
+        "course": {
+          "version": "edition-2026",
+          "map": {
+            "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_3km_1.jpg?itok=DgdZHEBC",
+            "digest": "8e6b50a4a906b6c2e69044261306570f09423713ca489aabd3190b62a4a0f2df"
+          },
+          "start": {
+            "name": "科學園科技大道東"
+          },
+          "finish": {
+            "name": "科學園海濱長廊"
+          },
+          "aid": [],
+          "medical": {
+            "serviceAnnounced": true,
+            "stations": [
+              {
+                "name": "起點急救站",
+                "location": "科學園科技大道東"
+              },
+              {
+                "name": "終點急救站",
+                "location": "科學園海濱長廊"
+              }
+            ]
+          }
+        }
       },
       {
         "id": "mizuno-2026-5k",
@@ -244,7 +276,12 @@
         "limit": "年齡組別及時間按官方分配。",
         "sourceIds": [
           "mizuno-info",
-          "mizuno-news"
+          "mizuno-news",
+          "mizuno-hk-run-fest-2026-cms-976183af7c4f8ebf",
+          "mizuno-hk-run-fest-2026-cms-b68c9d62faa6d852",
+          "mizuno-hk-run-fest-2026-cms-ccdf73b217d60fac",
+          "mizuno-hk-run-fest-2026-cms-e51b29097cfd93af",
+          "mizuno-hk-run-fest-2026-cms-d1cf0eba12dcbabb"
         ],
         "channels": [
           {
@@ -268,7 +305,46 @@
             ],
             "registrationNote": "大會最新消息仍列6月24日全部組別額滿；本次讀取未見重開公告。"
           }
-        ]
+        ],
+        "course": {
+          "version": "edition-2026",
+          "map": {
+            "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_5km_1.jpg?itok=UEJmSgOV",
+            "digest": "2738d34f9948fc941261cd72d323437333a1fef575730b416fbade9c60e30271"
+          },
+          "start": {
+            "name": "科學園科技大道東"
+          },
+          "finish": {
+            "name": "科學園海濱長廊"
+          },
+          "aid": [
+            {
+              "name": "水站",
+              "location": "科學園以北嘅吐露港海旁路段",
+              "supplies": [
+                "水"
+              ]
+            }
+          ],
+          "medical": {
+            "serviceAnnounced": true,
+            "stations": [
+              {
+                "name": "起點附近急救站",
+                "location": "科學園科技大道東起點附近"
+              },
+              {
+                "name": "終點附近急救站",
+                "location": "科學園海濱長廊終點附近"
+              },
+              {
+                "name": "沿途急救站",
+                "location": "科學園以北嘅吐露港海旁路段"
+              }
+            ]
+          }
+        }
       },
       {
         "id": "mizuno-2026-10k",
@@ -278,7 +354,12 @@
         "limit": "組別及起步時間見大會安排。",
         "sourceIds": [
           "mizuno-info",
-          "mizuno-news"
+          "mizuno-news",
+          "mizuno-hk-run-fest-2026-cms-ea633c1e99f97213",
+          "mizuno-hk-run-fest-2026-cms-064a2bd213f49c6a",
+          "mizuno-hk-run-fest-2026-cms-f42210cb9657d33a",
+          "mizuno-hk-run-fest-2026-cms-255d85e5e2691ace",
+          "mizuno-hk-run-fest-2026-cms-205fa191dbbb6fcc"
         ],
         "channels": [
           {
@@ -302,11 +383,61 @@
             ],
             "registrationNote": "大會最新消息仍列6月24日全部組別額滿；本次讀取未見重開公告。"
           }
-        ]
+        ],
+        "course": {
+          "version": "edition-2026",
+          "map": {
+            "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_10km_1.jpg?itok=t6NHsclf",
+            "digest": "eb9c53c4b004df692745f70724fee1c2b45ab00d3c722f61b5a700b51c96983b"
+          },
+          "start": {
+            "name": "科學園科技大道東"
+          },
+          "finish": {
+            "name": "科學園海濱長廊"
+          },
+          "aid": [
+            {
+              "name": "水站",
+              "location": "科學園以北嘅吐露港海旁路段",
+              "supplies": [
+                "水"
+              ]
+            },
+            {
+              "name": "水站",
+              "location": "靠近白石角方向折返點嘅海旁路段",
+              "supplies": [
+                "水"
+              ]
+            }
+          ],
+          "medical": {
+            "serviceAnnounced": true,
+            "stations": [
+              {
+                "name": "起點附近急救站",
+                "location": "科學園科技大道東起點附近"
+              },
+              {
+                "name": "終點附近急救站",
+                "location": "科學園海濱長廊終點附近"
+              },
+              {
+                "name": "沿途急救站",
+                "location": "科學園以北嘅吐露港海旁路段"
+              },
+              {
+                "name": "沿途急救站",
+                "location": "靠近白石角方向折返點嘅海旁路段"
+              }
+            ]
+          }
+        }
       }
     ],
     "sourceUrl": "https://mizunohkrun.com/zh-hant/event-information",
-    "updatedAt": "2026-11-28",
+    "updatedAt": "2026-12-02",
     "verifiedAt": "2026-10-25T13:01:03+08:00",
     "verification": "verified",
     "publication": "published",
@@ -362,6 +493,144 @@
           "channels.registration"
         ],
         "note": "官方公告確認相關組別額滿。"
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-c01d1ccbc80db718",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_3km_1.jpg?itok=DgdZHEBC",
+        "checkedAt": "2026-12-02T00:18:21.161Z",
+        "fields": [
+          "groups.course",
+          "courseMap"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-1ab1d0f4725e6b8b",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_3km_1.jpg?itok=DgdZHEBC",
+        "checkedAt": "2026-12-02T00:29:08.944Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-86dbb80e76cddb64",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_3km_1.jpg?itok=DgdZHEBC",
+        "checkedAt": "2026-12-02T00:29:08.950Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-cc14338da1a0bf7f",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_3km_1.jpg?itok=DgdZHEBC",
+        "checkedAt": "2026-12-02T00:29:08.952Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-c6f85783ddb62e53",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_3km_1.jpg?itok=DgdZHEBC",
+        "checkedAt": "2026-12-02T00:29:08.953Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-976183af7c4f8ebf",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_5km_1.jpg?itok=UEJmSgOV",
+        "checkedAt": "2026-12-02T00:18:21.166Z",
+        "fields": [
+          "groups.course",
+          "courseMap"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-b68c9d62faa6d852",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_5km_1.jpg?itok=UEJmSgOV",
+        "checkedAt": "2026-12-02T00:30:41.600Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-ccdf73b217d60fac",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_5km_1.jpg?itok=UEJmSgOV",
+        "checkedAt": "2026-12-02T00:30:41.603Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-e51b29097cfd93af",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_5km_1.jpg?itok=UEJmSgOV",
+        "checkedAt": "2026-12-02T00:30:41.605Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-d1cf0eba12dcbabb",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_5km_1.jpg?itok=UEJmSgOV",
+        "checkedAt": "2026-12-02T00:30:41.606Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-ea633c1e99f97213",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_10km_1.jpg?itok=t6NHsclf",
+        "checkedAt": "2026-12-02T00:18:21.169Z",
+        "fields": [
+          "groups.course",
+          "courseMap"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-064a2bd213f49c6a",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_10km_1.jpg?itok=t6NHsclf",
+        "checkedAt": "2026-12-02T00:30:41.608Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-f42210cb9657d33a",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_10km_1.jpg?itok=t6NHsclf",
+        "checkedAt": "2026-12-02T00:30:41.609Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-255d85e5e2691ace",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_10km_1.jpg?itok=t6NHsclf",
+        "checkedAt": "2026-12-02T00:30:41.611Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-205fa191dbbb6fcc",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/sites/default/files/styles/media_image_768px/public/2026-05/mizuno_run_fest_2026_route_map_10km_1.jpg?itok=t6NHsclf",
+        "checkedAt": "2026-12-02T00:30:41.612Z",
+        "fields": [
+          "groups.course"
+        ]
       }
     ],
     "changes": [
@@ -388,6 +657,10 @@
       {
         "date": "2026-11-28",
         "note": "重新核對選定組別的報名狀態。"
+      },
+      {
+        "date": "2026-12-02",
+        "note": "接入已覆核官方資料。"
       }
     ]
   },
@@ -2881,15 +3154,16 @@
             "price": 350,
             "currency": "HKD",
             "priceNote": "所列為已核對組別費用；優惠、其他組別及額外費用請另查官方。",
-            "status": "open",
+            "status": "closed",
             "registrationUrl": "https://www.jotform.com/262529188333463",
-            "registrationNote": "官方報名表可讀取參加組別及參賽者欄位，列11月16日截止、先到先得；只讀未提交，不保證即時名額，未有精確截止時刻。",
+            "registrationNote": "官方一般報名表顯示「經已截止 Registrstion Closed」。 原報名資料列 11 月 16 日截止，未列明截止時刻。",
             "sourceIds": [
               "pegasus-shek-mun-10k-2026-official",
-              "pegasus-shek-mun-10k-2026-registration-recheck-20261110"
+              "pegasus-shek-mun-10k-2026-registration-recheck-20261110",
+              "pegasus-shek-mun-10k-2026-cms-f9fca6c2f75a7828"
             ],
             "deadline": "2026-11-16",
-            "registrationVerifiedAt": "2026-11-10T13:42:07+08:00"
+            "registrationVerifiedAt": "2026-12-02T00:18:21.177Z"
           }
         ],
         "venue": "組別起點待核實",
@@ -2897,7 +3171,7 @@
       }
     ],
     "sourceUrl": "https://www.jotform.com/262529188333463",
-    "updatedAt": "2026-11-10",
+    "updatedAt": "2026-12-02",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-06T16:43:15Z",
@@ -2923,6 +3197,16 @@
           "channels.registration"
         ],
         "note": "官方報名表可讀取參加組別及參賽者欄位，列11月16日截止、先到先得；只讀未提交，不保證即時名額，未有精確截止時刻。"
+      },
+      {
+        "id": "pegasus-shek-mun-10k-2026-cms-f9fca6c2f75a7828",
+        "title": "官方資料覆核",
+        "url": "https://www.jotform.com/262529188333463",
+        "checkedAt": "2026-12-02T00:18:21.177Z",
+        "fields": [
+          "channels.registration"
+        ],
+        "note": "官方一般報名表顯示「經已截止 Registrstion Closed」。"
       }
     ],
     "changes": [
@@ -2933,6 +3217,10 @@
       {
         "date": "2026-11-10",
         "note": "重新閱讀官方報名來源：官方報名表可讀取參加組別及參賽者欄位，列11月16日截止、先到先得；只讀未提交，不保證即時名額，未有精確截止時刻。"
+      },
+      {
+        "date": "2026-12-02",
+        "note": "接入已覆核官方資料。"
       }
     ]
   },
@@ -3069,7 +3357,9 @@
         "date": "2026-12-20",
         "sourceIds": [
           "garmin-run-hk-2026-official",
-          "garmin-distance"
+          "garmin-distance",
+          "garmin-run-hk-2026-cms-9907a635d75e4f22",
+          "garmin-run-hk-2026-cms-35133e2390fa3a4b"
         ],
         "channels": [
           {
@@ -3078,9 +3368,9 @@
             "name": "一般報名",
             "registrationMethod": "以官方本屆安排為準",
             "eligibility": "參賽資格及年齡限制待核實，請向大會確認。",
-            "price": null,
+            "price": 520,
             "currency": "HKD",
-            "priceNote": "費用／最低籌款額待核實。",
+            "priceNote": "所列為本屆一般個人報名費。",
             "status": "closed",
             "registrationUrl": "https://garminrun.eventx.io/",
             "registrationNote": "從Garmin官網到EventX指定平台，21公里、10公里及3公里個人組均明列名額已滿；官網賽事資訊另列10月31日23:59截止，按已過期限顯示已截止。3公里家庭及手錶限定優惠不概括為個人一般渠道。",
@@ -3088,7 +3378,8 @@
               "garmin-run-hk-2026-official",
               "garmin-run-hk-2026-registration-recheck-20261110",
               "garmin-run-hk-2026-registration-browser-20261110",
-              "garmin-run-hk-2026-registration-browser-20261110-deadline"
+              "garmin-run-hk-2026-registration-browser-20261110-deadline",
+              "garmin-run-hk-2026-cms-18f85ce26a922953"
             ],
             "registrationVerifiedAt": "2026-11-10T13:52:28+08:00",
             "deadline": "2026-10-31",
@@ -3096,7 +3387,16 @@
           }
         ],
         "venue": "組別起點待核實",
-        "region": "新界"
+        "region": "新界",
+        "course": {
+          "version": "edition-2026",
+          "start": {
+            "name": "沙田運動場"
+          },
+          "finish": {
+            "name": "沙田運動場"
+          }
+        }
       },
       {
         "id": "garmin-run-hk-2026-1",
@@ -3105,7 +3405,9 @@
         "date": "2026-12-20",
         "sourceIds": [
           "garmin-run-hk-2026-official",
-          "garmin-distance"
+          "garmin-distance",
+          "garmin-run-hk-2026-cms-3ff8788bc741152c",
+          "garmin-run-hk-2026-cms-e7a64a04a4a77078"
         ],
         "channels": [
           {
@@ -3114,9 +3416,9 @@
             "name": "一般報名",
             "registrationMethod": "以官方本屆安排為準",
             "eligibility": "參賽資格及年齡限制待核實，請向大會確認。",
-            "price": null,
+            "price": 420,
             "currency": "HKD",
-            "priceNote": "費用／最低籌款額待核實。",
+            "priceNote": "所列為本屆一般個人報名費。",
             "status": "closed",
             "registrationUrl": "https://garminrun.eventx.io/",
             "registrationNote": "從Garmin官網到EventX指定平台，21公里、10公里及3公里個人組均明列名額已滿；官網賽事資訊另列10月31日23:59截止，按已過期限顯示已截止。3公里家庭及手錶限定優惠不概括為個人一般渠道。",
@@ -3124,7 +3426,8 @@
               "garmin-run-hk-2026-official",
               "garmin-run-hk-2026-registration-recheck-20261110",
               "garmin-run-hk-2026-registration-browser-20261110",
-              "garmin-run-hk-2026-registration-browser-20261110-deadline"
+              "garmin-run-hk-2026-registration-browser-20261110-deadline",
+              "garmin-run-hk-2026-cms-cd85104a820226db"
             ],
             "registrationVerifiedAt": "2026-11-10T13:52:28+08:00",
             "deadline": "2026-10-31",
@@ -3132,7 +3435,16 @@
           }
         ],
         "venue": "組別起點待核實",
-        "region": "新界"
+        "region": "新界",
+        "course": {
+          "version": "edition-2026",
+          "start": {
+            "name": "沙田運動場"
+          },
+          "finish": {
+            "name": "沙田運動場"
+          }
+        }
       },
       {
         "id": "garmin-run-hk-2026-2",
@@ -3141,7 +3453,9 @@
         "date": "2026-12-20",
         "sourceIds": [
           "garmin-run-hk-2026-official",
-          "garmin-distance"
+          "garmin-distance",
+          "garmin-run-hk-2026-cms-fd8611d80fd1bd3f",
+          "garmin-run-hk-2026-cms-3780606a0507c1d5"
         ],
         "channels": [
           {
@@ -3150,9 +3464,9 @@
             "name": "一般報名",
             "registrationMethod": "以官方本屆安排為準",
             "eligibility": "參賽資格及年齡限制待核實，請向大會確認。",
-            "price": null,
+            "price": 370,
             "currency": "HKD",
-            "priceNote": "費用／最低籌款額待核實。",
+            "priceNote": "所列為本屆一般個人報名費。",
             "status": "closed",
             "registrationUrl": "https://garminrun.eventx.io/",
             "registrationNote": "從Garmin官網到EventX指定平台，21公里、10公里及3公里個人組均明列名額已滿；官網賽事資訊另列10月31日23:59截止，按已過期限顯示已截止。3公里家庭及手錶限定優惠不概括為個人一般渠道。",
@@ -3160,7 +3474,8 @@
               "garmin-run-hk-2026-official",
               "garmin-run-hk-2026-registration-recheck-20261110",
               "garmin-run-hk-2026-registration-browser-20261110",
-              "garmin-run-hk-2026-registration-browser-20261110-deadline"
+              "garmin-run-hk-2026-registration-browser-20261110-deadline",
+              "garmin-run-hk-2026-cms-1544e3b5d5129e0c"
             ],
             "registrationVerifiedAt": "2026-11-10T13:52:28+08:00",
             "deadline": "2026-10-31",
@@ -3168,11 +3483,20 @@
           }
         ],
         "venue": "組別起點待核實",
-        "region": "新界"
+        "region": "新界",
+        "course": {
+          "version": "edition-2026",
+          "start": {
+            "name": "沙田運動場"
+          },
+          "finish": {
+            "name": "沙田運動場"
+          }
+        }
       }
     ],
     "sourceUrl": "https://www.garmin.com.hk/event/2026/garmin-run/news.html",
-    "updatedAt": "2026-11-10",
+    "updatedAt": "2026-12-02",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-06T16:43:15Z",
@@ -3239,6 +3563,87 @@
           "channels.registration"
         ],
         "note": "瀏覽器可見報名日期列2026年10月31日23:59前。"
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-9907a635d75e4f22",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-02T00:18:21.178Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-35133e2390fa3a4b",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-02T00:18:21.184Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-3ff8788bc741152c",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-02T00:18:21.181Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-e7a64a04a4a77078",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-02T00:18:21.186Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-fd8611d80fd1bd3f",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-02T00:18:21.183Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-3780606a0507c1d5",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-02T00:18:21.188Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-18f85ce26a922953",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-01T23:53:14.107Z",
+        "fields": [
+          "groups.price"
+        ]
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-cd85104a820226db",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-01T23:53:14.108Z",
+        "fields": [
+          "groups.price"
+        ]
+      },
+      {
+        "id": "garmin-run-hk-2026-cms-1544e3b5d5129e0c",
+        "title": "官方資料覆核",
+        "url": "https://garminrun.eventx.io/",
+        "checkedAt": "2026-12-01T23:53:14.110Z",
+        "fields": [
+          "groups.price"
+        ]
       }
     ],
     "changes": [
@@ -3253,6 +3658,10 @@
       {
         "date": "2026-11-10",
         "note": "深入報名頁覆核：從Garmin官網到EventX指定平台，21公里、10公里及3公里個人組均明列名額已滿；官網賽事資訊另列10月31日23:59截止，按已過期限顯示已截止。3公里家庭及手錶限定優惠不概括為個人一般渠道。"
+      },
+      {
+        "date": "2026-12-02",
+        "note": "接入已覆核官方資料。"
       }
     ]
   },
@@ -3287,7 +3696,12 @@
         "date": "2026-12-27",
         "sourceIds": [
           "tai-po-half-2026-official",
-          "tai-po-half-2026-recheck-20261121-info"
+          "tai-po-half-2026-recheck-20261121-info",
+          "tai-po-half-2026-team-cup-event-info",
+          "tai-po-half-2026-cms-0009855d0ad03911",
+          "tai-po-half-2026-cms-20396bca6ffa51c1",
+          "tai-po-half-2026-cms-5d28c86c52b776e1",
+          "tai-po-half-2026-cms-ec69a6019e874e1b"
         ],
         "channels": [
           {
@@ -3318,7 +3732,24 @@
           }
         ],
         "venue": "組別起點待核實",
-        "region": "新界"
+        "region": "新界",
+        "startTime": "2026-12-27T07:30:00+08:00",
+        "course": {
+          "version": "edition-2026",
+          "map": {
+            "url": "https://tphm.sportsoho.com/sites/default/files/2026-10/tphm_hm_route_map_261015.jpg",
+            "digest": "bc75cb12b2db96ae17e416479175b57d951f95b4be0d1811c914a05901688658"
+          },
+          "start": {
+            "name": "香港科學園"
+          },
+          "finish": {
+            "name": "香港科學園"
+          },
+          "medical": {
+            "serviceAnnounced": true
+          }
+        }
       },
       {
         "id": "tai-po-half-2026-1",
@@ -3327,7 +3758,12 @@
         "date": "2026-12-27",
         "sourceIds": [
           "tai-po-half-2026-official",
-          "tai-po-half-2026-recheck-20261121-info"
+          "tai-po-half-2026-recheck-20261121-info",
+          "tai-po-half-2026-team-cup-event-info",
+          "tai-po-half-2026-cms-32d4f0300b484bdc",
+          "tai-po-half-2026-cms-5fe2a9309cf1ea8b",
+          "tai-po-half-2026-cms-ef94e5443f874377",
+          "tai-po-half-2026-cms-98acabc5f56631ab"
         ],
         "channels": [
           {
@@ -3355,7 +3791,24 @@
           }
         ],
         "venue": "組別起點待核實",
-        "region": "新界"
+        "region": "新界",
+        "startTime": "2026-12-27T07:50:00+08:00",
+        "course": {
+          "version": "edition-2026",
+          "map": {
+            "url": "https://tphm.sportsoho.com/sites/default/files/2026-09/tphm26_10km_route_map_260929.jpg",
+            "digest": "12aeb08a0622577e44da1e8966fb0dc929fb405ad2eccbe8b6c5261218119e92"
+          },
+          "start": {
+            "name": "香港科學園"
+          },
+          "finish": {
+            "name": "香港科學園"
+          },
+          "medical": {
+            "serviceAnnounced": true
+          }
+        }
       },
       {
         "id": "tai-po-half-2026-2",
@@ -3364,7 +3817,12 @@
         "date": "2026-12-27",
         "sourceIds": [
           "tai-po-half-2026-official",
-          "tai-po-half-2026-recheck-20261121-info"
+          "tai-po-half-2026-recheck-20261121-info",
+          "tai-po-half-2026-team-cup-event-info",
+          "tai-po-half-2026-cms-b5fb45578fe9d11c",
+          "tai-po-half-2026-cms-a362e32dcc4f9056",
+          "tai-po-half-2026-cms-e228362fcaa6e982",
+          "tai-po-half-2026-cms-9c89d4d067eefe86"
         ],
         "channels": [
           {
@@ -3392,7 +3850,24 @@
           }
         ],
         "venue": "組別起點待核實",
-        "region": "新界"
+        "region": "新界",
+        "startTime": "2026-12-27T08:00:00+08:00",
+        "course": {
+          "version": "edition-2026",
+          "map": {
+            "url": "https://tphm.sportsoho.com/sites/default/files/2026-09/tphm26_3km_route_map_260929.jpg",
+            "digest": "1950d5c87b4ef2f5ab46457dfc5d950ea8a43f9d52b610868a0e7db6a4a93584"
+          },
+          "start": {
+            "name": "香港科學園"
+          },
+          "finish": {
+            "name": "香港科學園"
+          },
+          "medical": {
+            "serviceAnnounced": true
+          }
+        }
       },
       {
         "id": "tai-po-half-2026-3",
@@ -3401,7 +3876,12 @@
         "date": "2026-12-27",
         "sourceIds": [
           "tai-po-half-2026-official",
-          "tai-po-half-2026-recheck-20261121-info"
+          "tai-po-half-2026-recheck-20261121-info",
+          "tai-po-half-2026-team-cup-event-info",
+          "tai-po-half-2026-cms-767f2d71915357c6",
+          "tai-po-half-2026-cms-c643434f4dbda8e9",
+          "tai-po-half-2026-cms-72f60857c619c024",
+          "tai-po-half-2026-cms-07865b3a6e673019"
         ],
         "channels": [
           {
@@ -3429,11 +3909,28 @@
           }
         ],
         "venue": "組別起點待核實",
-        "region": "新界"
+        "region": "新界",
+        "startTime": "2026-12-27T09:30:00+08:00",
+        "course": {
+          "version": "edition-2026",
+          "map": {
+            "url": "https://tphm.sportsoho.com/sites/default/files/2026-09/tphm26_1km_route_map_260929.jpg",
+            "digest": "21e7343cf2eb155fd9028b7985eb5d9da799b544287bc1b51aa5fcec3f40f7cc"
+          },
+          "start": {
+            "name": "香港科學園"
+          },
+          "finish": {
+            "name": "香港科學園"
+          },
+          "medical": {
+            "serviceAnnounced": true
+          }
+        }
       }
     ],
     "sourceUrl": "https://tphm.sportsoho.com/",
-    "updatedAt": "2026-11-29",
+    "updatedAt": "2026-12-02",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-06T16:43:15Z",
@@ -3527,6 +4024,175 @@
           "channels.registration"
         ],
         "note": "官方報名表仍列相關組別為可選；名額以大會確認為準。"
+      },
+      {
+        "id": "tai-po-half-2026-team-cup-event-info",
+        "title": "大埔半馬 2026 活動資訊",
+        "url": "https://tphm.sportsoho.com/",
+        "checkedAt": "2026-12-02T05:27:37.327Z",
+        "fields": [
+          "groups.startTime",
+          "enquiryLinks"
+        ],
+        "note": "四組起跑時間為暫定；列明半馬及 10 公里隊際盃計分方式。"
+      },
+      {
+        "id": "tai-po-half-2026-team-cup-form",
+        "title": "大埔半馬 2026 隊際盃官方表格",
+        "url": "https://tphm.sportsoho.com/form/team-cup",
+        "checkedAt": "2026-12-02T05:27:37.327Z",
+        "fields": [
+          "enquiryLinks"
+        ],
+        "note": "已成功報名半馬或 10 公里個人組嘅跑手可免費組隊；12 月 4 日或之前遞交。"
+      },
+      {
+        "id": "tai-po-half-2026-cms-0009855d0ad03911",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/sites/default/files/2026-10/tphm_hm_route_map_261015.jpg",
+        "checkedAt": "2026-12-01T23:53:14.068Z",
+        "fields": [
+          "groups.course",
+          "courseMap"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-20396bca6ffa51c1",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/",
+        "checkedAt": "2026-12-01T23:53:14.070Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-5d28c86c52b776e1",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/",
+        "checkedAt": "2026-12-01T23:53:14.071Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-ec69a6019e874e1b",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/sites/default/files/2026-10/tphm_hm_route_map_261015.jpg",
+        "checkedAt": "2026-12-01T23:53:14.072Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-32d4f0300b484bdc",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/sites/default/files/2026-09/tphm26_10km_route_map_260929.jpg",
+        "checkedAt": "2026-12-01T23:53:14.074Z",
+        "fields": [
+          "groups.course",
+          "courseMap"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-5fe2a9309cf1ea8b",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/",
+        "checkedAt": "2026-12-01T23:53:14.075Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-ef94e5443f874377",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/",
+        "checkedAt": "2026-12-01T23:53:14.076Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-98acabc5f56631ab",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/sites/default/files/2026-09/tphm26_10km_route_map_260929.jpg",
+        "checkedAt": "2026-12-01T23:53:14.078Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-b5fb45578fe9d11c",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/sites/default/files/2026-09/tphm26_3km_route_map_260929.jpg",
+        "checkedAt": "2026-12-01T23:53:14.079Z",
+        "fields": [
+          "groups.course",
+          "courseMap"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-a362e32dcc4f9056",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/",
+        "checkedAt": "2026-12-01T23:53:14.080Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-e228362fcaa6e982",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/",
+        "checkedAt": "2026-12-01T23:53:14.082Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-9c89d4d067eefe86",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/sites/default/files/2026-09/tphm26_3km_route_map_260929.jpg",
+        "checkedAt": "2026-12-01T23:53:14.084Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-767f2d71915357c6",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/sites/default/files/2026-09/tphm26_1km_route_map_260929.jpg",
+        "checkedAt": "2026-12-01T23:53:14.086Z",
+        "fields": [
+          "groups.course",
+          "courseMap"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-c643434f4dbda8e9",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/",
+        "checkedAt": "2026-12-01T23:53:14.088Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-72f60857c619c024",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/",
+        "checkedAt": "2026-12-01T23:53:14.090Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-cms-07865b3a6e673019",
+        "title": "官方資料覆核",
+        "url": "https://tphm.sportsoho.com/sites/default/files/2026-09/tphm26_1km_route_map_260929.jpg",
+        "checkedAt": "2026-12-01T23:53:14.092Z",
+        "fields": [
+          "groups.course"
+        ]
       }
     ],
     "changes": [
@@ -3553,6 +4219,36 @@
       {
         "date": "2026-11-29",
         "note": "補登一般報名的額滿即止條件。"
+      },
+      {
+        "date": "2026-12-02",
+        "note": "加入兩項隊際盃官方加報資料及四組暫定起跑時間。"
+      },
+      {
+        "date": "2026-12-02",
+        "note": "接入已覆核官方資料。"
+      }
+    ],
+    "enquiryLinks": [
+      {
+        "id": "tai-po-half-2026-0-team-cup",
+        "title": "半程馬拉松隊際盃報名",
+        "url": "https://tphm.sportsoho.com/form/team-cup",
+        "description": "免費加報，2026 年 12 月 4 日或之前遞交。限已成功報名同一距離個人組，6 人一隊，每人限報一隊，並按原個人組起跑時間出發。總成績計首 5 名完賽隊員用時，女隊員個人時間扣 10 分鐘。",
+        "sourceIds": [
+          "tai-po-half-2026-team-cup-form",
+          "tai-po-half-2026-team-cup-event-info"
+        ]
+      },
+      {
+        "id": "tai-po-half-2026-1-team-cup",
+        "title": "10 公里隊際盃報名",
+        "url": "https://tphm.sportsoho.com/form/team-cup",
+        "description": "免費加報，2026 年 12 月 4 日或之前遞交。限已成功報名同一距離個人組，6 人一隊，每人限報一隊，並按原個人組起跑時間出發。總成績計首 5 名完賽隊員用時，女隊員個人時間扣 5 分鐘。",
+        "sourceIds": [
+          "tai-po-half-2026-team-cup-form",
+          "tai-po-half-2026-team-cup-event-info"
+        ]
       }
     ]
   },
@@ -4678,7 +5374,11 @@
         "region": "新界",
         "venue": "組別起點待核實",
         "sourceIds": [
-          "ymca-125-physical-run-2026-official"
+          "ymca-125-physical-run-2026-official",
+          "ymca-125-physical-run-2026-cms-10b2ad277a837d63",
+          "ymca-125-physical-run-2026-cms-5988d55f041d914e",
+          "ymca-125-physical-run-2026-cms-597f276f974deae8",
+          "ymca-125-physical-run-2026-cms-ffa1af7a34f302d0"
         ],
         "channels": [
           {
@@ -4703,11 +5403,27 @@
             "registrationVerifiedAt": "2026-11-28T00:16:49+08:00",
             "registrationDeadlineCondition": "until-full"
           }
-        ]
+        ],
+        "course": {
+          "version": "edition-2026",
+          "map": {
+            "url": "https://ymca125.sportsoho.com/sites/default/files/inline-images/YMCA%20125th_Route%20map_2b_12.5km_2.jpg",
+            "digest": "044070de7d664014061e43db41055327b33e1adf492a91ee602c91ba41de1daf"
+          },
+          "start": {
+            "name": "烏溪沙青年新村"
+          },
+          "finish": {
+            "name": "烏溪沙青年新村"
+          },
+          "medical": {
+            "serviceAnnounced": true
+          }
+        }
       }
     ],
     "sourceUrl": "https://ymca125.sportsoho.com/zh-hant/physical-run/event-details",
-    "updatedAt": "2026-11-28",
+    "updatedAt": "2026-12-02",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-06T16:57:08.805Z",
@@ -4767,6 +5483,43 @@
           "channels.registration"
         ],
         "note": "官方報名表仍列相關組別為可選；名額以大會確認為準。"
+      },
+      {
+        "id": "ymca-125-physical-run-2026-cms-10b2ad277a837d63",
+        "title": "官方資料覆核",
+        "url": "https://ymca125.sportsoho.com/sites/default/files/inline-images/YMCA%20125th_Route%20map_2b_12.5km_2.jpg",
+        "checkedAt": "2026-12-01T23:53:14.093Z",
+        "fields": [
+          "groups.course",
+          "courseMap"
+        ]
+      },
+      {
+        "id": "ymca-125-physical-run-2026-cms-5988d55f041d914e",
+        "title": "官方資料覆核",
+        "url": "https://ymca125.sportsoho.com/sites/default/files/inline-images/YMCA%20125th_Route%20map_2b_12.5km_2.jpg",
+        "checkedAt": "2026-12-01T23:53:14.096Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "ymca-125-physical-run-2026-cms-597f276f974deae8",
+        "title": "官方資料覆核",
+        "url": "https://ymca125.sportsoho.com/sites/default/files/inline-images/YMCA%20125th_Route%20map_2b_12.5km_2.jpg",
+        "checkedAt": "2026-12-01T23:53:14.097Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "ymca-125-physical-run-2026-cms-ffa1af7a34f302d0",
+        "title": "官方資料覆核",
+        "url": "https://ymca125.sportsoho.com/sites/default/files/inline-images/YMCA%20125th_Route%20map_2b_12.5km_2.jpg",
+        "checkedAt": "2026-12-01T23:53:14.099Z",
+        "fields": [
+          "groups.course"
+        ]
       }
     ],
     "changes": [
@@ -4785,6 +5538,10 @@
       {
         "date": "2026-11-28",
         "note": "重新核對選定組別的報名狀態。"
+      },
+      {
+        "date": "2026-12-02",
+        "note": "接入已覆核官方資料。"
       }
     ]
   },
@@ -5136,7 +5893,9 @@
         "distanceKm": 10,
         "date": "2026-12-13",
         "sourceIds": [
-          "hkayd-run-with-us-2026-official"
+          "hkayd-run-with-us-2026-official",
+          "hkayd-run-with-us-2026-cms-aa7caab09dfad80b",
+          "hkayd-run-with-us-2026-cms-9037674dbed817f3"
         ],
         "channels": [
           {
@@ -5179,7 +5938,17 @@
             ],
             "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           }
-        ]
+        ],
+        "course": {
+          "version": "edition-2026",
+          "map": {
+            "url": "https://hkaydrunwithus.sportsoho.com/sites/default/files/inline-images/HKAYD%20Run%20With%20Us%202026_RouteMap_10km%E5%89%AF%E6%9C%AC_0.jpg",
+            "digest": "6cd09fd9b3d6f74293f6bbb0a5b093bc2f7397ffb6f0b541b7fab865d7608424"
+          },
+          "medical": {
+            "serviceAnnounced": true
+          }
+        }
       },
       {
         "id": "hkayd-run-with-us-2026-5k",
@@ -5187,7 +5956,9 @@
         "distanceKm": 5,
         "date": "2026-12-13",
         "sourceIds": [
-          "hkayd-run-with-us-2026-official"
+          "hkayd-run-with-us-2026-official",
+          "hkayd-run-with-us-2026-cms-3c48c31571307689",
+          "hkayd-run-with-us-2026-cms-8d49e6e6b25118d5"
         ],
         "channels": [
           {
@@ -5230,11 +6001,21 @@
             ],
             "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           }
-        ]
+        ],
+        "course": {
+          "version": "edition-2026",
+          "map": {
+            "url": "https://hkaydrunwithus.sportsoho.com/sites/default/files/inline-images/HKAYD%20Run%20With%20Us%202026_RouteMap_5km%E5%89%AF%E6%9C%AC_0.jpg",
+            "digest": "0f448f8c40ba453b577931ae90f0fd6e190f5e3200b17b0a4d971085a7f1d983"
+          },
+          "medical": {
+            "serviceAnnounced": true
+          }
+        }
       }
     ],
     "sourceUrl": "https://hkaydrunwithus.sportsoho.com/zh-hant/event-information",
-    "updatedAt": "2026-11-29",
+    "updatedAt": "2026-12-02",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-21T05:16:26.844Z",
@@ -5282,6 +6063,44 @@
           "channels.registration"
         ],
         "note": "不輸入報名代碼進入選組頁，10公里及5公里的公開組與學生組均可選。活動詳情列總名額3,500人、額滿即止，未列固定截止日。"
+      },
+      {
+        "id": "hkayd-run-with-us-2026-cms-aa7caab09dfad80b",
+        "title": "官方資料覆核",
+        "url": "https://hkaydrunwithus.sportsoho.com/sites/default/files/inline-images/HKAYD%20Run%20With%20Us%202026_RouteMap_10km%E5%89%AF%E6%9C%AC_0.jpg",
+        "checkedAt": "2026-12-01T23:53:14.100Z",
+        "fields": [
+          "groups.course",
+          "courseMap"
+        ]
+      },
+      {
+        "id": "hkayd-run-with-us-2026-cms-9037674dbed817f3",
+        "title": "官方資料覆核",
+        "url": "https://hkaydrunwithus.sportsoho.com/sites/default/files/inline-images/HKAYD%20Run%20With%20Us%202026_RouteMap_10km%E5%89%AF%E6%9C%AC_0.jpg",
+        "checkedAt": "2026-12-01T23:53:14.101Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "hkayd-run-with-us-2026-cms-3c48c31571307689",
+        "title": "官方資料覆核",
+        "url": "https://hkaydrunwithus.sportsoho.com/sites/default/files/inline-images/HKAYD%20Run%20With%20Us%202026_RouteMap_5km%E5%89%AF%E6%9C%AC_0.jpg",
+        "checkedAt": "2026-12-01T23:53:14.103Z",
+        "fields": [
+          "groups.course",
+          "courseMap"
+        ]
+      },
+      {
+        "id": "hkayd-run-with-us-2026-cms-8d49e6e6b25118d5",
+        "title": "官方資料覆核",
+        "url": "https://hkaydrunwithus.sportsoho.com/sites/default/files/inline-images/HKAYD%20Run%20With%20Us%202026_RouteMap_5km%E5%89%AF%E6%9C%AC_0.jpg",
+        "checkedAt": "2026-12-01T23:53:14.105Z",
+        "fields": [
+          "groups.course"
+        ]
       }
     ],
     "changes": [
@@ -5296,6 +6115,10 @@
       {
         "date": "2026-11-29",
         "note": "依官方活動名額說明補登10公里及5公里公開、學生組的額滿即止條件。"
+      },
+      {
+        "date": "2026-12-02",
+        "note": "接入已覆核官方資料。"
       }
     ]
   },
@@ -5380,6 +6203,37 @@
         ]
       },
       {
+        "id": "world-vision-global-6k-2027-6k-jerrycan-corporate",
+        "name": "6公里Jerrycan隊際賽（企業盃）",
+        "distanceKm": 6,
+        "date": "2027-01-10",
+        "startTime": "2027-01-10T10:00:00+08:00",
+        "sourceIds": [
+          "world-vision-global-6k-2027-official",
+          "world-vision-global-6k-2027-6k-jerrycan-corporate-registration-20261202"
+        ],
+        "channels": [
+          {
+            "id": "world-vision-global-6k-2027-6k-jerrycan-corporate-general",
+            "type": "general",
+            "name": "企業盃網上報名",
+            "registrationMethod": "網上組隊報名，名額有限，先到先得",
+            "eligibility": "15 歲或以上，4 人一隊，男女不限。未滿 18 歲須家長或監護人同意。",
+            "price": 8500,
+            "currency": "HKD",
+            "priceUnit": "每隊",
+            "status": "open",
+            "registrationUrl": "https://in.eventeticket.com/g6k2027?currentPage=select-competition",
+            "registrationVerifiedAt": "2026-12-02T00:42:22.563Z",
+            "registrationNote": "官方報名表列每隊 HK$8,500。主辦方活動頁亦提供企業聯絡途徑。",
+            "sourceIds": [
+              "world-vision-global-6k-2027-official",
+              "world-vision-global-6k-2027-6k-jerrycan-corporate-registration-20261202"
+            ]
+          }
+        ]
+      },
+      {
         "id": "world-vision-global-6k-2027-3k-individual",
         "name": "3公里個人開心跑",
         "distanceKm": 3,
@@ -5440,7 +6294,7 @@
       }
     ],
     "sourceUrl": "https://www.worldvision.org.hk/global6k",
-    "updatedAt": "2026-11-28",
+    "updatedAt": "2026-12-02",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-21T05:16:26.844Z",
@@ -5468,6 +6322,17 @@
           "channels.registration"
         ],
         "note": "營運者在指定報名表確認6公里個人跑、6公里Jerrycan隊際賽（非企業組）、3公里個人開心跑及3公里親子／組合開心跑均可按 Register。"
+      },
+      {
+        "id": "world-vision-global-6k-2027-6k-jerrycan-corporate-registration-20261202",
+        "title": "Jerrycan 企業盃官方報名表",
+        "url": "https://in.eventeticket.com/g6k2027?currentPage=select-competition",
+        "checkedAt": "2026-12-02T00:42:22.563Z",
+        "fields": [
+          "groups.price",
+          "channels.registration"
+        ],
+        "note": "企業盃網上報名選項顯示每隊 HK$8,500，4 人一隊，年滿 15 歲，可組隊登記。"
       }
     ],
     "changes": [
@@ -5478,6 +6343,10 @@
       {
         "date": "2026-11-28",
         "note": "重新核對選定組別的報名狀態。"
+      },
+      {
+        "date": "2026-12-02",
+        "note": "加入已覆核的 Jerrycan 企業盃及官方網上報名資料。"
       }
     ]
   },
@@ -5519,20 +6388,25 @@
             "eligibility": "參賽資格及集合安排請參閱大會最新資料。",
             "price": 260,
             "currency": "HKD",
-            "status": "unknown",
+            "status": "full",
             "registrationUrl": "https://kaitakrun27.sportsoho.com/form/enrolment-form",
-            "publicFormUnavailableSourceId": "kai-tak-run-2027-registration-20261130",
             "sourceIds": [
               "kai-tak-run-2027-official",
               "kai-tak-run-2027-registration-fee-20261125",
               "kai-tak-run-2027-registration-deadline-20261125",
-              "kai-tak-run-2027-registration-20261130"
+              "kai-tak-run-2027-registration-20261130",
+              "kai-tak-run-2027-cms-355d3225e1306c5e"
             ],
             "priceType": "entry-fee",
             "priceUnit": "每位",
-            "registrationDeadlineCondition": "until-full"
+            "registrationDeadlineCondition": "until-full",
+            "registrationVerifiedAt": "2026-12-02T05:24:54.474Z",
+            "soldOutSourceId": "kai-tak-run-2027-cms-355d3225e1306c5e",
+            "registrationNote": "大會 12 月 1 日公告確認本組已額滿。"
           }
-        ]
+        ],
+        "startTime": "2027-02-21T07:30:00+08:00",
+        "limit": "建議 90 分鐘"
       },
       {
         "id": "kai-tak-run-2027-3k-youth",
@@ -5566,7 +6440,8 @@
             "registrationDeadlineCondition": "until-full",
             "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           }
-        ]
+        ],
+        "startTime": "2027-02-21T07:35:00+08:00"
       },
       {
         "id": "kai-tak-run-2027-10k-fun",
@@ -5600,7 +6475,9 @@
             "registrationDeadlineCondition": "until-full",
             "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
           }
-        ]
+        ],
+        "startTime": "2027-02-21T08:45:00+08:00",
+        "limit": "建議 90 分鐘"
       },
       {
         "id": "kai-tak-run-2027-3k-fun",
@@ -5619,26 +6496,29 @@
             "eligibility": "參賽資格及集合安排請參閱大會最新資料。",
             "price": 160,
             "currency": "HKD",
-            "status": "open",
+            "status": "full",
             "registrationUrl": "https://kaitakrun27.sportsoho.com/form/enrolment-form",
-            "registrationNote": "大會報名表可選本組。參加者須按大會要求登記啟德體育園會員，實際名額以大會為準。",
+            "registrationNote": "大會 12 月 1 日公告確認本組已額滿。",
             "sourceIds": [
               "kai-tak-run-2027-official",
               "kai-tak-run-2027-registration-fee-20261125",
               "kai-tak-run-2027-registration-deadline-20261125",
               "kai-tak-run-2027-registration-status-20261126",
-              "kai-tak-run-2027-registration-20261130"
+              "kai-tak-run-2027-registration-20261130",
+              "kai-tak-run-2027-cms-30f1800a6b7adfcc"
             ],
             "priceType": "entry-fee",
             "priceUnit": "每位",
             "registrationDeadlineCondition": "until-full",
-            "registrationVerifiedAt": "2026-11-30T13:25:00+08:00"
+            "registrationVerifiedAt": "2026-12-02T05:24:54.494Z",
+            "soldOutSourceId": "kai-tak-run-2027-cms-30f1800a6b7adfcc"
           }
-        ]
+        ],
+        "startTime": "2027-02-21T08:50:00+08:00"
       }
     ],
     "sourceUrl": "https://kaitaksportspark.com.hk/tc/community-programmes/124",
-    "updatedAt": "2026-11-29",
+    "updatedAt": "2026-12-02",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-21T05:16:26.844Z",
@@ -5695,6 +6575,24 @@
           "channels.registration"
         ],
         "note": "公開表格可選3公里青少年挑戰組、10公里繽紛組及3公里繽紛組（1–2人）。未見10公里挑戰組選項；官方最新消息未列該組額滿或截止。參加者須按大會要求登記啟德體育園會員。"
+      },
+      {
+        "id": "kai-tak-run-2027-cms-355d3225e1306c5e",
+        "title": "官方資料覆核",
+        "url": "https://kaitakrun27.sportsoho.com/latest-news",
+        "checkedAt": "2026-12-02T05:24:54.474Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "kai-tak-run-2027-cms-30f1800a6b7adfcc",
+        "title": "官方資料覆核",
+        "url": "https://kaitakrun27.sportsoho.com/latest-news",
+        "checkedAt": "2026-12-02T05:24:54.494Z",
+        "fields": [
+          "channels.registration"
+        ]
       }
     ],
     "changes": [
@@ -5709,6 +6607,250 @@
       {
         "date": "2026-11-29",
         "note": "依已核對的官方公開組截止條件補充報名方式。"
+      },
+      {
+        "date": "2026-12-02",
+        "note": "接入已覆核官方資料。"
+      }
+    ]
+  },
+  {
+    "id": "china-coast-marathon-2027",
+    "slug": "china-coast-marathon-2027",
+    "name": "中國海岸馬拉松及半馬拉松 2027",
+    "englishName": "China Coast Marathon and Half Marathon 2027",
+    "date": "2027-02-21",
+    "endDate": "2027-02-21",
+    "region": "新界",
+    "country": "香港",
+    "district": "西貢",
+    "venue": "西貢郊野公園・北潭涌",
+    "sport": "路跑",
+    "tags": [
+      "全馬",
+      "半馬"
+    ],
+    "status": "scheduled",
+    "organizer": "香港元老田徑會（AVOHK）",
+    "summary": "全馬及半馬由北潭涌郊野公園閘口內起步，終點設於萬宜水庫路線的 Y 形路口。",
+    "highlights": [
+      "全馬 06:00 起跑，時限 5 小時；半馬 07:00 起跑，時限 3 小時。",
+      "全馬路線三圈，半馬路線兩圈。"
+    ],
+    "transport": "去程接駁每位 HK$60，報名時預訂。全馬班次 04:45／05:00，半馬 05:45／06:00，按所選上車點。賽後 10:00 起有免費車由北潭涌去大學站，每半小時一班。",
+    "groups": [
+      {
+        "id": "candidate-2c2cc0573b696f4ffad66083-2027-full",
+        "name": "全程馬拉松",
+        "distanceKm": 42.195,
+        "date": "2027-02-21",
+        "startTime": "2027-02-21T06:00:00+08:00",
+        "limit": "5 小時",
+        "region": "新界",
+        "venue": "西貢郊野公園・北潭涌",
+        "sourceIds": [
+          "china-coast-marathon-2027-source-5",
+          "china-coast-marathon-2027-source-1",
+          "china-coast-marathon-2027-source-6",
+          "china-coast-marathon-2027-source-7",
+          "china-coast-marathon-2027-source-3",
+          "china-coast-marathon-2027-source-4"
+        ],
+        "course": {
+          "version": "edition-2027",
+          "start": {
+            "name": "西貢北潭涌郊野公園閘口內大網仔路"
+          },
+          "finish": {
+            "name": "萬宜水庫路線 Y 形路口"
+          },
+          "map": {
+            "url": "https://avohk.org/wp-content/uploads/2026/10/CCM-Full-map-3-loops.png",
+            "digest": "03ac329b1159c41344b59151d34ae2d2bd880a0f4e00d167172f4b48b24e2591"
+          }
+        },
+        "logistics": {
+          "racePack": "2027 年 2 月 12–18 日，灣仔莊士敦道 137 號 Simsons Commercial Building 3 樓 Gone Running 領取號碼布及賽事 T 恤。",
+          "bagDrop": "北潭涌郊野公園閘口內公眾地方設寄存，位置無遮蓋。"
+        },
+        "channels": [
+          {
+            "id": "candidate-2c2cc0573b696f4ffad66083-2027-full-general",
+            "type": "general",
+            "name": "網上報名",
+            "registrationMethod": "經 AVOHK 指定 Njuko 表格網上報名",
+            "eligibility": "比賽當日須年滿 18 歲。",
+            "price": 600,
+            "currency": "HKD",
+            "priceNote": "所列為非會員價；AVOHK 會員 HK$550。",
+            "status": "open",
+            "registrationUrl": "https://in.njuko.com/china-coast-marathon-andhalf-marathon-2027-1790859464018?currentPage=select-competition",
+            "registrationVerifiedAt": "2026-12-02T00:41:23.806Z",
+            "registrationNote": "比賽當日須年滿 18 歲。報名費不設退款，名額及號碼布不得轉讓。全馬與半馬互轉須聯絡主辦方及付 HK$80，轉組期限待公布。 報名截止日及剩餘名額待核實。",
+            "sourceIds": [
+              "china-coast-marathon-2027-source-8",
+              "china-coast-marathon-2027-source-5",
+              "china-coast-marathon-2027-source-4"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "candidate-2c2cc0573b696f4ffad66083-2027-half",
+        "name": "半程馬拉松",
+        "distanceKm": 21.0975,
+        "date": "2027-02-21",
+        "startTime": "2027-02-21T07:00:00+08:00",
+        "limit": "3 小時",
+        "region": "新界",
+        "venue": "西貢郊野公園・北潭涌",
+        "sourceIds": [
+          "china-coast-marathon-2027-source-5",
+          "china-coast-marathon-2027-source-1",
+          "china-coast-marathon-2027-source-6",
+          "china-coast-marathon-2027-source-9",
+          "china-coast-marathon-2027-source-3",
+          "china-coast-marathon-2027-source-4"
+        ],
+        "course": {
+          "version": "edition-2027",
+          "start": {
+            "name": "西貢北潭涌郊野公園閘口內大網仔路"
+          },
+          "finish": {
+            "name": "萬宜水庫路線 Y 形路口"
+          },
+          "map": {
+            "url": "https://avohk.org/wp-content/uploads/2026/10/CCM-half-map-2loops.png",
+            "digest": "034733e1bbae3db7cfe7efa64bc82d46caf127023e48ba5e22e6b81939f43cbf"
+          }
+        },
+        "logistics": {
+          "racePack": "2027 年 2 月 12–18 日，灣仔莊士敦道 137 號 Simsons Commercial Building 3 樓 Gone Running 領取號碼布及賽事 T 恤。",
+          "bagDrop": "北潭涌郊野公園閘口內公眾地方設寄存，位置無遮蓋。"
+        },
+        "channels": [
+          {
+            "id": "candidate-2c2cc0573b696f4ffad66083-2027-half-general",
+            "type": "general",
+            "name": "網上報名",
+            "registrationMethod": "經 AVOHK 指定 Njuko 表格網上報名",
+            "eligibility": "比賽當日須年滿 18 歲。",
+            "price": 450,
+            "currency": "HKD",
+            "priceNote": "所列為非會員價；AVOHK 會員 HK$400。",
+            "status": "open",
+            "registrationUrl": "https://in.njuko.com/china-coast-marathon-andhalf-marathon-2027-1790859464018?currentPage=select-competition",
+            "registrationVerifiedAt": "2026-12-02T00:41:23.806Z",
+            "registrationNote": "比賽當日須年滿 18 歲。報名費不設退款，名額及號碼布不得轉讓。全馬與半馬互轉須聯絡主辦方及付 HK$80，轉組期限待公布。 報名截止日及剩餘名額待核實。",
+            "sourceIds": [
+              "china-coast-marathon-2027-source-8",
+              "china-coast-marathon-2027-source-5",
+              "china-coast-marathon-2027-source-4"
+            ]
+          }
+        ]
+      }
+    ],
+    "sourceUrl": "https://avohk.org/index.php/ccm_raceinfo/",
+    "updatedAt": "2026-12-02",
+    "verification": "verified",
+    "publication": "published",
+    "verifiedAt": "2026-12-02T05:20:04.159Z",
+    "sources": [
+      {
+        "id": "china-coast-marathon-2027-source-1",
+        "title": "2027 屆官方資料",
+        "url": "https://avohk.org/index.php/ccm_raceinfo/",
+        "checkedAt": "2026-12-02T05:20:04.159Z",
+        "fields": [
+          "date",
+          "venue",
+          "groups.logistics",
+          "groups.startTime"
+        ]
+      },
+      {
+        "id": "china-coast-marathon-2027-source-2",
+        "title": "2027 屆官方資料",
+        "url": "https://www.hkaaa.com/en/template.php?menu_refid=72&refid=98",
+        "checkedAt": "2026-12-01T23:26:40.987Z",
+        "fields": [
+          "date"
+        ]
+      },
+      {
+        "id": "china-coast-marathon-2027-source-3",
+        "title": "2027 屆官方資料",
+        "url": "https://avohk.org/index.php/ccm_transport/",
+        "checkedAt": "2026-12-02T05:20:04.134Z",
+        "fields": [
+          "transport"
+        ]
+      },
+      {
+        "id": "china-coast-marathon-2027-source-4",
+        "title": "2027 屆官方資料",
+        "url": "https://avohk.org/index.php/ccm_rulesregulations/",
+        "checkedAt": "2026-12-02T00:41:23.806Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "china-coast-marathon-2027-source-5",
+        "title": "2027 屆官方資料",
+        "url": "https://in.njuko.com/china-coast-marathon-andhalf-marathon-2027-1790859464018?currentPage=select-competition",
+        "checkedAt": "2026-12-02T00:41:23.806Z",
+        "fields": [
+          "groups.distanceKm",
+          "channels.registration",
+          "groups.price"
+        ],
+        "note": "Njuko 本屆報名費表列 全程馬拉松 非會員 HK$600，AVOHK 會員 HK$550。 Njuko 本屆報名費表列 半程馬拉松 非會員 HK$450，AVOHK 會員 HK$400。 Njuko 本屆報名費表列 全程馬拉松 會員價。AVOHK 規則要求報名時具有效會員資格。 Njuko 本屆報名費表列 半程馬拉松 會員價。AVOHK 規則要求報名時具有效會員資格。"
+      },
+      {
+        "id": "china-coast-marathon-2027-source-6",
+        "title": "2027 屆官方資料",
+        "url": "https://avohk.org/index.php/ccm_courses/",
+        "checkedAt": "2026-12-02T00:41:23.806Z",
+        "fields": [
+          "groups.limit",
+          "groups.course"
+        ]
+      },
+      {
+        "id": "china-coast-marathon-2027-source-7",
+        "title": "2027 屆官方資料",
+        "url": "https://avohk.org/wp-content/uploads/2026/10/CCM-Full-map-3-loops.png",
+        "checkedAt": "2026-12-02T05:20:04.134Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "china-coast-marathon-2027-source-8",
+        "title": "2027 屆官方資料",
+        "url": "https://avohk.org/index.php/ccm_raceentry/",
+        "checkedAt": "2026-12-02T00:41:23.806Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "china-coast-marathon-2027-source-9",
+        "title": "2027 屆官方資料",
+        "url": "https://avohk.org/wp-content/uploads/2026/10/CCM-half-map-2loops.png",
+        "checkedAt": "2026-12-02T05:20:04.134Z",
+        "fields": [
+          "groups.course"
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "date": "2026-12-02",
+        "note": "按本屆官方資料首次收錄全馬及半馬。報名截止及剩餘名額待核實。"
       }
     ]
   }

@@ -1,6 +1,21 @@
 import { englishDate } from "./english-races";
 
 const terms: Readonly<Record<string, string>> = {
+  "大會 12 月 1 日公告確認本組已額滿。": "The organiser’s 1 December notice confirms this category is full.",
+  "全馬及半馬由北潭涌郊野公園閘口內起步，終點設於萬宜水庫路線的 Y 形路口。":
+    "The marathon and half marathon start inside the Pak Tam Chung country park barrier and finish at the Y-junction on the High Island Reservoir route.",
+  "全馬 06:00 起跑，時限 5 小時；半馬 07:00 起跑，時限 3 小時。":
+    "The marathon starts at 06:00 with a five-hour limit. The half marathon starts at 07:00 with a three-hour limit.",
+  "全馬路線三圈，半馬路線兩圈。":
+    "The marathon course has three loops and the half marathon course has two.",
+  "西貢郊野公園・北潭涌": "Pak Tam Chung, Sai Kung Country Park",
+  "香港元老田徑會（AVOHK）": "Athletic Veterans of Hong Kong (AVOHK)",
+  "半程馬拉松隊際盃報名": "Half marathon team cup entry",
+  "10 公里隊際盃報名": "10K team cup entry",
+  "免費加報，2026 年 12 月 4 日或之前遞交。限已成功報名同一距離個人組，6 人一隊，每人限報一隊，並按原個人組起跑時間出發。總成績計首 5 名完賽隊員用時，女隊員個人時間扣 10 分鐘。":
+    "Free add-on entry by 4 December 2026. Entrants must already be registered for the same distance, join only one six-person team and start with their individual category. Results use the first five finishers’ times, with 10 minutes deducted from each female runner’s time.",
+  "免費加報，2026 年 12 月 4 日或之前遞交。限已成功報名同一距離個人組，6 人一隊，每人限報一隊，並按原個人組起跑時間出發。總成績計首 5 名完賽隊員用時，女隊員個人時間扣 5 分鐘。":
+    "Free add-on entry by 4 December 2026. Entrants must already be registered for the same distance, join only one six-person team and start with their individual category. Results use the first five finishers’ times, with five minutes deducted from each female runner’s time.",
   "大會活動頁及四個組別頁列12月1日23:59（香港時間）截止。即時名額仍待核實。":
     "The organiser's event page and all four category pages list a deadline of 1 December at 23:59 HKT. Current availability is unconfirmed.",
   "官方公告確認相關組別額滿。": "The official notice confirms these categories are full.",

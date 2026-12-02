@@ -35,6 +35,12 @@ export function RaceAnnouncement({ race, english = false }: { race: Race; englis
   );
 }
 
+const startTimeHkt = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Hong_Kong",
+});
+
 export function RaceDayInformation({
   race,
   initialNow,
@@ -46,6 +52,11 @@ export function RaceDayInformation({
 }) {
   const t = language(english);
   const starts = verifiedStarts(race);
+  const startTimes = race.verification === "verified"
+    ? race.groups.flatMap(({ id, name, startTime }) =>
+        startTime && Number.isFinite(Date.parse(startTime)) ? [{ id, name, startTime }] : [],
+      )
+    : [];
   const sources = race.sources?.filter((source) => isHttpsUrl(source.url)) ?? [];
   const maps = sources.filter((source) => source.fields.includes("courseMap"));
   const transport = sources.filter(
@@ -54,6 +65,20 @@ export function RaceDayInformation({
   const location = englishRaceTerm(race.country ?? "香港", english);
   return (
     <div className="race-day-grid" id="race-sources">
+      {!!startTimes.length && (
+        <div className="race-day-item">
+          <h3>{t("各組起跑時間", "Category start times")}</h3>
+          <ul className="race-day-sources">
+            {startTimes.map(({ id, name, startTime }) => (
+              <li key={id}>
+                {englishRaceTerm(name, english)} ·{" "}
+                <time dateTime={startTime}>{startTimeHkt.format(new Date(startTime))}</time>
+              </li>
+            ))}
+          </ul>
+          <p>{t("香港時間，部分場次為暫定，請以大會最新安排為準。", "Hong Kong time. Some starts are provisional. Check the organiser’s latest schedule.")}</p>
+        </div>
+      )}
       <div className="race-day-item">
         <h3>{t("比賽路線圖", "Course map")}</h3>
         {maps.length ? (
