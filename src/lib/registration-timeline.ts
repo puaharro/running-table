@@ -40,7 +40,6 @@ export function registrationTimeline(race: Race, now: string) {
       if (!sources.length) continue;
 
       const dates = [
-        ["開始報名", channel.registrationOpensAt ?? channel.registrationStart],
         ["報名截止", channel.registrationClosesAt ?? channel.deadline],
         ["公布結果", channel.resultAnnouncedAt],
         ["繳費截止", channel.paymentClosesAt],

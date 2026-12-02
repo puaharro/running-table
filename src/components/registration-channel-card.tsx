@@ -186,17 +186,6 @@ export function RegistrationChannelCard({
                 )}
               </dd>
             </div>
-            {(channel.registrationOpensAt || channel.registrationStart) && (
-              <div>
-                <dt>{t("申請開始", "Applications open")}</dt>
-                <dd>
-                  <RegistrationTimestamp
-                    english={english}
-                    value={(channel.registrationOpensAt ?? channel.registrationStart)!}
-                  />
-                </dd>
-              </div>
-            )}
             <div>
               <dt>
                 {untilFull

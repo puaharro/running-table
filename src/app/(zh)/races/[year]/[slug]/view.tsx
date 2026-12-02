@@ -1,3 +1,4 @@
+import { RaceDataText } from "@/components/race-data-text";
 import { language, localPath } from "@/lib/english-races";
 import "./race-detail.css";
 import { raceExperience, RaceExperienceSections } from "@/components/race-experience";
@@ -91,6 +92,21 @@ export default async function RacePage({ params, english = false }: Props & { en
               </a>
             )}
           </PublicRegistrationCountdown>
+          {!!race.enquiryLinks?.length && (
+            <section className="race-page-section race-page-card" aria-labelledby="race-entry-resources">
+              <h2 id="race-entry-resources">{t("其他報名及查詢", "Additional entry and enquiries")}</h2>
+              <ul className="race-day-sources">
+                {race.enquiryLinks.filter(({ url }) => isHttpsUrl(url)).map((entry) => (
+                  <li key={entry.id}>
+                    <a href={entry.url} target="_blank" rel="noopener noreferrer">
+                      <RaceDataText value={entry.title} english={english} />
+                    </a>
+                    <p><RaceDataText value={entry.description} english={english} /></p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
         <section
           className="race-page-section race-page-card"
