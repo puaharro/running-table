@@ -129,12 +129,35 @@ export function validateRuntimeRecord(record, pin, raceId, editionYear) {
   };
 }
 
+export const reviewHighlights = { strength: "最大優點", limitation: "主要不足" };
+
+export function validateReviewHighlights(value) {
+  if (
+    !value ||
+    Object.keys(value).sort().join() !== "limitation,strength" ||
+    Object.values(value).some(
+      (item) =>
+        !item ||
+        Object.keys(item).sort().join() !== "text,topic" ||
+        typeof item.text !== "string" ||
+        !item.text.trim() ||
+        item.text.length > 500 ||
+        !runnerAccountTopics.includes(item.topic),
+    )
+  )
+    throw Error("Invalid scored review highlights");
+  return value;
+}
+
 export function validateScoredSelection(selection) {
   const { hash, record } = selection ?? {};
   if (
     !record ||
     publicHash(record) !== hash ||
-    Object.keys(record).sort().join() !== "assessment,group_id,manifest,public_copy"
+    ![
+      "assessment,group_id,manifest,public_copy",
+      "assessment,group_id,highlights,manifest,public_copy",
+    ].includes(Object.keys(record).sort().join())
   )
     throw Error("Invalid selected five-score record");
   const copy = validatePublicCopy(record.public_copy);
@@ -172,7 +195,8 @@ export function validateScoredSelection(selection) {
         throw Error("Unsafe score citation");
     }
   }
-  const { assessment: _assessment, ...base } = record;
+  const { assessment: _assessment, highlights, ...base } = record;
+  if (highlights !== undefined) validateReviewHighlights(highlights);
   const validated = validateRuntimeRecord(
     base,
     {
@@ -183,5 +207,12 @@ export function validateScoredSelection(selection) {
     copy.race_id,
     copy.year,
   );
-  return { ...validated, year: copy.year, title: copy.title, assessment, selectionHash: hash };
+  return {
+    ...validated,
+    year: copy.year,
+    title: copy.title,
+    assessment,
+    highlights,
+    selectionHash: hash,
+  };
 }

@@ -37,6 +37,10 @@ export function websiteChanges(w, r) {
   const before = previous.data,
     after = r.data;
   const fields = [{ label: "公開標題", before: before.title, after: after.title }];
+  for (const [key, label] of [["strength", "最大優點"], ["limitation", "主要不足"]]) {
+    const summary = (item) => item ? [item.text, item.topic, ...item.material_ids] : undefined;
+    fields.push({ label, before: summary(before.highlights?.[key]), after: summary(after.highlights?.[key]) });
+  }
   after.sections.forEach((s, i) => {
     for (const [key, label] of [
       ["body", "正文"],

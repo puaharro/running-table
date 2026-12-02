@@ -111,6 +111,14 @@ test("preview compares official values without state writes and retains an older
   );
   assert.ok(first.changes.some((row) => row.field === "course.start"));
   assert.ok(first.changes.some((row) => row.field === "course.finish"));
+  const sweep = await scanCatalog(data, {
+    ...options,
+    source: undefined,
+    load: (target) => target.href === url ? options.load(target) : Promise.resolve({ text: "" }),
+    loadAsset: async () => assert.fail("An explicitly older Youth Run map must not be downloaded"),
+  });
+  assert.ok(sweep.rows.some((row) => row.field === "course.map" && row.status === "past-edition"));
+  assert.ok(!sweep.attempts.some((attempt) => attempt.url.includes("SCHKM2026_Youth_Run_Map")));
   const failure = await scanCatalog(data, {
     ...options,
     load: async () => {
@@ -964,6 +972,14 @@ test("scheduled sources defer persistent errors and quiet channels while keeping
   assert.ok(next.efficiency.deferred >= 1);
   assert.equal(next.efficiency.requests, requested.length);
   assert.ok(!next.attempts.some((attempt) => attempt.url === quiet));
+  requested.length = 0;
+  await scanCatalog(data, { ...options, scheduled: false, dueOnly: true, previousRun: initial });
+  assert.ok(!requested.includes(race.sourceUrl));
+  assert.ok(!requested.includes(quiet));
+  requested.length = 0;
+  await scanCatalog(data, { ...options, scheduled: false, previousRun: initial });
+  assert.ok(requested.includes(race.sourceUrl));
+  assert.ok(requested.includes(quiet));
   const nearRace = Date.parse(race.date) - 7 * day;
   requested.length = 0;
   await scanCatalog(data, { ...options, previousRun: initial, clock: () => nearRace });
@@ -1048,6 +1064,617 @@ test("private sync resumes and sees an insertion into an older month without re-
     assert.ok(requests.includes("/git/trees/" + sha("c")));
     assert.ok(!requests.includes("/git/trees/" + sha("b")));
     assert.ok(!requests.some((p) => p.endsWith("first.run.json")));
+  } finally {
+    content.close();
+  }
+});
+
+test("today groups by edition and sorts official changes, scoped deadlines, race week and due reviews", async (t) => {
+  const races = catalog();
+  const race = races[0];
+  race.date = race.endDate = race.groups[0].date = "2027-01-16";
+  const half = race.groups[0];
+  half.name = "半馬";
+  const channel = half.channels[0];
+  delete channel.registrationClosesAt;
+  channel.deadline = "2027-01-04";
+  channel.registrationVerifiedAt = at;
+  half.channels.push({
+    ...channel,
+    id: "until-full",
+    name: "額滿即止渠道",
+    deadline: undefined,
+    registrationDeadlineCondition: "until-full",
+  });
+  const ten = { ...half, id: "10k", name: "10K", channels: [] };
+  race.groups.push(ten);
+  const other = { ...race, id: "other-race", name: "另一場", groups: [] };
+  const content = new ContentStore(":memory:", "manual", [...races, other]);
+  t.after(() => content.close());
+  const store = new MonitoringStore(content);
+  const page = (query = "", clock = "2027-01-02T15:59:00Z") =>
+    monitoringDetail(content, new URLSearchParams(query), Date.parse(clock));
+  const order = (html) =>
+    [...html.matchAll(/<article class="panel" id="([^"]+)"/g)].map((m) => m[1]);
+  const schedule = fixture({
+    groupId: null,
+    channelId: null,
+    groupName: "",
+    channelName: "",
+    field: "schedule",
+    previous: race.date,
+    candidate: "2027-01-17",
+    evidence: [evidence("2027-01-17")],
+  });
+  const registration = fixture({
+    groupName: half.name,
+    field: "registrationClosesAt",
+    status: "conflict",
+    previous: channel.deadline,
+    candidate: null,
+    evidence: [evidence("2027-01-04"), evidence("2027-01-09")],
+  });
+  const untilFull = fixture({
+    groupName: half.name,
+    channelId: "until-full",
+    channelName: "額滿即止渠道",
+    field: "registrationClosesAt",
+    previous: "額滿即止",
+    status: "unverified",
+    candidate: null,
+    evidence: [],
+  });
+  const route = fixture({
+    groupId: ten.id,
+    groupName: ten.name,
+    channelId: null,
+    channelName: "",
+    routeVersion: "v2",
+    field: "course.aid",
+    candidate: "補給站",
+    evidence: [evidence("補給站")],
+  });
+  const elevation = fixture({
+    groupId: ten.id,
+    groupName: ten.name,
+    channelId: null,
+    channelName: "",
+    routeVersion: "v1",
+    field: "course.elevation",
+    status: "not-found",
+    previous: null,
+    candidate: null,
+    evidence: [],
+  });
+  const blocked = fixture({
+    editionId: other.id,
+    raceName: other.name,
+    groupId: null,
+    channelId: null,
+    groupName: "",
+    channelName: "",
+    field: "status",
+    previous: "scheduled",
+    status: "blocked",
+    candidate: null,
+    evidence: [],
+    sources: [{ url, checkedAt: at, status: "blocked" }],
+  });
+  assert.match(page(), /尚未同步.*今日冇待處理項目/s);
+  assert.match(page(), /view=all.*全部未結.*history=1.*巡查歷史/s);
+  store.ingest(
+    path("today-1"),
+    run([blocked, untilFull, elevation, route, registration, schedule]),
+  );
+  await store.decide({
+    key: elevation.key,
+    action: "recheck",
+    reviewAt: "2027-01-10",
+    actor: "fixture",
+    reason: "下星期覆查",
+  });
+  assert.deepEqual(order(page()), [
+    schedule.key,
+    registration.key,
+    route.key,
+    untilFull.key,
+    blocked.key,
+  ]);
+  assert.match(page(), /2027-01-04 截止（香港時間）/);
+  assert.match(page("", "2026-12-28T04:00:00Z"), /2027-01-04 截止（香港時間）/);
+  assert.doesNotMatch(page("", "2026-12-27T04:00:00Z"), /2027-01-04 截止（香港時間）/);
+  assert.doesNotMatch(page(), /2027-01-04 \d\d:/);
+  assert.match(page(), /賽前路線或重要安排/);
+  assert.match(page(), /額滿即止/);
+  assert.match(page(), /2027 屆（4）/);
+  assert.match(page(), /自動查閱受阻 ·|自動查閱受阻<\/p>/);
+  assert.match(page("view=all"), new RegExp(elevation.key));
+  assert.deepEqual(order(page("reason=conflict")), [registration.key]);
+  assert.match(page("reason=conflict"), new RegExp("race=" + id + "&amp;reason=conflict"));
+  assert.deepEqual(order(page("race=" + id + "&reason=conflict")), [registration.key]);
+  assert.match(
+    renderRaces(content, "fixture"),
+    new RegExp("view=all&amp;race=" + id + "#" + elevation.key),
+  );
+  assert.doesNotMatch(page("", "2027-01-09T15:59:00Z"), new RegExp(elevation.key));
+  assert.match(page("", "2027-01-09T16:00:00Z"), /高低圖.*今日到期/s);
+  assert.match(page("", "2027-01-10T16:00:00Z"), /高低圖.*已逾期/s);
+});
+
+test("today uses saved official evidence across PDF replacements, repeat sync and legacy SQLite decisions", async (t) => {
+  const content = new ContentStore(":memory:", "manual", catalog());
+  t.after(() => content.close());
+  const store = new MonitoringStore(content);
+  const pdf = "https://www.hkmarathon.com/guide.pdf";
+  const original = fixture({
+    groupId: null,
+    groupName: "",
+    channelId: null,
+    channelName: "",
+    field: "document.guide",
+    status: "unverified",
+    candidate: pdf,
+    previous: null,
+    evidence: [{ ...evidence(pdf), url: pdf, digest: "a".repeat(64) }],
+  });
+  const disputed = fixture({
+    field: "status",
+    status: "conflict",
+    previous: "open",
+    candidate: null,
+    evidence: [evidence("full"), { ...evidence("waitlist"), digest: "html-1" }],
+  });
+  store.ingest(path("legacy-1"), run([original, disputed]));
+  for (const row of [original, disputed]) {
+    await store.decide({
+      key: row.key,
+      action: "recheck",
+      reviewAt: "2026-12-12",
+      actor: "fixture",
+      reason: "等下次覆查",
+    });
+  }
+  // Simulate the saved JSON from the pre-queue SQLite schema.
+  content.db
+    .prepare(
+      "UPDATE monitoring_decisions SET payload=json_remove(payload, '$.reviewEvidence') WHERE key=?",
+    )
+    .run(original.key);
+  const page = (query = "") =>
+    monitoringDetail(content, new URLSearchParams(query), Date.parse("2026-12-04T04:00:00Z"));
+  const changed = (proof, checkedAt) => ({
+    ...proof,
+    checkedAt,
+  });
+  const again = "2026-12-03T12:00:00Z";
+  const blocked = {
+    ...original,
+    status: "blocked",
+    evidence: [],
+    sources: [{ url: pdf, status: "blocked", checkedAt: again }],
+  };
+  const reordered = {
+    ...disputed,
+    evidence: disputed.evidence
+      .toReversed()
+      .map((proof) => ({ ...proof, digest: "html-2", checkedAt: again })),
+    sources: [...disputed.sources, { url: pdf, status: "blocked", checkedAt: again }],
+  };
+  store.ingest(path("legacy-2"), run([blocked, reordered], "2", again));
+  assert.match(page(), /今日冇待處理項目/);
+  assert.match(page("view=all&reason=blocked"), /自動查閱受阻.*2026-12-12/s);
+  const version = {
+    ...original,
+    evidence: [{ ...changed(original.evidence[0], again), digest: "b".repeat(64) }],
+  };
+  const newConflict = { ...disputed, evidence: [...reordered.evidence, evidence("closed")] };
+  store.ingest(path("legacy-3"), run([version, newConflict], "3", "2026-12-03T13:00:00Z"));
+  assert.match(
+    page(),
+    /官方 PDF 有新版本.*(?:aaaaaaaaaaaa.*bbbbbbbbbbbb|bbbbbbbbbbbb.*aaaaaaaaaaaa)/s,
+  );
+  assert.match(page(), /新證據與現值有衝突/);
+  assert.match(page(), /等下次覆查/);
+  const repeated = "2026-12-03T14:00:00Z";
+  store.ingest(
+    path("legacy-repeat"),
+    run([{ ...version, evidence: [changed(version.evidence[0], repeated)] }], "repeat", repeated),
+  );
+  assert.match(page(), /官方 PDF 有新版本/);
+  await store.decide({
+    key: original.key,
+    action: "recheck",
+    reviewAt: "2026-12-12",
+    actor: "fixture",
+    reason: "已看新版",
+  });
+  const reread = "2026-12-04T00:00:00Z";
+  store.ingest(
+    path("legacy-4"),
+    run([{ ...version, evidence: [changed(version.evidence[0], reread)] }], "4", reread),
+  );
+  assert.doesNotMatch(page(), new RegExp(original.key));
+  assert.equal(store.history(original.key).length, 5);
+});
+
+test("today preserves a matched field ID and distinguishes closure, review, and submission conflicts", async (t) => {
+  const content = new ContentStore(":memory:", "manual", catalog());
+  t.after(() => content.close());
+  const store = new MonitoringStore(content);
+  const candidate = fixture({
+    editionId: "candidate-test-2027",
+    candidateEdition: true,
+    field: "course.start",
+    channelId: null,
+    channelName: "",
+    candidate: "新起點",
+    evidence: [evidence("新起點")],
+  });
+  const closed = fixture({ field: "price" });
+  const linked = fixture({
+    field: "status",
+    previous: "open",
+    candidate: "full",
+    evidence: [evidence("full")],
+  });
+  const conflict = fixture({
+    field: "registrationOpensAt",
+    previous: null,
+    candidate: "2026-12-04",
+  });
+  const merged = fixture({
+    field: "priceNote",
+    previous: null,
+    candidate: "測試",
+    evidence: [evidence("測試")],
+  });
+  const entry = {
+    path: path("states"),
+    read: async () => run([candidate, closed, linked, conflict, merged]),
+  };
+  const journal = { records: async () => [entry] };
+  await store.sync(journal);
+  for (const row of [candidate, closed]) {
+    await store.decide({
+      key: row.key,
+      actor: "fixture",
+      reason: "原有判斷",
+      ...(row === closed
+        ? { action: "not-applicable" }
+        : { action: "recheck", reviewAt: "2026-12-02" }),
+    });
+  }
+  store.match({ candidate: candidate.editionId, edition: id, actor: "fixture", reason: "同場" });
+  assert.equal((await store.sync(journal)).imported, 0);
+  store.saveResult(linked, { state: "linked", number: 101 });
+  store.ingest(path("states-resolved"), {
+    kind: "publication",
+    row: merged,
+    result: { state: "merged", number: 102 },
+  });
+  store.saveResult(conflict, { state: "conflict", current: "2026-12-05" });
+  const page = (query = "") =>
+    monitoringDetail(content, new URLSearchParams(query), Date.parse("2026-12-02T04:00:00Z"));
+  assert.equal(page().match(new RegExp('id="' + candidate.key + '"', "g")).length, 1);
+  assert.match(page("race=" + candidate.editionId), /原有判斷.*巡查歷史/s);
+  assert.match(page("reason=submission"), /現值已變，請重新核對/);
+  assert.doesNotMatch(page(), new RegExp([closed.key, linked.key, merged.key].join("|")));
+  assert.match(page("view=all"), /PR #101/);
+  assert.match(page("history=1"), /PR #102/);
+  assert.match(page("history=1"), new RegExp(closed.key));
+  const verified = { ...merged, status: "same", previous: merged.candidate };
+  store.ingest(path("states-verified"), run([verified], "verified", "2026-12-02T00:00:00Z"));
+  assert.equal(store.publication(verified), null);
+  assert.match(page("history=1"), /已合併 · <a href="https:\/\/github\.com\/puaharro\/running-table\/pull\/102"/);
+  store.ingest(
+    path("states-new"),
+    run([{ ...closed, candidate: 300, evidence: [evidence(300)] }], "2", "2026-12-02T01:00:00Z"),
+  );
+  assert.match(page(), new RegExp(closed.key));
+});
+
+test("Today groups blocked fields by the same sources without duplicating their evidence or anchors", (t) => {
+  const content = new ContentStore(":memory:", "manual", catalog());
+  t.after(() => content.close());
+  const data = new MonitoringStore(content);
+  const sourceA = { status: "blocked", url: "https://example.test/a", checkedAt: at };
+  const sourceB = { status: "blocked", url: "https://example.test/b", checkedAt: at };
+  const oldEvidence = evidence(250, "尚可查閱嘅證據");
+  const common = { status: "blocked", evidence: [oldEvidence] };
+  const a = fixture({ ...common, field: "price", sources: [sourceA, sourceB] });
+  const b = fixture({
+    ...common,
+    editionId: "another-edition",
+    raceName: "另一屆賽事",
+    field: "status",
+    sources: [sourceB, sourceA],
+  });
+  const c = fixture({ ...common, field: "eligibility", sources: [sourceA] });
+  data.ingest(path("blocked-source-groups"), run([a, b, c]));
+  const page = (query = "") => monitoringDetail(content, new URLSearchParams(query), Date.parse(at));
+  const today = page("reason=blocked");
+  const groups = today.split("data-blocked-source-group>").slice(1);
+  assert.equal(groups.length, 2);
+  assert.match(today, /3 個受阻欄位/);
+  const shared = groups.find((section) => section.includes('id="' + a.key + '"'));
+  assert.ok(shared.includes('id="' + b.key + '"'));
+  assert.doesNotMatch(shared, new RegExp(c.key));
+  assert.match(shared, /另一屆賽事/);
+  assert.match(shared, /尚可查閱嘅證據/);
+  for (const row of [a, b, c]) {
+    assert.equal(today.split('id="' + row.key + '"').length, 2);
+    assert.ok(today.includes("view=all&amp;race=" + row.editionId + "#" + row.key));
+    const scoped = page("view=all&race=" + row.editionId);
+    assert.ok(scoped.includes('id="' + row.key + '"'));
+    assert.doesNotMatch(scoped, /data-blocked-source-group/);
+  }
+});
+
+
+test("Today groups routine fields sharing a source while retaining each field anchor", (t) => {
+  const content = new ContentStore(":memory:", "manual", catalog());
+  t.after(() => content.close());
+  const store = new MonitoringStore(content);
+  const candidates = [
+    fixture({ status: "unverified", field: "price" }),
+    fixture({ status: "unverified", field: "registrationClosesAt" }),
+    fixture({ status: "change", field: "registrationOpensAt" }),
+  ];
+  store.ingest(path("today-shared-source"), run(candidates));
+  const today = monitoringDetail(content, new URLSearchParams(), Date.parse(at));
+  assert.match(today, /2 項跟進 · 3 個欄位/);
+  assert.equal(today.match(/data-source-group/g).length, 1);
+  for (const row of candidates)
+    assert.equal(today.split('id="' + row.key + '"').length, 2);
+  assert.doesNotMatch(
+    monitoringDetail(content, new URLSearchParams("view=all"), Date.parse(at)),
+    /data-source-group/,
+  );
+});
+
+test("D+7 resumes earlier source progress and only completes on checks from its Hong Kong due day", async (t) => {
+  const { EditorialJobs } = await import("../scripts/content-management/editorial-jobs.mjs");
+  const { Workflow } = await import("../scripts/content-management/workflow.mjs");
+  const { renderProgress } = await import("../scripts/content-management/workflow-view.mjs");
+  const data = catalog();
+  const [race] = data;
+  race.date = race.groups[0].date = "2026-11-01";
+  const content = new ContentStore(":memory:", "manual", data);
+  t.after(() => content.close());
+  const jobs = new EditorialJobs(content);
+  const workflow = new Workflow(content);
+  const scope = { race_id: race.id, year: 2026, group: race.groups[0].id, date: "2026-11-01" };
+  const d2 = jobs.scheduleResearch({ ...scope, round: 2 });
+  const d7 = jobs.scheduleResearch({ ...scope, round: 7 });
+  function checkedAt(time, round) {
+    for (const row of workflow.coverage(race.id, 2026, round))
+      workflow.save({
+        id: row.id, kind: "coverage", expected_revision: row.revision,
+        data: {
+          ...row.data, checked_at: time, state: "no_results",
+          query: "本屆賽事", notes: "沒有新增相關結果",
+        },
+      });
+  }
+  checkedAt("2026-11-07T15:59:00Z");
+  assert.ok(jobs.context(d2.id).coverage.every(({ roundComplete }) => roundComplete));
+  assert.ok(jobs.context(d7.id).coverage.every(({ roundComplete }) => !roundComplete));
+  const page = renderProgress(content, "token", race.id, 2026, { jobId: d7.id });
+  assert.match(page, /本輪已完成 0 \/ 7/);
+  assert.match(page, /本輪待查.*首輪記錄/s);
+  const finish = { id: d7.id, expected_revision: d7.revision, state: "complete", note: "覆核完畢", items: [] };
+  assert.throws(() => jobs.update(finish), /本輪仍有來源未完成/);
+  checkedAt("2026-11-07T16:00:00Z");
+  assert.throws(() => jobs.update(finish), /本輪仍有來源未完成/);
+  checkedAt("2026-11-07T15:59:00Z", 7);
+  assert.throws(() => jobs.update(finish), /本輪仍有來源未完成/);
+  checkedAt("2026-11-08T01:00:00Z", 7);
+  const finished = jobs.update(finish);
+  assert.equal(finished.state, "complete");
+  assert.ok(jobs.context(d2.id).coverage.every(
+    ({ data }) => data.checked_at === "2026-11-07T16:00:00Z",
+  ));
+
+  race.groups[0].date = "2026-11-08";
+  assert.equal(jobs.context(d7.id).active, false);
+  assert.match(
+    renderProgress(content, "token", race.id, 2026, { jobId: d7.id }),
+    /此待辦已移出有效隊列/,
+  );
+  const reopened = jobs.scheduleResearch({ ...scope, date: "2026-11-08", round: 7 });
+  assert.equal(reopened.id, d7.id);
+  assert.equal(reopened.state, "running");
+  assert.equal(reopened.note, finished.note);
+  assert.deepEqual(jobs.history(d7.id)[1], finished);
+  assert.ok(jobs.context(d7.id).coverage.every(({ roundComplete }) => !roundComplete));
+});
+
+test("due reviews use Hong Kong race-end days and recheck saved batches after catalog sync", async () => {
+  const { dueResearch } = await import("../scripts/race-monitoring/research-jobs.mjs");
+  const { recordResearchDue } = await import("../scripts/race-monitoring/research-due.mjs");
+  const { EditorialJobs } = await import("../scripts/content-management/editorial-jobs.mjs");
+  const [race] = catalog();
+  const [group] = race.groups;
+  race.groups = [group];
+  group.date = "2027-01-16";
+  group.endDate = "2027-01-17";
+  const before = "2027-01-18T15:59:59Z";
+  const first = "2027-01-18T16:00:00Z";
+  const both = "2027-01-24T02:00:00Z";
+  assert.deepEqual(dueResearch([race], before), []);
+  assert.deepEqual(dueResearch([race], first).map(({ round }) => round), [2]);
+  assert.deepEqual(dueResearch([race], both).map(({ round }) => round), [2, 7]);
+  assert.deepEqual(dueResearch([{ ...race, status: "postponed" }], both), []);
+  assert.deepEqual(dueResearch([{ ...race, country: "台灣" }], both), []);
+  assert.deepEqual(await recordResearchDue({ catalog: [race], at: both }), {
+    due: 2, existing: 0, saved: 0,
+  });
+
+  const records = new Map();
+  const journal = {
+    putRecord: async (path, event) => {
+      if (!records.has(path)) records.set(path, event);
+      return records.get(path);
+    },
+    records: async () => [...records].map(([path, event]) => ({
+      path, read: async () => event,
+    })),
+  };
+  assert.equal((await recordResearchDue({ catalog: [race], at: both, journal })).saved, 2);
+  assert.equal((await recordResearchDue({ catalog: [race], at: both, journal })).existing, 2);
+  assert.equal((await recordResearchDue({
+    catalog: [race], at: "2027-01-25T02:00:00Z", journal,
+  })).existing, 2);
+  const local = new ContentStore(":memory:", "demo", []);
+  try {
+    const store = new MonitoringStore(local);
+    const jobs = new EditorialJobs(local);
+    assert.equal((await store.sync(journal)).imported, 1);
+    assert.equal(jobs.list().length, 0);
+    local.baseCatalog = [{ ...race, groups: [{ ...group, endDate: "2027-01-27" }] }];
+    assert.equal((await store.sync(journal)).imported, 0);
+    assert.equal(jobs.list().length, 0);
+    local.baseCatalog = [race];
+    store.ingest("race-monitoring/v1/2027-01/official.run.json", run([], "official", first));
+    const [original] = jobs.list();
+    assert.equal(original.round, 2);
+    await store.sync(journal);
+    assert.deepEqual(jobs.list().map((job) => job.round).sort(), [2, 7]);
+    await store.sync(journal);
+    assert.deepEqual(jobs.get(original.id), original);
+  } finally {
+    local.close();
+  }
+});
+
+test("research due queue uses stable group IDs even when groups share a label or are renamed", async () => {
+  const { EditorialJobs } = await import("../scripts/content-management/editorial-jobs.mjs");
+  const [race] = catalog();
+  const group = race.groups[0];
+  const second = { ...group, id: "same-label-other-group" };
+  race.groups = [group, second];
+  const content = new ContentStore(":memory:", "demo", [race]);
+  try {
+    const monitor = new MonitoringStore(content);
+    const jobs = new EditorialJobs(content);
+    monitor.ingest(path("same-label"), run([], "same-label", "2027-01-18T02:00:00Z"));
+    assert.deepEqual(jobs.list().map((job) => job.group_id).sort(), [group.id, second.id].sort());
+    const original = jobs.list().find((job) => job.group_id === group.id);
+    const updated = jobs.update({
+      id: original.id, expected_revision: original.revision,
+      state: "running", note: "已查閱首個來源", items: [],
+    });
+    group.name += "（新組名）";
+    monitor.ingest(path("renamed"), run([], "renamed", "2027-01-19T02:00:00Z"));
+    const renamed = jobs.get(original.id);
+    assert.equal(renamed.group, group.name);
+    assert.equal(renamed.group_id, group.id);
+    assert.equal(renamed.state, updated.state);
+    assert.equal(renamed.note, updated.note);
+    assert.equal(jobs.list().length, 2);
+    assert.deepEqual(jobs.history(original.id).slice(1), [updated, original]);
+  } finally {
+    content.close();
+  }
+});
+
+test("research due queue hides a rescheduled job and resumes its saved progress when due again", async () => {
+  const { EditorialJobs } = await import("../scripts/content-management/editorial-jobs.mjs");
+  const { renderEditorial } = await import("../scripts/content-management/editorial-view.mjs");
+  const { recordResearchDue } = await import("../scripts/race-monitoring/research-due.mjs");
+  const [race] = catalog();
+  race.groups = [race.groups[0]];
+  const [group] = race.groups;
+  group.endDate = "2027-01-17";
+  const content = new ContentStore(":memory:", "demo", [race]);
+  try {
+    const monitor = new MonitoringStore(content);
+    const jobs = new EditorialJobs(content);
+    const records = new Map();
+    const journal = {
+      putRecord: async (recordPath, event) => {
+        if (!records.has(recordPath)) records.set(recordPath, event);
+        return records.get(recordPath);
+      },
+      records: async () => [...records].map(([recordPath, event]) => ({
+        path: recordPath, read: async () => event,
+      })),
+    };
+    await recordResearchDue({ catalog: [race], at: "2027-01-19T02:00:00Z", journal });
+    await monitor.sync(journal);
+    const [original] = jobs.list();
+    const progress = jobs.update({
+      id: original.id, expected_revision: original.revision,
+      state: "awaiting_login", note: "保留登入後續查位置", items: [],
+    });
+
+    group.endDate = "2027-01-25";
+    assert.deepEqual(jobs.list(), []);
+    assert.deepEqual(jobs.list({ includeInactive: true }), [progress]);
+    assert.equal(jobs.context(original.id).active, false);
+    assert.throws(() => jobs.update({
+      id: original.id, expected_revision: progress.revision,
+      state: "running", note: "過期待辦", items: [],
+    }), /工作版本已更新/);
+    const selected = renderEditorial(
+      content, "fixture", new URLSearchParams({ step: "research", job: original.id }),
+    );
+    const queue = renderEditorial(content, "fixture", new URLSearchParams({ step: "research" }));
+    assert.match(queue, /已移出有效隊列嘅賽後待辦/);
+    assert.ok(queue.includes(original.id));
+    assert.match(selected, /保留登入後續查位置/);
+    assert.ok(!renderEditorial(content, "fixture", new URLSearchParams()).includes(original.id));
+    await monitor.sync(journal);
+    assert.deepEqual(jobs.list(), []);
+
+    await recordResearchDue({ catalog: [race], at: "2027-01-27T02:00:00Z", journal });
+    await monitor.sync(journal);
+    const [resumed] = jobs.list();
+    assert.equal(resumed.id, original.id);
+    assert.equal(resumed.race_end_date, group.endDate);
+    assert.equal(resumed.state, progress.state);
+    assert.equal(resumed.note, progress.note);
+    assert.deepEqual(jobs.history(original.id), [resumed, progress, original]);
+    await monitor.sync(journal);
+    assert.deepEqual(jobs.list(), [resumed]);
+  } finally {
+    content.close();
+  }
+});
+
+test("research due queue links unambiguous legacy group labels without replacing existing history", async () => {
+  const { createHash } = await import("node:crypto");
+  const { EditorialJobs } = await import("../scripts/content-management/editorial-jobs.mjs");
+  const [race] = catalog();
+  race.groups = [race.groups[0]];
+  const [group] = race.groups;
+  const content = new ContentStore(":memory:", "demo", [race]);
+  try {
+    const monitor = new MonitoringStore(content);
+    const jobs = new EditorialJobs(content);
+    // Seed a version in the pre-migration format from an already imported official run.
+    const oldRun = run([], "legacy-date", "2027-01-18T02:00:00Z");
+    content.db.prepare("INSERT INTO monitoring_events VALUES (?, ?)").run(
+      path("legacy-date"), JSON.stringify(oldRun),
+    );
+    const scope = { step: "research", race_id: race.id, year: 2027, group: group.name, round: 2 };
+    const former = {
+      ...scope,
+      id: createHash("sha256").update(JSON.stringify(scope)).digest("hex"),
+      revision: 1, state: "running", items: [], note: "原本查閱進度", updated_at: oldRun.payload.at,
+    };
+    jobs.write(former, 0);
+    assert.deepEqual(jobs.list(), []);
+    await monitor.sync({ records: async () => [] });
+    const [linked] = jobs.list();
+    assert.equal(linked.id, former.id);
+    assert.equal(linked.group_id, group.id);
+    assert.equal(linked.note, former.note);
+    assert.deepEqual(jobs.history(former.id), [linked, former]);
+    group.name += "（更名）";
+    monitor.ingest(path("legacy-rename"), run([], "legacy-rename", "2027-01-19T02:00:00Z"));
+    assert.equal(jobs.list().length, 1);
+    assert.equal(jobs.get(former.id).group, group.name);
   } finally {
     content.close();
   }

@@ -1,3 +1,4 @@
+import { postRaceRounds } from "./research-jobs.mjs";
 import { scanCatalog } from "./scan.mjs";
 import { editionPulls, publicationResult, submitEdition, suggestionId } from "./publish.mjs";
 
@@ -9,6 +10,7 @@ export async function runMonitoring({
   select = {},
   scan = scanCatalog,
   scheduled = false,
+  dueOnly = false,
 }) {
   const startedAt = Date.now();
   const requestStart = (journal.requests ?? 0) + (publication.requests ?? 0);
@@ -27,17 +29,16 @@ export async function runMonitoring({
     .filter(({ path }) => path.endsWith(".run.json") && path !== prefix + ".run.json")
     .at(-1);
   const previousRun = existing ? undefined : (await recent?.read())?.payload;
-  const run =
-    existing ??
-    (await journal.putRecord(prefix + ".run.json", {
+  let run = existing;
+  if (!run) {
+    const catalog = await publication.catalog(await publication.ref("main"));
+    const payload = await scan(catalog, { ...select, id, previousRun, scheduled, dueOnly });
+    const researchDue = postRaceRounds(catalog, payload.at).filter(({ due }) => due).length;
+    run = await journal.putRecord(prefix + ".run.json", {
       kind: "run",
-      payload: await scan(await publication.catalog(await publication.ref("main")), {
-        ...select,
-        id,
-        previousRun,
-        scheduled,
-      }),
-    }));
+      payload: { ...payload, researchDue },
+    });
+  }
   const submissions = existingFiles.filter(({ path }) => path.endsWith(".submitted.json"));
   const submitted = new Set(
     submissions.map(({ path }) => path.split("/").at(-1).split(".").at(-3)),
@@ -90,6 +91,7 @@ export async function runMonitoring({
     id: run.payload.id,
     at: run.payload.at,
     scheduled,
+    ...(Number.isSafeInteger(run.payload.researchDue) && { researchDue: run.payload.researchDue }),
     efficiency: {
       ...run.payload.efficiency,
       durationMs: Date.now() - startedAt,

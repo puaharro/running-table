@@ -1,4 +1,5 @@
-import { queuePostRaceResearch } from "./research-jobs.mjs";
+import { EditorialJobs } from "../content-management/editorial-jobs.mjs";
+import { hongKongDate, queuePostRaceResearch } from "./research-jobs.mjs";
 import { ReviewError } from "../threads/review-store.mjs";
 import { applyFinding, validateCatalog } from "../content-management/catalog-release.mjs";
 import { publicHash } from "../../src/lib/cms-runtime-schema.mjs";
@@ -158,6 +159,25 @@ export class MonitoringStore {
     return entry ? JSON.parse(entry.payload).result : null;
   }
 
+  fieldPublication(row, decision, matches) {
+    if (decision?.evidence && ["evidence", "listing"].includes(decision.action)) {
+      const proposal = this.manualProposal(row, decision, matches.get(row.editionId));
+      const submission = this.publication(proposal);
+      if (submission) return submission;
+    }
+    return this.publication(row);
+  }
+
+  manualProposal(row, decision, matched) {
+    return {
+      ...row,
+      candidate: decision.evidence.value,
+      evidence: [decision.evidence],
+      editionId: matched ?? row.editionId,
+      ...(decision.action === "listing" ? { field: "new_race", previous: null } : {}),
+    };
+  }
+
   history(key) {
     return this.db
       .prepare("SELECT payload FROM monitoring_events ORDER BY path DESC")
@@ -254,6 +274,8 @@ export class MonitoringStore {
           const lastVerified = ["change", "same"].includes(row.status)
             ? { value: row.candidate, at: row.evidence[0]?.checkedAt ?? run.at }
             : (old?.lastVerified ?? null);
+          const sameDocumentVersion = row.field.startsWith("document.") &&
+            row.evidence[0]?.digest && row.evidence[0].digest === old?.evidence[0]?.digest;
           this.db
             .prepare(
               `INSERT INTO monitoring_rows VALUES(?,?)
@@ -263,18 +285,34 @@ export class MonitoringStore {
               row.key,
               JSON.stringify({
                 ...row,
+                ...(sameDocumentVersion && old.priorDigest && !row.priorDigest
+                  ? { priorDigest: old.priorDigest } : {}),
                 at: run.at,
                 lastVerified,
                 previousVerified: old?.lastVerified ?? null,
               }),
             );
         }
+      } else if (event?.kind === "research_due") {
+        if (
+          event.version !== 1 || !iso(event.at) ||
+          !path.endsWith("/research-due-" + hongKongDate(event.at) + ".json") ||
+          !Array.isArray(event.items) || event.items.length > 3000 ||
+          event.items.some((item) =>
+            !id(item?.race_id) || !id(item.group) ||
+            !Number.isInteger(item.year) || item.year < 1900 || item.year > 2200 ||
+            ![2, 7].includes(item.round) || !iso(item.date) ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(item.date))
+        ) fail("私人賽後研究交接格式無效");
+        queuePostRaceResearch(this.content, event.at, event.items);
       } else if (event?.kind === "summary") {
         const summary = event.summary;
         if (
           !id(summary?.id) ||
           !iso(summary.at) ||
           typeof summary.scheduled !== "boolean" ||
+          (summary.researchDue !== undefined &&
+            (!Number.isSafeInteger(summary.researchDue) || summary.researchDue < 0)) ||
           ["read", "unavailable", "changes", "followUps", "linked", "conflicts", "manual"].some(
             (field) => !Number.isSafeInteger(summary[field]) || summary[field] < 0,
           ) ||
@@ -316,6 +354,23 @@ export class MonitoringStore {
        ON CONFLICT(repository,month) DO UPDATE SET sha=excluded.sha`,
     );
     this.transaction(() => {
+      // Reconcile recorded rounds after catalog updates, even for unchanged journal months.
+      const researchBatches = this.db.prepare(
+        "SELECT payload FROM monitoring_events WHERE json_extract(payload, '$.kind')='research_due'"
+      ).iterate();
+      for (const { payload } of researchBatches) {
+        const event = JSON.parse(payload);
+        queuePostRaceResearch(this.content, event.at, event.items);
+      }
+      // Older CMS rows were queued from official runs without a group ID.
+      const jobs = new EditorialJobs(this.content);
+      if (jobs.list({ includeInactive: true }).some((job) => job.round && !job.group_id)) {
+        const lastRun = this.db.prepare(
+          `SELECT json_extract(payload, '$.payload.at') AS at FROM monitoring_events
+           WHERE json_extract(payload, '$.kind')='run' ORDER BY julianday(at) DESC LIMIT 1`,
+        ).get();
+        if (lastRun) queuePostRaceResearch(this.content, lastRun.at);
+      }
       for (const { month, sha } of batch.completedMonths)
         checkpoint.run(batch.repository, month, sha);
     });
@@ -343,7 +398,7 @@ export class MonitoringStore {
       fail("請填操作、操作者及原因");
     const row = this.get(key);
     const at = new Date().toISOString();
-    const decision = { action, actor, reason, at, basis: observationBasis(row) };
+    const decision = { action, actor, reason, at, basis: observationBasis(row), reviewEvidence: reviewEvidence(row) };
     if (action === "recheck") {
       if (!bounded(reviewAt, 10) || !/^\d{4}-\d{2}-\d{2}$/.test(reviewAt) || !iso(reviewAt))
         fail("請填覆查日期");
@@ -453,13 +508,7 @@ export class MonitoringStore {
     if (!["evidence", "listing"].includes(decision?.action) || !decision.evidence.public)
       fail("請先儲存可公開嘅官方補證");
     const matched = this.matches().get(row.editionId);
-    const proposal = {
-      ...row,
-      candidate: decision.evidence.value,
-      evidence: [decision.evidence],
-      editionId: matched ?? row.editionId,
-      ...(decision.action === "listing" ? { field: "new_race", previous: null } : {}),
-    };
+    const proposal = this.manualProposal(row, decision, matched);
     const existing = this.publication(proposal);
     if (decision.basis !== observationBasis(row) && !existing)
       fail("巡查依據已更新，請重新覆核", 409);
@@ -495,3 +544,43 @@ export const observationBasis = (row) =>
     row.evidence.map(({ value, url, quote, digest }) => [value, url, quote, digest]),
     row.sources.map(({ url, status }) => [url, status]),
   ]);
+
+const documentUrl = (url) => /\.(?:pdf|jpe?g|png|webp|svg|gpx|kml)(?:$|[?#])/i.test(url);
+
+function reviewEvidence(row) {
+  return row.evidence.flatMap(({ url, value, digest, quote }) => {
+    const asset = typeof value?.url === "string" ? value.url : url;
+    const fileDigest = value?.digest ?? (documentUrl(asset) ? digest : undefined);
+    const version = typeof fileDigest === "string" ? fileDigest : undefined;
+    if (
+      !["same", "change", "conflict", "unverified"].includes(row.status) ||
+      (row.status === "unverified" && !version)
+    ) return [];
+    return [{ value, version, asset, ...(value == null && row.status === "conflict" && { quote }) }];
+  });
+}
+
+export function newReviewEvidence(store, row, decision) {
+  if (!decision || decision.basis === observationBasis(row)) return "";
+  const current = reviewEvidence(row);
+  if (!current.length) return "";
+  // Older decisions only stored the original fingerprint. Recover their evidence from the journal.
+  const baseline = decision.reviewEvidence ?? store.history(row.key)
+    .find(({ at, row: old }) => at && observationBasis(old) === decision.basis)?.row;
+  const previous = Array.isArray(baseline) ? baseline : baseline ? reviewEvidence(baseline) : null;
+  if (!previous) return "";
+  const replacement = current.find(({ asset, version }) => version && previous.some(
+    (old) => old.asset === asset && old.version && old.version !== version,
+  ));
+  if (replacement) {
+    return /\.pdf(?:$|[?#])/i.test(replacement.asset) ? "官方 PDF 有新版本" : "官方附件有新版本";
+  }
+  if (!current.some((entry) => !previous.some((old) =>
+    entry.quote === old.quote && entry.version === old.version &&
+    sameValue(entry.value, old.value),
+  ))) return "";
+  if (row.status === "conflict" || current.some(({ value }) => value != null && !sameValue(value, row.previous))) {
+    return "新證據與現值有衝突";
+  }
+  return "有新官方證據";
+}

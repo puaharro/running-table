@@ -1,6 +1,6 @@
 import { language } from "@/lib/english-races";
 import { englishRaceTerm } from "@/lib/race-terms.en";
-import type { RunnerCopySection } from "@/lib/runner-copy";
+import type { RunnerCopySection, ScoredRunnerCopy } from "@/lib/runner-copy";
 
 export function RunnerAccountEdition({
   year,
@@ -69,55 +69,96 @@ function AccountParagraph({ text, english }: { text: string; english: boolean })
 export function RunnerAccountTopics({
   sections,
   english,
+  assessment,
+  anchor,
 }: {
   sections: RunnerCopySection[];
   english: boolean;
+  assessment?: ScoredRunnerCopy["assessment"];
+  anchor?: string;
 }) {
   const t = language(english);
   const urls = [...new Set(sections.flatMap((s) => s.urls))];
   return (
     <>
-      {sections.map((s) => (
-        <details key={s.topic} className="experience-topic">
-          <summary>
-            <strong>{englishRaceTerm(s.topic, english)}</strong>
-            <span className="experience-topic-excerpt" lang={english ? "zh-HK" : undefined}>
-              {s.body.match(/^.*?[。！？]/)?.[0] ?? s.body}
-            </span>
-            {s.body.includes("未知") && !s.body.startsWith("未知") && (
-              <small>{t("部分未知", "Partly unverified")}</small>
-            )}
-          </summary>
-          <div className="experience-topic-content">
-            <p>
-              <AccountParagraph text={s.body} english={english} />
-            </p>
-            <p>
-              <strong>{t("觀察限制：", "Observation limits: ")}</strong>
-              <AccountParagraph text={s.limitations} english={english} />
-            </p>
-            <p className="experience-sources">
-              <strong>{t("來源：", "Sources: ")}</strong>
-              {s.urls.length
-                ? s.urls.map((url, i) => {
-                    const sourceLabel = s.sourceLabels?.[i] ?? `來源${urls.indexOf(url) + 1}`;
-                    return (
-                      <span key={s.sourceLabels?.[i] ?? url}>
+      {sections.map((s, index) => {
+        const item = assessment?.items[index];
+        return (
+          <details
+            key={s.topic}
+            className="experience-topic"
+            id={anchor && `${anchor}-topic-${index}`}
+          >
+            <summary>
+              <strong>{englishRaceTerm(s.topic, english)}</strong>
+              {item ? (
+                <span> · {item.score === null ? t("未評", "Unrated") : `${item.score} / 5`}</span>
+              ) : (
+                <>
+                  <span className="experience-topic-excerpt" lang={english ? "zh-HK" : undefined}>
+                    {s.body.match(/^.*?[。！？]/)?.[0] ?? s.body}
+                  </span>
+                  {s.body.includes("未知") && !s.body.startsWith("未知") && (
+                    <small>{t("部分未知", "Partly unverified")}</small>
+                  )}
+                </>
+              )}
+            </summary>
+            <div className="experience-topic-content">
+              <p>
+                <AccountParagraph text={s.body} english={english} />
+              </p>
+              <p>
+                <strong>{t("觀察限制：", "Observation limits: ")}</strong>
+                <AccountParagraph text={s.limitations} english={english} />
+              </p>
+              <p className="experience-sources">
+                <strong>{t("來源：", "Sources: ")}</strong>
+                {s.urls.length
+                  ? s.urls.map((url, i) => {
+                      const sourceLabel = s.sourceLabels?.[i] ?? `來源${urls.indexOf(url) + 1}`;
+                      return (
+                        <span key={s.sourceLabels?.[i] ?? url}>
+                          {i > 0 && " · "}
+                          <a href={url} target="_blank" rel="noopener noreferrer">
+                            {english ? sourceLabel.replace(/^來源/, "Source ") : sourceLabel} ↗
+                          </a>
+                        </span>
+                      );
+                    })
+                  : t(
+                      s.missingSources?.replace(/^來源：/, "") ?? "未知／原始公開連結未提供",
+                      "Unknown. No public link was provided.",
+                    )}
+              </p>
+            </div>
+            {item && (
+              <div className="experience-topic-content" data-score-details>
+                <p>
+                  <strong>{t("評分理由：", "Scoring rationale: ")}</strong>
+                  {item.reason}
+                </p>
+                <p>
+                  <strong>{t("評分觀察限制：", "Scoring limits: ")}</strong>
+                  {item.limitations}
+                </p>
+                {!!item.urls.length && (
+                  <p className="experience-sources">
+                    {item.urls.map((url, i) => (
+                      <span key={url}>
                         {i > 0 && " · "}
-                        <a href={url} target="_blank" rel="noopener noreferrer">
-                          {english ? sourceLabel.replace(/^來源/, "Source ") : sourceLabel} ↗
+                        <a href={url} rel="noopener noreferrer" target="_blank">
+                          {t("評分來源", "Score source")} {i + 1} ↗
                         </a>
                       </span>
-                    );
-                  })
-                : t(
-                    s.missingSources?.replace(/^來源：/, "") ?? "未知／原始公開連結未提供",
-                    "Unknown. No public link was provided.",
-                  )}
-            </p>
-          </div>
-        </details>
-      ))}
+                    ))}
+                  </p>
+                )}
+              </div>
+            )}
+          </details>
+        );
+      })}
     </>
   );
 }

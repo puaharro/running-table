@@ -42,7 +42,7 @@ const only = (values, label) => {
   return values[0];
 };
 
-export function checkRunnerTopics(root, sections, englishTopicLabels) {
+export function checkRunnerTopics(root, sections, englishTopicLabels, scored = false) {
   const english = !!englishTopicLabels;
   const topics = elements(root, "details", hasClass("experience-topic")).filter(
     (topic) => !hasClass("experience-written-review")(topic.slice(0, topic.indexOf(">"))),
@@ -57,11 +57,13 @@ export function checkRunnerTopics(root, sections, englishTopicLabels) {
       "topic order changed",
     );
     assert.ok(
-      elements(summary, "span", hasClass("experience-topic-excerpt")).length,
-      "missing excerpt",
+      scored ? !hasClass("experience-topic-excerpt")(summary) :
+        elements(summary, "span", hasClass("experience-topic-excerpt")).length,
+      "unexpected topic excerpt",
     );
     const content = only(
-      elements(topics[i], "div", hasClass("experience-topic-content")),
+      elements(topics[i], "div", (tag) =>
+        hasClass("experience-topic-content")(tag) && !tag.includes("data-score-details")),
       "topic content",
     );
     const paragraphs = elements(content, "p").map(plain);
@@ -220,12 +222,17 @@ export function checkScoredRunnerCopy(html, ratings, { copy, anchor, urlPath }, 
     elements(root, "div", (tag) => tag.includes("data-scored-account")),
     "account",
   );
-  checkRunnerTopics(account, copy.sections, english ? englishRunnerTopics : undefined);
-  const scores = only(
-    elements(root, "div", (tag) => tag.includes("data-score-details")),
-    "scores",
-  );
-  const topics = elements(scores, "details", hasClass("experience-topic"));
+  checkRunnerTopics(account, copy.sections, english ? englishRunnerTopics : undefined, true);
+  if (copy.highlights) {
+    for (const highlight of Object.values(copy.highlights)) {
+      const index = copy.sections.findIndex(({ topic }) => topic === highlight.topic);
+      const link = only(elements(root, "a", (tag) =>
+        tag.includes(` href="#${anchor}-topic-${index}"`))
+        .filter((entry) => plain(entry) === highlight.text), "linked review highlight");
+      assert.equal(plain(link), highlight.text);
+    }
+  }
+  const topics = elements(account, "details", hasClass("experience-topic"));
   assert.equal(topics.length, 5, "missing scores");
   copy.assessment.items.forEach((item, i) => {
     const score = item.score === null ? (english ? "Unrated" : "未評") : `${item.score} / 5`;
@@ -233,10 +240,14 @@ export function checkScoredRunnerCopy(html, ratings, { copy, anchor, urlPath }, 
       plain(only(elements(topics[i], "summary"), "score summary")),
       (english ? englishRunnerTopics[i] : item.topic) + " · " + score,
     );
-    const paragraphs = elements(topics[i], "p").map(plain);
-    assert.deepEqual(paragraphs.slice(0, 2), [item.reason, item.limitations]);
+    const scoring = only(elements(topics[i], "div", (tag) => tag.includes("data-score-details")), "scoring");
+    const paragraphs = elements(scoring, "p").map(plain);
+    assert.deepEqual(paragraphs.slice(0, 2), [
+      (english ? "Scoring rationale: " : "評分理由：") + item.reason,
+      (english ? "Scoring limits: " : "評分觀察限制：") + item.limitations,
+    ]);
     assert.deepEqual(
-      [...topics[i].matchAll(/href="([^"]+)"/g)].map((match) => decode(match[1])),
+      [...scoring.matchAll(/href="([^"]+)"/g)].map((match) => decode(match[1])),
       item.urls,
     );
   });

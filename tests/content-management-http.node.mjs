@@ -7,7 +7,7 @@ import { startManualServer } from "../scripts/threads/manual-server.mjs";
 import { fieldKey } from "../scripts/race-monitoring/scan.mjs";
 import { MonitoringStore } from "../scripts/race-monitoring/store.mjs";
 
-test("race detail preserves channel scope and jumps straight to the pending field", async (t) => {
+test("race detail and Today link straight to the same scoped pending field", async (t) => {
   const race = structuredClone(raceCatalog.find(({ id }) => id === "schkm-youth-2027"));
   const firstChannel = {
     id: "fixture-general",
@@ -84,10 +84,26 @@ test("race detail preserves channel scope and jumps straight to the pending fiel
   assert.ok(!registration[1].includes("#" + key));
   const link = detail.match(/href="([^"]+#([a-f0-9]{64}))"/);
   assert.equal(link[2], key);
-  const target = await page(link[1].replaceAll("&amp;", "&"));
+  const today = await page("/race-monitoring?reason=conflict");
+  assert.match(today, /aria-current="page">今日待辦/);
+  const todayLink = today.match(/<h3><a href="([^"]+#([a-f0-9]{64}))">/);
+  assert.equal(todayLink?.[2], key);
+  assert.equal(todayLink[1], link[1]);
+  const target = await page(todayLink[1].replaceAll("&amp;", "&"));
   assert.ok(target.includes('id="' + key + '"'));
   assert.match(target, /目錄現值[\s\S]+虛構官方公告[\s\S]+補證或處理欄位/);
   assert.ok(target.includes('href="' + detailPath + '">返回本屆總覽'));
+
+  await monitor.decide({
+    key,
+    action: "recheck",
+    actor: "fixture",
+    reason: "覆查保留喺全部未結",
+    reviewAt: "2200-12-09",
+  });
+  assert.ok(!(await page("/race-monitoring")).includes("#" + key));
+  assert.ok((await page(detailPath)).includes('href="' + link[1] + '"'));
+  assert.ok((await page(link[1].replaceAll("&amp;", "&"))).includes('id="' + key + '"'));
 });
 
 test("three content areas preserve private drafts, pending versions and existing research", async (t) => {
@@ -102,8 +118,36 @@ test("three content areas preserve private drafts, pending versions and existing
     store.close();
   });
   const home = await (await fetch(url)).text();
-  assert.ok(home.includes("新賽事及狀態巡查"));
-  assert.ok((await (await fetch(url + "/races")).text()).includes(raceCatalog[0].name));
+  const menu = home.match(/<nav aria-label="內容管理">(.+?)<\/nav>/)[1];
+  assert.match(menu, /<a href="\/race-monitoring">賽事待跟進<\/a>/);
+  assert.match(menu, /<a href="\/races">賽事詳細資料<\/a>/);
+  assert.doesNotMatch(menu, /\/editorial\?step=scan/);
+  assert.match(home, /<a class="button" href="\/race-monitoring">賽事待跟進<\/a>/);
+  const queue = await (await fetch(url + "/race-monitoring")).text();
+  assert.match(queue, /<a href="\/race-monitoring" aria-current="page">賽事待跟進<\/a>/);
+  assert.match(queue, /aria-current="page">今日待辦/);
+  const secondary = queue.match(/<details><summary>其他巡查操作<\/summary>([\s\S]+?)<\/details>/)[1];
+  assert.match(secondary, /href="\/race-editor">新增私人賽事/);
+  assert.match(secondary, /href="\/materials#registration-review">報名覆核/);
+  assert.match(secondary, /href="\/editorial\?step=scan#scan-work-history">舊工作紀錄/);
+  assert.match(await (await fetch(url + "/race-editor")).text(), /<h1>新增賽事<\/h1>/);
+  assert.match(await (await fetch(url + "/materials")).text(), /id="registration-review"/);
+  const history = await (await fetch(url + "/editorial?step=scan")).text();
+  assert.match(history, /<h1>新賽事及狀態巡查<\/h1>/);
+  assert.match(history, /id="scan-work-history">工作紀錄/);
+  const races = await (await fetch(url + "/races")).text();
+  assert.match(races, /<a href="\/races" aria-current="page">賽事詳細資料<\/a>/);
+  const edition = raceCatalog[1];
+  const detailPath = "/race-detail?race=" + edition.id;
+  assert.ok(races.includes('href="' + detailPath + '"'));
+  const overview = await (await fetch(url + detailPath)).text();
+  const workPath = "/editorial?step=details&race=" + edition.id;
+  assert.ok(overview.includes('href="' + workPath.replace("&", "&amp;") + '">開啟本屆更新工作'));
+  const workForm = await (await fetch(url + workPath)).text();
+  assert.match(workForm, /<h1>賽事資料更新工作<\/h1>/);
+  assert.ok(workForm.includes('<option value="' + edition.id + '" selected'));
+  assert.match(workForm, /暫時未有工作/);
+  assert.equal((await fetch(url + "/editorial?step=details&race=missing-edition")).status, 400);
   assert.ok(!home.includes('id="import-form"'));
   const token = home.match(/name="import-token" content="([^"]+)"/)[1];
   for (const path of ["/races", "/research", "/drafts", "/compare", "/verification"]) {
@@ -125,7 +169,10 @@ test("three content areas preserve private drafts, pending versions and existing
       },
       body: JSON.stringify(body),
     });
-  for (const step of ["scan", "details", "research", "assessment", "review"]) {
+  const update = await post("/api/content/editorial/start", { step: "details", race_id: edition.id });
+  assert.equal(update.status, 200);
+  assert.equal((await update.json()).race_id, edition.id);
+  for (const step of ["details", "research", "assessment", "review"]) {
     const response = await fetch(url + "/editorial?step=" + step);
     assert.equal(response.status, 200);
     assert.ok((await response.text()).includes('aria-current="page"'));

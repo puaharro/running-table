@@ -1624,3 +1624,22 @@
   :is(#runner-copy, #runner-account-latest, #race-confirmed-experience, [id^="review-"]) {
   scroll-margin-top: 8rem;
 }
+
+
+.scored-account-editions details[id] {
+  scroll-margin-top: 8rem;
+}
+
+.scored-account-highlights {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.scored-account-highlights dt {
+  font-weight: 650;
+}
+
+.scored-account-highlights dd {
+  margin-inline-start: 0;
+}

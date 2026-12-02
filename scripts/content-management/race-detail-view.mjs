@@ -139,7 +139,7 @@ export function renderRaceDetail(content, token, race) {
       <div class="actions">${externalLink(race.sourceUrl, "官方資料")}${
         race.private
           ? `<a href="/race-editor?id=${encodeURIComponent(race.id)}">編輯私人賽事</a>`
-          : ""
+          : `<a class="button" href="/editorial?step=details&amp;race=${encodeURIComponent(race.id)}">開啟本屆更新工作</a>`
       }</div>
     </header>
     <nav class="actions race-detail-nav" aria-label="賽事詳細分區">
