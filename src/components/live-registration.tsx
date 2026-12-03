@@ -128,7 +128,7 @@ export function PublicRegistrationCountdown({
                     />
                   </dd>
                 </dl>
-                {channel.priceNote && (
+                {channel.price === null && channel.priceNote && (
                   <p className="group-note">
                     <RaceDataText value={channel.priceNote} english={english} />
                   </p>
