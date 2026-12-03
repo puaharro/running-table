@@ -270,6 +270,17 @@ export function selectRaces(races: Race[], f: Filters, now: Clock) {
     });
     return groups.length ? [{ race, groups }] : [];
   });
+  if (f.sort === "distance" || f.sort === "distance-desc") {
+    const longestFirst = f.sort === "distance-desc";
+    const distance = longestFirst ? Math.max : Math.min;
+    const sortDistance = ({ groups }: (typeof result)[number]) =>
+      distance(...groups.map((group) => group.distanceKm));
+    const direction = longestFirst ? -1 : 1;
+    return result.sort(
+      (a, b) =>
+        direction * (sortDistance(a) - sortDistance(b)) || a.race.date.localeCompare(b.race.date),
+    );
+  }
   const nearestDeadline = ({ race, groups }: (typeof result)[number]) =>
     Math.min(
       ...groups.flatMap((group) =>
@@ -314,7 +325,9 @@ export function parseFilters(params: URLSearchParams): Filters {
     view: ["upcoming", "all", "past"].includes(params.get("view") ?? "")
       ? (params.get("view") as Filters["view"])
       : "upcoming",
-    sort: ["date", "deadline", "recent"].includes(params.get("sort") ?? "")
+    sort: ["date", "deadline", "recent", "distance", "distance-desc"].includes(
+      params.get("sort") ?? "",
+    )
       ? (params.get("sort") as Filters["sort"])
       : "date",
   };

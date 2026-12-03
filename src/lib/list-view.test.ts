@@ -18,6 +18,44 @@ import { distanceOptions, regions, type Filters } from "./types";
 import { resultsEntry, resultsHref, safeResultsHref } from "./results-location";
 const now = "2026-11-07T02:00:00Z";
 
+it("sorts by the shortest or longest matching group and retains distance order in the URL", () => {
+  const [base] = races;
+  const sample = (id: string, day: string, distances: number[]) => ({
+    ...base,
+    id,
+    date: day,
+    endDate: day,
+    groups: distances.map((distanceKm) => ({
+      ...base.groups[0],
+      id: `${id}-${distanceKm}`,
+      distanceKm,
+      date: day,
+      endDate: day,
+    })),
+  });
+  const entries = [
+    sample("mixed", "2026-12-20", [10, 2]),
+    sample("short", "2026-12-10", [2, 5]),
+    sample("medium", "2026-12-01", [6]),
+  ];
+  const filters = parseFilters(new URLSearchParams("sort=distance"));
+  expect(serializeFilters(filters)).toBe("sort=distance");
+  const sortedIds = (min: string) =>
+    calendarResults(entries, { ...filters, min }, now, false).map(({ race }) => race.id);
+  expect(sortedIds("")).toEqual(["short", "mixed", "medium"]);
+  expect(sortedIds("5")).toEqual(["short", "medium", "mixed"]);
+  const descending = parseFilters(new URLSearchParams("sort=distance-desc"));
+  expect(serializeFilters(descending)).toBe("sort=distance-desc");
+  expect(calendarResults(entries, descending, now, false).map(({ race }) => race.id)).toEqual([
+    "mixed",
+    "medium",
+    "short",
+  ]);
+  expect(
+    calendarResults(entries, { ...descending, max: "6" }, now, false).map(({ race }) => race.id),
+  ).toEqual(["medium", "short", "mixed"]);
+});
+
 it("matches participant filters and distances on the same group", () => {
   const [base] = races;
   const sample = {
