@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { RunnerAccountsCatalog } from "@/components/ratings-catalog";
 import { publicRaces } from "@/data/races";
+import { scoredRunnerCopies } from "./runner-copy";
 import { raceHref } from "./site";
 
 const selected = (id: string) => publicRaces.find((race) => race.id === id)!;
@@ -17,9 +18,13 @@ it("shows one card per race with the latest link visible and past links collapse
   const [published, empty] = html.split('<details class="ratings-coverage"');
   const cards = published.split('<li class="ratings-account-card">').slice(1);
   expect(cards).toHaveLength(3);
+  const [latestSchkmCopy] = scoredRunnerCopies(schkm);
+  const latestSchkmAnchor = latestSchkmCopy
+    ? `scored-${latestSchkmCopy.groupId}-${latestSchkmCopy.year}`
+    : "review-schkm-marathon-2026-participant-notes";
   for (const [race, latest] of [
     [hzmb, "runner-copy"],
-    [schkm, "review-schkm-marathon-2026-participant-notes"],
+    [schkm, latestSchkmAnchor],
   ] as const) {
     const pastHref = raceHref(race) + "#race-confirmed-experience";
     const latestHref = raceHref(race) + "#" + latest;

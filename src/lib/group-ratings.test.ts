@@ -11,6 +11,7 @@ import { assertEditorialReviews, reviewsForGroup, type EditorialReview } from ".
 import { ratingDimensions, ratingPolicy, reviewTargets } from "./rating-policy";
 import { defaultFilters, selectRaces } from "./races";
 import { confirmedRaceExperience } from "./confirmed-race-experience";
+import { scoredRunnerCopies } from "./runner-copy";
 
 const bridge = races.find((r) => r.id === "hzmb-half-marathon-2026")!;
 const main = races.find((r) => r.id === "standard-chartered-hk-marathon-2027")!;
@@ -325,8 +326,12 @@ describe("race detail as the main review reading location", () => {
       const target = reviewTargets.find((t) => t.id === review.targetId)!;
       const race = races.find((r) => r.id === target.raceId)!;
       const confirmed = confirmedRaceExperience(race.id);
-      const anchor =
-        confirmed?.year === review.editionYear
+      const scored = scoredRunnerCopies(race).find(
+        (copy) => copy.year === review.editionYear && copy.groupId === target.groupId,
+      );
+      const anchor = scored
+        ? `scored-${scored.groupId}-${scored.year}`
+        : confirmed?.year === review.editionYear
           ? "race-confirmed-experience"
           : "review-" + review.id;
       expect(html).toContain(raceHref(race) + "#" + anchor);

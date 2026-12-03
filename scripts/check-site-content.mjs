@@ -134,7 +134,7 @@ export async function run(args) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   run(process.argv.slice(2)).catch((error) => {
-    console.error(error.message);
+    console.error(`FAIL ${error.message.split("\n")[0]}`);
     process.exitCode = 1;
   });
 }
