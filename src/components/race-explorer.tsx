@@ -412,6 +412,10 @@ export function RaceExplorer({
                     onChange={(e) => changeSort(e.target.value as Filters["sort"])}
                   >
                     <option value="date">{t("按比賽日期", "Race date")}</option>
+                    <option value="distance">{t("按距離（短至長）", "Distance (shortest first)")}</option>
+                    <option value="distance-desc">
+                      {t("按距離（長至短）", "Distance (longest first)")}
+                    </option>
                     <option value="deadline">{t("按報名截止", "Entry deadline")}</option>
                     <option value="recent">{t("按最近更新", "Recently updated")}</option>
                   </select>

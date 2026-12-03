@@ -60,7 +60,7 @@ type RaceResultsListProps = {
   pagination: ReturnType<typeof paginateResults<RaceResult>>;
   resultsPanel: RefObject<HTMLDivElement | null>;
   relaxOption?: { label: string; onClick: () => void };
-  onSort: (sort: "date" | "deadline") => void;
+  onSort: (sort: Filters["sort"]) => void;
   onFilterDistance: (distance: string) => void;
   onOpenRace: (raceId: string) => void;
   onRemoveFavorite?: (race: Race, keyboard: boolean) => void;
@@ -94,6 +94,8 @@ export function RaceResultsList({
 }: RaceResultsListProps) {
   const t = language(english);
   const deadlineLabel = t("報名截止日期", "Entry deadline");
+  const distanceAscending = filters.sort === "distance";
+  const distanceSorted = distanceAscending || filters.sort === "distance-desc";
   const today = hongKongToday(clockTime(now));
   const dateLabel = (day: string) => (english ? englishDate(day) : day.replaceAll("-", "/"));
   const visibleResults = pagination.items;
@@ -115,7 +117,7 @@ export function RaceResultsList({
               role="group"
               aria-label={t("賽事列表欄位", "Race list columns")}
             >
-              <span>{t("賽事／行政區", "Race / District")}</span>
+              <span>{t("賽事／地點", "Race / Location")}</span>
               <button
                 type="button"
                 aria-pressed={filters.sort === "date"}
@@ -127,7 +129,26 @@ export function RaceResultsList({
                   <span className="calendar-sort-cue" aria-hidden="true" />
                 )}
               </button>
-              <span>{t("距離", "Distance")}</span>
+              <button
+                type="button"
+                aria-pressed={distanceSorted}
+                onClick={() => onSort(distanceAscending ? "distance-desc" : "distance")}
+              >
+                {t("距離", "Distance")}{" "}
+                {distanceSorted && (
+                  <>
+                    <span aria-hidden="true">{distanceAscending ? "↑" : "↓"}</span>
+                    <span className="sr-only">
+                      {distanceAscending
+                        ? t("（短至長）", " (shortest first)")
+                        : t("（長至短）", " (longest first)")}
+                    </span>
+                  </>
+                )}
+                {showSortCue && distanceSorted && (
+                  <span className="calendar-sort-cue" aria-hidden="true" />
+                )}
+              </button>
               <span>{t("報名概況", "Registration")}</span>
               <button
                 type="button"
@@ -164,7 +185,7 @@ export function RaceResultsList({
               ...new Set(
                 race.groups
                   .map((group) => group.distanceKm)
-                  .sort((longer, shorter) => shorter - longer)
+                  .sort((a, b) => (distanceAscending ? a - b : b - a))
                   .map(distanceLabel),
               ),
             ];

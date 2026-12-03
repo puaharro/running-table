@@ -136,5 +136,5 @@ export interface Filters {
   statuses: RegistrationStatus[];
   channels: ChannelType[];
   view: "upcoming" | "all" | "past";
-  sort: "date" | "deadline" | "recent";
+  sort: "date" | "deadline" | "recent" | "distance" | "distance-desc";
 }
