@@ -1,6 +1,26 @@
 import { englishDate } from "./english-races";
 
 const terms: Readonly<Record<string, string>> = {
+  "大會列明 12 月 1 日 23:59（香港時間）截止報名。":
+    "The organiser lists 1 December at 23:59 HKT as the registration deadline.",
+  "報名已額滿。青年及先進 6–8 組報名費為田總註冊運動員 HK$150、非註冊運動員 HK$200；其餘組別分別為 HK$300 及 HK$350。":
+    "Registration is full. For Junior and Masters 6–8, entry fees were HK$150 for HKAAA-registered athletes and HK$200 for unregistered athletes. For all other categories, the respective fees were HK$300 and HK$350.",
+  "大圍圍方 3 樓 312 號 ASICS 店。12 月 9–11 日 12:30–20:30，12 日 11:30–17:00。":
+    "ASICS, Shop 312, Level 3, The Wai, Tai Wai. 9–11 December, 12:30–20:30. 12 December, 11:30–17:00.",
+  "07:15 停止收件，10:30 關閉，請於關閉前取回。":
+    "Drop off bags by 07:15 and collect them before the service closes at 10:30.",
+  "12 月 4–6 日 12:00–20:00，旺角登打士街 56 號家樂坊 10 樓 1006–1013 室 CAM2。":
+    "4–6 December, 12:00–20:00, at CAM2, Units 1006–1013, Level 10, Gala Place, 56 Dundas Street, Mong Kok.",
+  "賽日 06:15–10:00，適用於跑步組別，請於 10:00 前取回。":
+    "For running categories, bag drop is open 06:15–10:00 on race day. Collect bags before 10:00.",
+  "補登三個個人組的額滿即止報名條件。":
+    "Added the capacity-based registration cutoff for all three individual categories.",
+  "補登官方路線、沿途設施、報名費及選手包和寄存安排。":
+    "Added the official course, course facilities, entry fees, race pack collection and bag drop details.",
+  "確認四個跑步組已截止，補登選手包領取及寄存安排。":
+    "Confirmed that entries closed for the four running categories and added race pack collection and bag drop details.",
+  田總跑手指南: "HKAAA runner’s guide",
+  大會行李寄存安排: "Official bag drop details",
   "大會 12 月 1 日公告確認本組已額滿。": "The organiser’s 1 December notice confirms this category is full.",
   "全馬及半馬由北潭涌郊野公園閘口內起步，終點設於萬宜水庫路線的 Y 形路口。":
     "The marathon and half marathon start inside the Pak Tam Chung country park barrier and finish at the Y-junction on the High Island Reservoir route.",
