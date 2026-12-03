@@ -1,1 +1,242 @@
-[]
+[
+  {
+    "hash": "37914bdb0d88f2a84e9d794f16b8504e533fe90ff819d11b351b57238bed25bc",
+    "record": {
+      "group_id": "schkm-2027-half",
+      "manifest": {
+        "source_website_id": "website-2f815887-626f-43e7-8230-de1202525050",
+        "source_revision": 2,
+        "source_content_hash": "9bce2e6aa7dfe26605834790b7cb0e8769914d4023e9bfc6073294e25b7728e7",
+        "public_content_hash": "ae18000e5bbfc6d673cbca3a9daac89bc20ef83f8125eb633414698758b2eb94"
+      },
+      "public_copy": {
+        "race_id": "standard-chartered-hk-marathon-2027",
+        "year": 2025,
+        "title": "渣打香港馬拉松 2025 · 半馬跑手分享",
+        "sections": [
+          {
+            "topic": "賽道",
+            "body": "一位自述跑半馬的跑手指，早段人多影響按自己的節奏跑。大會半馬路線圖亦顯示，路線由尖沙咀出發，經西隧過海，到維園終點。",
+            "limitations": "起跑批次、前後位置、擠塞持續時間和其他段落未明。官方圖只核對路線；原帖本輪未能重讀，沿用已刊登摘錄。",
+            "urls": [
+              "https://www.threads.com/@_9walker_/post/DF2UaD3SUK1",
+              "https://resources.hkmarathon.com/uploads/2018/07/SCHKM2025_Runners-Guide_Half-Marathon_20250206_FINAL_compressed-1.pdf",
+              "https://www.threads.com/@_9walker_/post/DF2lFqQy-0j"
+            ]
+          },
+          {
+            "topic": "補給",
+            "body": "同一跑手希望水杯少裝一點，反映取水時對杯量的偏好。",
+            "limitations": "同一人同一帖，與賽道觀察不作兩個獨立樣本；未有缺水、斷供、食物或其他時段的證據。",
+            "urls": [
+              "https://www.threads.com/@_9walker_/post/DF2UaD3SUK1",
+              "https://www.threads.com/@_9walker_/post/DF2lFqQy-0j"
+            ]
+          },
+          {
+            "topic": "寄存",
+            "body": "當屆半馬指南列明，如使用寄存服務，須在起跑前 25 分鐘完成寄存。現有材料未有可採用的同屆半馬寄存經驗。",
+            "limitations": "未有同屆半馬實際等候或取回行李時間。",
+            "urls": [
+              "https://resources.hkmarathon.com/uploads/2018/07/SCHKM2025_Runners-Guide_Half-Marathon_20250206_FINAL_compressed-1.pdf"
+            ]
+          },
+          {
+            "topic": "交通",
+            "body": "現有材料未見可核實的當屆半馬跑手交通經驗。",
+            "limitations": "已知起終點位置不足以判斷交通表現；未將全馬或其他屆次的離場情況套用。",
+            "urls": []
+          },
+          {
+            "topic": "大會安排",
+            "body": "一位當屆半馬跑手提到在啟德領取選手包時，場地設施比預期好。",
+            "limitations": "只涵蓋一位跑手對領包場地的觀感。沒有輪候、動線、工作人員協助或其他時段的記錄。",
+            "urls": [
+              "https://www.hk01.com/%E7%A4%BE%E6%9C%83%E6%96%B0%E8%81%9E/1101455/%E6%B8%A3%E6%89%93%E9%A6%AC%E6%8B%89%E6%9D%BE-%E6%9C%80%E4%BD%8E11-8%E5%BA%A6-%E8%B7%91%E6%89%8B%E8%AE%9A%E5%A4%A9%E6%B0%A3%E5%A5%BD%E5%88%A9%E7%99%BC%E6%8F%AE-%E6%9C%9F%E5%BE%85%E6%9C%AA%E4%BE%86%E8%B7%91%E5%95%9F%E5%BE%B7"
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "group": "半馬",
+        "revision": 1,
+        "items": [
+          {
+            "topic": "賽道",
+            "score": null,
+            "reason": "一則有組別依據的人流觀察足以提醒跑手，整體賽道體驗仍未評。",
+            "limitations": "起跑批次、前後位置、擠塞持續時間和其他段落未明。官方圖只核對路線；原帖本輪未能重讀，沿用已刊登摘錄。",
+            "urls": [
+              "https://www.threads.com/@_9walker_/post/DF2UaD3SUK1"
+            ]
+          },
+          {
+            "topic": "補給",
+            "score": null,
+            "reason": "杯量偏好不足以評估水站供應、站距或動線。",
+            "limitations": "同一人同一帖，與賽道觀察不作兩個獨立樣本；未有缺水、斷供、食物或其他時段的證據。",
+            "urls": [
+              "https://www.threads.com/@_9walker_/post/DF2UaD3SUK1"
+            ]
+          },
+          {
+            "topic": "寄存",
+            "score": null,
+            "reason": "官方流程不足以判斷現場排隊、存取或指示體驗。",
+            "limitations": "未有同屆半馬實際等候或取回行李時間。",
+            "urls": [
+              "https://resources.hkmarathon.com/uploads/2018/07/SCHKM2025_Runners-Guide_Half-Marathon_20250206_FINAL_compressed-1.pdf"
+            ]
+          },
+          {
+            "topic": "交通",
+            "score": null,
+            "reason": "沒有可用的到場、離場或接駁體驗，未評。",
+            "limitations": "已知起終點位置不足以判斷交通表現；未將全馬或其他屆次的離場情況套用。",
+            "urls": []
+          },
+          {
+            "topic": "大會安排",
+            "score": null,
+            "reason": "有場地特色的直接觀察，仍不足以評估整體領包流程或賽日執行。",
+            "limitations": "只涵蓋一位跑手對領包場地的觀感。沒有輪候、動線、工作人員協助或其他時段的記錄。",
+            "urls": [
+              "https://www.hk01.com/%E7%A4%BE%E6%9C%83%E6%96%B0%E8%81%9E/1101455/%E6%B8%A3%E6%89%93%E9%A6%AC%E6%8B%89%E6%9D%BE-%E6%9C%80%E4%BD%8E11-8%E5%BA%A6-%E8%B7%91%E6%89%8B%E8%AE%9A%E5%A4%A9%E6%B0%A3%E5%A5%BD%E5%88%A9%E7%99%BC%E6%8F%AE-%E6%9C%9F%E5%BE%85%E6%9C%AA%E4%BE%86%E8%B7%91%E5%95%9F%E5%BE%B7"
+            ]
+          }
+        ]
+      },
+      "highlights": {
+        "strength": {
+          "topic": "大會安排",
+          "text": "一位當屆半馬跑手覺得啟德領取選手包嘅場地設施比預期好。"
+        },
+        "limitation": {
+          "topic": "賽道",
+          "text": "一位自述跑半馬嘅跑手指起步後早段人多，影響按自己節奏跑。"
+        }
+      }
+    }
+  },
+  {
+    "hash": "94594473e1b5329bc190e151e3544c3d4f88ad7275ba000833cf58057ae40b64",
+    "record": {
+      "group_id": "schkm-2027-marathon",
+      "manifest": {
+        "source_website_id": "website-83126aa4-8f95-47c9-850f-de1202626060",
+        "source_revision": 2,
+        "source_content_hash": "1595e0a82942b629ecaea7c2f6f82dab3e80b97539150852b787e8c9919ddc3a",
+        "public_content_hash": "57fbd366da5496b6091458c52f815e591b1c35bb0c27709f0daac7382daee840"
+      },
+      "public_copy": {
+        "race_id": "standard-chartered-hk-marathon-2027",
+        "year": 2026,
+        "title": "渣打香港馬拉松 2026 · 全馬跑手分享",
+        "sections": [
+          {
+            "topic": "賽道",
+            "body": "一位全馬挑戰組前段跑手提早上線，自述鳴槍後約 30 秒過起點，起步順暢。汲水門橋景觀同維園衝線最深刻。西隧上斜吃力，宜按能力分配體力。",
+            "limitations": "一位跑手的參賽回憶。所處位置的起步情況不能代表其他批次；未有坡度量測，也未有全程超車或指示的資料。",
+            "urls": [
+              "https://nxtgo-running-table-20261025.pauharro.chatgpt.site/races/2027/standard-chartered-hk-marathon-2027/#review-schkm-marathon-2026-participant-notes-evidence-participant-interview",
+              "https://www.news.gov.hk/eng/2026/01/20260112/20260112_112234_680.html"
+            ]
+          },
+          {
+            "topic": "補給",
+            "body": "受訪跑手經過的水站有足夠水及運動飲品，取用順暢，站距配合其節奏。他只吃自備能量膠，沒有取用大會食物。",
+            "limitations": "只涵蓋一位前段跑手到站時的飲品體驗。大會食物、特殊飲食及中後段供應未評。",
+            "urls": [
+              "https://nxtgo-running-table-20261025.pauharro.chatgpt.site/races/2027/standard-chartered-hk-marathon-2027/#review-schkm-marathon-2026-participant-notes-evidence-participant-interview"
+            ]
+          },
+          {
+            "topic": "寄存",
+            "body": "受訪跑手按指示到指定貨車寄存，有工作人員協助。完賽後取回行李時沒有排隊。",
+            "limitations": "只涵蓋受訪者所用車輛及取回時段，未有其他批次或全場等候時間。",
+            "urls": [
+              "https://nxtgo-running-table-20261025.pauharro.chatgpt.site/races/2027/standard-chartered-hk-marathon-2027/#review-schkm-marathon-2026-participant-notes-evidence-participant-interview"
+            ]
+          },
+          {
+            "topic": "交通",
+            "body": "受訪跑手指由維園步行往港鐵站途中人多擠塞，可為離場步行預留時間。",
+            "limitations": "未記錄擠塞持續時間及成因，也未有抵達起點、列車等候或接駁服務的體驗。",
+            "urls": [
+              "https://nxtgo-running-table-20261025.pauharro.chatgpt.site/races/2027/standard-chartered-hk-marathon-2027/#review-schkm-marathon-2026-participant-notes-evidence-participant-interview"
+            ]
+          },
+          {
+            "topic": "大會安排",
+            "body": "受訪跑手在啟德領取跑手包、進入挑戰組起跑區時都覺得順暢，入口有檢查號碼布。起點廁所約排 10–15 分鐘。",
+            "limitations": "只反映受訪跑手的領物及入場所見，未有其他時段、批次或未使用服務的資料。",
+            "urls": [
+              "https://nxtgo-running-table-20261025.pauharro.chatgpt.site/races/2027/standard-chartered-hk-marathon-2027/#review-schkm-marathon-2026-participant-notes-evidence-participant-interview"
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "group": "全馬",
+        "revision": 1,
+        "items": [
+          {
+            "topic": "賽道",
+            "score": 4,
+            "reason": "沿用原三項評論的賽道建議分，基於所處位置的起步體驗、橋上景觀及衝線感受。",
+            "limitations": "一位跑手的參賽回憶。所處位置的起步情況不能代表其他批次；未有坡度量測，也未有全程超車或指示的資料。",
+            "urls": [
+              "https://nxtgo-running-table-20261025.pauharro.chatgpt.site/races/2027/standard-chartered-hk-marathon-2027/#review-schkm-marathon-2026-participant-notes-evidence-participant-interview"
+            ]
+          },
+          {
+            "topic": "補給",
+            "score": 4,
+            "reason": "沿用原評論針對受訪時段飲品供應、取用及站距的建議分。",
+            "limitations": "只涵蓋一位前段跑手到站時的飲品體驗。大會食物、特殊飲食及中後段供應未評。",
+            "urls": [
+              "https://nxtgo-running-table-20261025.pauharro.chatgpt.site/races/2027/standard-chartered-hk-marathon-2027/#review-schkm-marathon-2026-participant-notes-evidence-participant-interview"
+            ]
+          },
+          {
+            "topic": "寄存",
+            "score": 4,
+            "reason": "把原訪談中具體的寄存和取回流程拆成獨立主題；指示、協助和取回三方面均有正面觀察，建議四星。",
+            "limitations": "只涵蓋受訪者所用車輛及取回時段，未有其他批次或全場等候時間。",
+            "urls": [
+              "https://nxtgo-running-table-20261025.pauharro.chatgpt.site/races/2027/standard-chartered-hk-marathon-2027/#review-schkm-marathon-2026-participant-notes-evidence-participant-interview"
+            ]
+          },
+          {
+            "topic": "交通",
+            "score": null,
+            "reason": "只有一次離場步行觀察，未有資料評估整體交通安排。",
+            "limitations": "未記錄擠塞持續時間及成因，也未有抵達起點、列車等候或接駁服務的體驗。",
+            "urls": [
+              "https://nxtgo-running-table-20261025.pauharro.chatgpt.site/races/2027/standard-chartered-hk-marathon-2027/#review-schkm-marathon-2026-participant-notes-evidence-participant-interview"
+            ]
+          },
+          {
+            "topic": "大會安排",
+            "score": 4,
+            "reason": "領物及入場流程有具體正面觀察，亦有廁所等候的留意點；就受訪者所經流程建議四星。",
+            "limitations": "只反映受訪跑手的領物及入場所見，未有其他時段、批次或未使用服務的資料。",
+            "urls": [
+              "https://nxtgo-running-table-20261025.pauharro.chatgpt.site/races/2027/standard-chartered-hk-marathon-2027/#review-schkm-marathon-2026-participant-notes-evidence-participant-interview"
+            ]
+          }
+        ]
+      },
+      "highlights": {
+        "strength": {
+          "topic": "賽道",
+          "text": "汲水門橋景觀同維園衝線，係受訪全馬跑手印象最深嘅賽道特色。"
+        },
+        "limitation": {
+          "topic": "交通",
+          "text": "受訪跑手完賽後由維園步行往港鐵站遇到人潮擠塞，離場可預留時間。"
+        }
+      }
+    }
+  }
+]

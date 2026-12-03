@@ -7,7 +7,10 @@ import { spawnSync } from "node:child_process";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RaceConfirmedExperience } from "../src/components/confirmed-race-experience.tsx";
+import { RaceRunnerCopy } from "../src/components/race-runner-copy.tsx";
+import { RunnerAccountTopics } from "../src/components/runner-account-topics.tsx";
 import { checkContent, contentTargets } from "../scripts/site-qa/content.mjs";
+import { runtimeTargets } from "../scripts/site-qa/runtime-targets.mjs";
 import { options } from "../scripts/check-site-content.mjs";
 
 const targets = contentTargets();
@@ -18,6 +21,40 @@ const render = (record) =>
       currentYear: record.raceId.match(/\d{4}$/)[0],
     }),
   );
+
+it("renders verified topic scores as accessible stars and keeps missing scores unrated", () => {
+  const sections = ["賽道", "補給"].map((topic) => ({
+    topic,
+    body: "測試正文。",
+    limitations: "測試範圍。",
+    urls: [],
+  }));
+  const assessment = {
+    group: "測試組別",
+    revision: 1,
+    items: sections.map(({ topic }, index) => ({
+      topic,
+      score: index === 0 ? 4 : null,
+      reason: "測試理由。",
+      limitations: "測試範圍。",
+      urls: [],
+    })),
+  };
+  for (const [english, label, unrated] of [
+    [false, "4 星，滿分 5 星", "未評"],
+    [true, "4 out of 5 stars", "Unrated"],
+  ]) {
+    const html = renderToStaticMarkup(
+      createElement(RunnerAccountTopics, { sections, assessment, english }),
+    );
+    const [scored, unscored] = html.match(/<summary>.*?<\/summary>/g);
+    expect(scored).toContain(`role="img" aria-label="${label}">★★★★☆</span>`);
+    expect(scored).not.toContain("4 / 5");
+    expect(unscored).toContain(unrated);
+    expect(unscored).not.toMatch(/[★☆]/);
+  }
+});
+
 describe("confirmed content regression check", () => {
   for (const { record } of targets) {
     it(`accepts current rendered ${record.raceId}`, () => {
@@ -95,20 +132,24 @@ describe("confirmed content regression check", () => {
 it("CLI returns nonzero for missing full text without printing the paragraph", () => {
   const dir = mkdtempSync(join(tmpdir(), "nxtgo-content-qa-"));
   try {
-    for (const target of targets) {
-      const destination = join(dir, target.path);
+    const target = runtimeTargets().find(({ raceId }) => raceId === "rmac-gold-coast-15k-2026");
+    const { raceId, year, groupId, copy, urlPath } = target;
+    const page = (english) =>
+      renderToStaticMarkup(createElement(RaceRunnerCopy, { copy, year: String(year), groupId, english }));
+    for (const prefix of ["", "en"]) {
+      const destination = join(dir, prefix, urlPath.slice(1), "index.html");
       mkdirSync(dirname(destination), { recursive: true });
-      writeFileSync(destination, render(target.record));
+      writeFileSync(destination, page(Boolean(prefix)));
     }
     const cli = fileURLToPath(new URL("../scripts/check-site-content.mjs", import.meta.url));
     const invoke = () =>
-      spawnSync(process.execPath, [cli, "--directory", dir], { encoding: "utf8" });
+      spawnSync(process.execPath, [cli, "--directory", dir, "--race", raceId, "--year", String(year),
+        "--group", groupId, "--revision", String(copy.revision)], { encoding: "utf8" });
     expect(invoke().status).toBe(0);
-    const target = targets[0];
     writeFileSync(
-      join(dir, target.path),
-      render(target.record).replaceAll(
-        target.record.sections[0].body.split("。")[0],
+      join(dir, urlPath.slice(1), "index.html"),
+      page(false).replaceAll(
+        copy.sections[0].body.split("。")[0],
         "PRIVATE_TEST_SENTINEL",
       ),
     );
@@ -116,7 +157,7 @@ it("CLI returns nonzero for missing full text without printing the paragraph", (
     expect(failed.status).toBe(1);
     expect(failed.stderr).toContain("FAIL");
     expect(failed.stderr).not.toContain("PRIVATE_TEST_SENTINEL");
-    expect(failed.stderr).not.toContain(target.record.sections[0].body);
+    expect(failed.stderr).not.toContain(copy.sections[0].body);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

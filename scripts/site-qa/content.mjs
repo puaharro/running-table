@@ -235,11 +235,20 @@ export function checkScoredRunnerCopy(html, ratings, { copy, anchor, urlPath }, 
   const topics = elements(account, "details", hasClass("experience-topic"));
   assert.equal(topics.length, 5, "missing scores");
   copy.assessment.items.forEach((item, i) => {
-    const score = item.score === null ? (english ? "Unrated" : "未評") : `${item.score} / 5`;
-    assert.equal(
-      plain(only(elements(topics[i], "summary"), "score summary")),
-      (english ? englishRunnerTopics[i] : item.topic) + " · " + score,
-    );
+    const summary = only(elements(topics[i], "summary"), "score summary");
+    const topic = english ? englishRunnerTopics[i] : item.topic;
+    const stars = elements(summary, "span", hasClass("experience-topic-stars"));
+    if (item.score === null) {
+      assert.equal(stars.length, 0);
+      assert.equal(plain(summary), topic + (english ? "Unrated" : "未評"));
+    } else {
+      const rating = only(stars, "star rating");
+      const label = english ? `${item.score} out of 5 stars` : `${item.score} 星，滿分 5 星`;
+      assert.ok(rating.includes(' role="img"') && rating.includes(` aria-label="${label}"`));
+      const score = "★".repeat(item.score) + "☆".repeat(5 - item.score);
+      assert.equal(plain(rating), score);
+      assert.equal(plain(summary), topic + score);
+    }
     const scoring = only(elements(topics[i], "div", (tag) => tag.includes("data-score-details")), "scoring");
     const paragraphs = elements(scoring, "p").map(plain);
     assert.deepEqual(paragraphs.slice(0, 2), [

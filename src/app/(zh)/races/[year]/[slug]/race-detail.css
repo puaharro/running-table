@@ -1516,6 +1516,10 @@
   font-size: 15px;
   overflow-wrap: anywhere;
 }
+.experience-topic-stars {
+  white-space: nowrap;
+  letter-spacing: 0.08em;
+}
 .experience-topic-excerpt {
   display: -webkit-box;
   -webkit-line-clamp: 2;
