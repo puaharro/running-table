@@ -9,8 +9,11 @@ export function ScoredAccountLinks() {
       const target = document.getElementById(id);
       if (!target) return;
       const archive = target.closest<HTMLDetailsElement>("details[data-archived-accounts]");
-      if (archive && /^(review-|race-confirmed-experience$|runner-copy$)/.test(id)) {
-        archive.open = true;
+      if (archive) {
+        for (let ancestor: HTMLElement | null = target; ancestor; ancestor = ancestor.parentElement) {
+          if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
+          if (ancestor === archive) break;
+        }
         const section =
           target.closest<HTMLElement>("#race-confirmed-experience, #runner-copy") ?? target;
         if (focus) section.focus({ preventScroll: true });

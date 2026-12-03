@@ -2,7 +2,6 @@ import { RaceDataText } from "@/components/race-data-text";
 import { language, localPath } from "@/lib/english-races";
 import "./race-detail.css";
 import { raceExperience, RaceExperienceSections } from "@/components/race-experience";
-import { GroupRatings } from "@/components/group-ratings";
 import { RaceRecommendation } from "@/components/race-recommendation";
 import { RaceSaveActions } from "@/components/race-save";
 import { notFound } from "next/navigation";
@@ -127,20 +126,6 @@ export default async function RacePage({ params, english = false }: Props & { en
             <h2>{t("跑手分享", "Runner accounts")}</h2>
           )}
           <RaceExperienceSections race={race} english={english} experience={experience} />
-          {race.groups.map((group) => {
-            const isConfirmedGroup = confirmed?.groupId === group.id;
-            return (
-              <GroupRatings
-                key={group.id}
-                english={english}
-                race={race}
-                group={group}
-                relocatedReviewId={isConfirmedGroup ? experience.laterReview?.id : undefined}
-                excludedEditionYear={isConfirmedGroup ? confirmed.year : undefined}
-                hideEmpty
-              />
-            );
-          })}
           {!experience.hasAccounts && (
             <p className="race-page-empty">
               {t("暫未有已發布跑手分享。", "No runner accounts have been published yet.")}

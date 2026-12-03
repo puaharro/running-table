@@ -1634,6 +1634,19 @@
   scroll-margin-top: 8rem;
 }
 
+.scored-account-editions .runner-account-editions-header nav {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.scored-account-editions .runner-account-editions-header nav::after {
+  content: none;
+}
+
+.scored-account-editions .runner-account-editions-header nav a {
+  border-color: var(--home-control);
+}
+
 .scored-account-highlights {
   display: grid;
   gap: 0.75rem;

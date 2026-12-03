@@ -10,7 +10,7 @@ import { localRatingAssessment } from "@/lib/local-rating-preview";
 import type { Race } from "@/lib/types";
 import { RaceConfirmedExperience } from "./confirmed-race-experience";
 import { RaceRatingAssessmentPreview } from "./race-rating-assessment-preview";
-import { EditorialReviewCard } from "./group-ratings";
+import { EditorialReviewCard, GroupRatings } from "./group-ratings";
 import { RaceRunnerCopy } from "./race-runner-copy";
 import { RunnerAccountHelp } from "./runner-account-topics";
 import { UnscopedRunnerOpinions } from "./runner-opinions";
@@ -68,6 +68,21 @@ export function RaceExperienceSections({
   const currentYear = race.date.slice(0, 4);
   const t = language(english);
   const latestId = combinedRunnerCopy ? "runner-copy" : "runner-account-latest";
+  const archiveGroupRatings = race.id === "standard-chartered-hk-marathon-2027" && scored.length > 0;
+  const groupRatings = race.groups.map((group) => {
+    const groupExperience = confirmed?.groupId === group.id ? confirmed : null;
+    return (
+      <GroupRatings
+        key={group.id}
+        english={english}
+        race={race}
+        group={group}
+        relocatedReviewId={groupExperience ? laterReview?.id : undefined}
+        excludedEditionYear={groupExperience?.year}
+        hideEmpty
+      />
+    );
+  });
   const existing = (
     <>
       {ratingAssessment && <RaceRatingAssessmentPreview draft={ratingAssessment} />}
@@ -167,8 +182,13 @@ export function RaceExperienceSections({
               <section key={group.id} className="experience-compact scored-account-editions">
                 <header className="runner-account-editions-header">
                   <h3>{englishRaceTerm(group.name, english)}</h3>
-                  {copies.length > 1 && (
-                    <nav aria-label={t("選擇跑手分享年份", "Choose race edition")}>
+                  {(archiveGroupRatings || copies.length > 1) && (
+                    <nav
+                      aria-label={t(
+                        `${group.name}跑手分享年份`,
+                        `${englishRaceTerm(group.name, true)} runner account editions`,
+                      )}
+                    >
                       {copies.map(({ year }) => (
                         <a key={year} href={`#scored-${group.id}-${year}`}>
                           {year}
@@ -192,7 +212,7 @@ export function RaceExperienceSections({
                       data-copy-hash={copy.selectionHash}
                     >
                       <summary>
-                        {copy.year} · {copy.title}
+                        {copy.title}
                       </summary>
                       <RunnerAccountEdition
                         year={copy.year}
@@ -239,14 +259,16 @@ export function RaceExperienceSections({
           })}
         </section>
       )}
-      {archivedPrevious ? (
+      {archivedPrevious || archiveGroupRatings ? (
         <details className="race-runner-copy" data-archived-accounts>
           <summary>{t("先前已發布稿件", "Previously published accounts")}</summary>
           {existing}
+          {archiveGroupRatings && groupRatings}
         </details>
       ) : (
         existing
       )}
+      {!archiveGroupRatings && groupRatings}
     </>
   );
 }
