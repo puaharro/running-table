@@ -448,7 +448,7 @@ test("five scores stay with their evidence, group and edition throughout human r
     const rendered = renderWebsite(content, "token", { id: copy.id });
     for (const [, script] of rendered.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(script);
     assert.match(rendered, /現行版與候選版/);
-    assert.match(rendered, /4 \/ 5/);
+    assert.match(rendered, /role="img" aria-label="4 星，滿分 5 星">★★★★☆<\/strong>/);
     const homepage = renderEditorial(content, "token", new URLSearchParams());
     assert.match(homepage, /需要我處理/);
     for (const [, script] of homepage.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(script);

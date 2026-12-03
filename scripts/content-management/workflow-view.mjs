@@ -157,9 +157,16 @@ function highlightFields(content, data) {
   }).join("");
 }
 
+function previewRating(score) {
+  if (score == null) return '<strong>未評</strong>';
+  const label = `${score} 星，滿分 5 星`;
+  const stars = "★".repeat(score) + "☆".repeat(5 - score);
+  return `<strong role="img" aria-label="${e(label)}">${stars}</strong>`;
+}
+
 function neutralPreview(d, assessment) {
   const urls = [...new Set(d.sections.flatMap((s) => s.urls))];
-  return `<article class="panel"><h2>${e(d.title)}</h2><p class="meta">跑手分享 · ${assessment ? e(assessment.group) : "無評分"}。個人自述不代表所有參賽者，未經逐項獨立核實。</p>${Object.entries(d.highlights ?? {}).map(([key, item]) => `<p><strong>${highlightLabels[key]}</strong> ${e(item.text)} · ${e(item.topic)}</p>`).join("")}${d.sections.map((s, i) => `<section><h3>${e(s.topic)}</h3>${assessment ? `<p><strong>${assessment.items[i].score ?? "未評"}${assessment.items[i].score ? " / 5" : ""}</strong> · ${e(assessment.items[i].reason)}</p><p>${e(assessment.items[i].limitations)}</p><p>${assessment.items[i].urls.map((u) => `<a href="${e(u)}" rel="noopener noreferrer">評分來源</a>`).join(" · ")}</p>` : ""}<p style="white-space:pre-wrap">${e(s.body)}</p><p style="white-space:pre-wrap"><strong>觀察限制：</strong>${e(s.limitations)}</p><p>${s.urls.map((u) => `<a href="${e(u)}" target="_blank" rel="noopener noreferrer">來源${urls.indexOf(u) + 1} ↗</a>`).join(" · ") || "來源：未知／未有足夠材料"}</p></section>`).join("")}</article>`;
+  return `<article class="panel"><h2>${e(d.title)}</h2><p class="meta">跑手分享 · ${assessment ? e(assessment.group) : "無評分"}。個人自述不代表所有參賽者，未經逐項獨立核實。</p>${Object.entries(d.highlights ?? {}).map(([key, item]) => `<p><strong>${highlightLabels[key]}</strong> ${e(item.text)} · ${e(item.topic)}</p>`).join("")}${d.sections.map((s, i) => `<section><h3>${e(s.topic)}</h3>${assessment ? `<p>${previewRating(assessment.items[i].score)} · ${e(assessment.items[i].reason)}</p><p>${e(assessment.items[i].limitations)}</p><p>${assessment.items[i].urls.map((u) => `<a href="${e(u)}" rel="noopener noreferrer">評分來源</a>`).join(" · ")}</p>` : ""}<p style="white-space:pre-wrap">${e(s.body)}</p><p style="white-space:pre-wrap"><strong>觀察限制：</strong>${e(s.limitations)}</p><p>${s.urls.map((u) => `<a href="${e(u)}" target="_blank" rel="noopener noreferrer">來源${urls.indexOf(u) + 1} ↗</a>`).join(" · ") || "來源：未知／未有足夠材料"}</p></section>`).join("")}</article>`;
 }
 function publicationPreview(content, row, groupId) {
   if (row.status !== "confirmed") return "";
@@ -252,7 +259,7 @@ function scoredComparison(content, row, assessment) {
     const content = Object.keys(next).map((key) => diff(key, old[key], next[key])).join("");
     return content ? `<details><summary>${e(section.topic)}</summary>${content}</details>` : "";
   }).join("");
-  return `<section class="panel"><h2>現行版與候選版</h2>${highlights}${changes}<div class="grid"><details><summary>現行版</summary>${before}</details><details id="website-saved-preview"><summary>完整候選版</summary>${neutralPreview(row.data, assessment)}</details></div></section>`;
+  return `<section class="panel"><h2>現行版與候選版</h2>${highlights}${changes}<div class="grid"><details><summary>現行版</summary>${before}</details><details id="website-saved-preview" open><summary>完整候選版</summary>${neutralPreview(row.data, assessment)}</details></div></section>`;
 }
 export function renderWebsite(
   content,

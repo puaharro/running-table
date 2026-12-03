@@ -92,7 +92,17 @@ export function RunnerAccountTopics({
             <summary>
               <strong>{englishRaceTerm(s.topic, english)}</strong>
               {item ? (
-                <span> · {item.score === null ? t("未評", "Unrated") : `${item.score} / 5`}</span>
+                item.score === null ? (
+                  <span>{t("未評", "Unrated")}</span>
+                ) : (
+                  <span
+                    className="experience-topic-stars"
+                    role="img"
+                    aria-label={t(`${item.score} 星，滿分 5 星`, `${item.score} out of 5 stars`)}
+                  >
+                    {"★".repeat(item.score) + "☆".repeat(5 - item.score)}
+                  </span>
+                )
               ) : (
                 <>
                   <span className="experience-topic-excerpt" lang={english ? "zh-HK" : undefined}>

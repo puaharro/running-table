@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RaceConfirmedExperience } from "../src/components/confirmed-race-experience.tsx";
+import { RunnerAccountTopics } from "../src/components/runner-account-topics.tsx";
 import { checkContent, contentTargets } from "../scripts/site-qa/content.mjs";
 import { options } from "../scripts/check-site-content.mjs";
 
@@ -18,6 +19,40 @@ const render = (record) =>
       currentYear: record.raceId.match(/\d{4}$/)[0],
     }),
   );
+
+it("renders verified topic scores as accessible stars and keeps missing scores unrated", () => {
+  const sections = ["賽道", "補給"].map((topic) => ({
+    topic,
+    body: "測試正文。",
+    limitations: "測試範圍。",
+    urls: [],
+  }));
+  const assessment = {
+    group: "測試組別",
+    revision: 1,
+    items: sections.map(({ topic }, index) => ({
+      topic,
+      score: index === 0 ? 4 : null,
+      reason: "測試理由。",
+      limitations: "測試範圍。",
+      urls: [],
+    })),
+  };
+  for (const [english, label, unrated] of [
+    [false, "4 星，滿分 5 星", "未評"],
+    [true, "4 out of 5 stars", "Unrated"],
+  ]) {
+    const html = renderToStaticMarkup(
+      createElement(RunnerAccountTopics, { sections, assessment, english }),
+    );
+    const [scored, unscored] = html.match(/<summary>.*?<\/summary>/g);
+    expect(scored).toContain(`role="img" aria-label="${label}">★★★★☆</span>`);
+    expect(scored).not.toContain("4 / 5");
+    expect(unscored).toContain(unrated);
+    expect(unscored).not.toMatch(/[★☆]/);
+  }
+});
+
 describe("confirmed content regression check", () => {
   for (const { record } of targets) {
     it(`accepts current rendered ${record.raceId}`, () => {
