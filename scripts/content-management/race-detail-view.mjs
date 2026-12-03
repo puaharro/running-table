@@ -69,7 +69,6 @@ function registrationChannel(channel, followUps, monitoringHref) {
   return `<div class="race-detail-channel">
     <div class="race-detail-channel-heading"><h4>${e(name)}</h4><span class="status">紀錄狀態 · ${e(labels[channel.status] ?? "未核實")}</span></div>
     <dl class="race-detail-terms">
-      <div><dt>報名開放</dt><dd>${e(displayTime(observedValue(channel, "registrationOpensAt")))}</dd></div>
       <div><dt>報名截止</dt><dd>${e(displayTime(observedValue(channel, "registrationClosesAt")))}</dd></div>
       <div><dt>報名費</dt><dd>${e(fee)}</dd></div>
       <div><dt>上次核對</dt><dd>${e(displayTime(channel.registrationVerifiedAt, "未記錄"))}</dd></div>
@@ -114,6 +113,7 @@ export function renderRaceDetail(content, token, race) {
       ({ group, anchor, rows }) =>
         `<section class="panel race-detail-group" id="${anchor}">
       <h3>${e(group.name)}</h3>
+      ${group.startTime ? `<p class="meta">起跑時間 · ${e(displayTime(group.startTime))}</p>` : ""}
       ${
         group.channels?.length
           ? `<div class="grid race-detail-channels">${group.channels
@@ -162,6 +162,13 @@ export function renderRaceDetail(content, token, race) {
       <h2 id="race-registration-title">報名資料</h2>
       <p class="meta">按組別及渠道顯示 · 時間以香港時間顯示</p>
       ${registration || "<p>未有報名資料。</p>"}
+      ${race.enquiryLinks?.length ? `<section class="panel" aria-label="其他報名及查詢">
+        <h3>其他報名及查詢</h3>
+        <ul class="race-detail-items">${race.enquiryLinks
+          .map(({ title, url, description }) => `<li>${externalLink(url, title)}
+            <span class="meta">${e(description)}</span></li>`)
+          .join("")}</ul>
+      </section>` : ""}
     </section>
   </div>`;
   return shell("races", content.mode, token, body, "", detailStyles);

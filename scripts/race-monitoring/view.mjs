@@ -1,4 +1,5 @@
 import { fields } from "../content-management/registration-review.mjs";
+import { isMonitoredField } from "./scan.mjs";
 import { MonitoringStore, newReviewEvidence } from "./store.mjs";
 import {
   hasPublicationIssue,
@@ -217,6 +218,7 @@ export function monitoringSummary(content) {
   const matches = store.matches();
   const result = new Map();
   for (const row of store.records()) {
+    if (!isMonitoredField(row.field)) continue;
     const { edition, open } = followUp(store, row, matches);
     if (open) {
       if (!result.has(edition)) result.set(edition, []);
@@ -240,6 +242,7 @@ export function monitoringDetail(content, search, now = Date.now()) {
   const editions = new Map(catalog.map((edition) => [edition.id, edition]));
   const deadlines = todayView ? verifiedDeadlines(records, catalog, matches) : null;
   const all = records
+    .filter((row) => historyView || isMonitoredField(row.field))
     .map((row) => followUp(store, row, matches))
     .filter(({ edition }) => !race || edition === race);
   const eligible = all.filter(

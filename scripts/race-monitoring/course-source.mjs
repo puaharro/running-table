@@ -1,7 +1,7 @@
 import { scopedCourse } from "./course-properties.mjs";
 import { publicHash } from "../../src/lib/cms-runtime-schema.mjs";
 
-const targetFields = ["map", "elevation", "start", "finish", "assembly", "aid", "medical"];
+const targetFields = ["map", "elevation", "start", "finish", "aid", "medical"];
 const youthDate = /比賽日期\s*(20\d\d)年(\d{1,2})月(\d{1,2})日/;
 const comparable = (value) => publicHash(value);
 

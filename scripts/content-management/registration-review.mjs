@@ -58,17 +58,6 @@ export function registrationTargets(catalog, now, recorded = []) {
       )
       .map((row) => [row.channelId, row.oldValue]),
   );
-  const verifiedOpen = new Map(
-    recorded
-      .filter(
-        (row) =>
-          row.field === "status" &&
-          row.verifiedAt &&
-          row.suggestion === "open" &&
-          (row.state === "accepted" || row.oldValue === "open"),
-      )
-      .map((row) => [row.channelId, row.oldValue]),
-  );
   const today = new Date(now + 8 * hour).toISOString().slice(0, 10);
   return catalog
     .filter((race) => race.publication === "published" && race.date >= today)
@@ -106,23 +95,15 @@ export function registrationTargets(catalog, now, recorded = []) {
           const baseline = {
             registrationUrl: channel.registrationUrl ?? null,
             status: channel.status,
-            registrationOpensAt: channel.registrationOpensAt ?? channel.registrationStart ?? null,
             registrationClosesAt: deadlineValue,
             price: channel.price ?? null,
           };
-          if (
-            verifiedOpen.has(channel.id) &&
-            (verifiedOpen.get(channel.id) === channel.status || channel.status === "open")
-          )
-            delete baseline.registrationOpensAt;
           const pauseAvailability =
             !close &&
             (!!registrationFormOmissionSource(race, channel, now) ||
               (openTypes.has(channel.type) && ["open", "unknown"].includes(channel.status)));
-          if (pauseAvailability) {
-            if (closureNotices.get(channel.id) !== channel.status) delete baseline.status;
-            delete baseline.registrationOpensAt;
-          }
+          if (pauseAvailability && closureNotices.get(channel.id) !== channel.status)
+            delete baseline.status;
           if (priority) baseline.eligibility = channel.eligibility ?? null;
           for (const field of ["resultAnnouncedAt", "paymentClosesAt"]) {
             if (channel[field]) baseline[field] = channel[field];
@@ -160,7 +141,6 @@ export function registrationTargets(catalog, now, recorded = []) {
             const dates = {};
             for (const field of [
               "status",
-              "registrationOpensAt",
               "registrationClosesAt",
               "resultAnnouncedAt",
               "paymentClosesAt",
