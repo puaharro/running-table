@@ -2,6 +2,7 @@ import type { CourseDocument, CourseLocation, CourseStation } from "@/lib/course
 import type { Race } from "@/lib/types";
 import { language } from "@/lib/english-races";
 import { englishRaceTerm } from "@/lib/race-terms.en";
+import { RaceDataText } from "./race-data-text";
 
 export function OfficialRaceCourse({ race, english }: { race: Race; english: boolean }) {
   const groups = race.groups.filter((group) => group.course || group.logistics);
@@ -128,7 +129,9 @@ export function OfficialRaceCourse({ race, english }: { race: Race; english: boo
                 {arrangements.map(([label, value]) => (
                   <div key={label}>
                     <dt>{label}</dt>
-                    <dd>{value}</dd>
+                    <dd>
+                      <RaceDataText value={value} english={english} />
+                    </dd>
                   </div>
                 ))}
               </dl>
