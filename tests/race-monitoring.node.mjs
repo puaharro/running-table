@@ -17,7 +17,7 @@ import {
 } from "../scripts/race-monitoring/publish.mjs";
 import { scanCatalog, fieldKey, preview } from "../scripts/race-monitoring/scan.mjs";
 import { MonitoringStore } from "../scripts/race-monitoring/store.mjs";
-import { monitoringDetail } from "../scripts/race-monitoring/view.mjs";
+import { monitoringDetail, monitoringSummary } from "../scripts/race-monitoring/view.mjs";
 import { validCourseDetails } from "../src/lib/course-details.ts";
 
 const at = "2026-12-01T04:00:00.000Z";
@@ -98,7 +98,12 @@ test("preview compares official values without state writes and retains an older
     clock: () => Date.parse(at),
     load: (source) => readOfficialPage(source, { request: async () => official.clone() }),
   };
-  const first = preview(await scanCatalog(data, options));
+  const scanned = await scanCatalog(data, options);
+  assert.equal(
+    scanned.rows.some(({ field }) => field === "registrationOpensAt" || field === "course.assembly"),
+    false,
+  );
+  const first = preview(scanned);
   const second = preview(await scanCatalog(data, options));
   assert.deepEqual(first, second);
   assert.equal(JSON.stringify(data), before);
@@ -1318,7 +1323,7 @@ test("today preserves a matched field ID and distinguishes closure, review, and 
     evidence: [evidence("full")],
   });
   const conflict = fixture({
-    field: "registrationOpensAt",
+    field: "registrationClosesAt",
     previous: null,
     candidate: "2026-12-04",
   });
@@ -1328,9 +1333,13 @@ test("today preserves a matched field ID and distinguishes closure, review, and 
     candidate: "測試",
     evidence: [evidence("測試")],
   });
+  const retired = [
+    fixture({ field: "registrationOpensAt" }),
+    fixture({ field: "course.assembly", channelId: null, channelName: "" }),
+  ];
   const entry = {
     path: path("states"),
-    read: async () => run([candidate, closed, linked, conflict, merged]),
+    read: async () => run([candidate, closed, linked, conflict, merged, ...retired]),
   };
   const journal = { records: async () => [entry] };
   await store.sync(journal);
@@ -1362,6 +1371,16 @@ test("today preserves a matched field ID and distinguishes closure, review, and 
   assert.match(page("view=all"), /PR #101/);
   assert.match(page("history=1"), /PR #102/);
   assert.match(page("history=1"), new RegExp(closed.key));
+  for (const { key } of retired) {
+    const anchor = new RegExp('id="' + key + '"');
+    assert.doesNotMatch(page(), anchor);
+    assert.doesNotMatch(page("view=all"), anchor);
+    assert.match(page("history=1"), anchor);
+    assert.equal(
+      [...monitoringSummary(content).values()].flat().some((row) => row.key === key),
+      false,
+    );
+  }
   const verified = { ...merged, status: "same", previous: merged.candidate };
   store.ingest(path("states-verified"), run([verified], "verified", "2026-12-02T00:00:00Z"));
   assert.equal(store.publication(verified), null);
@@ -1418,7 +1437,7 @@ test("Today groups routine fields sharing a source while retaining each field an
   const candidates = [
     fixture({ status: "unverified", field: "price" }),
     fixture({ status: "unverified", field: "registrationClosesAt" }),
-    fixture({ status: "change", field: "registrationOpensAt" }),
+    fixture({ status: "change", field: "priceNote", candidate: "測試備註" }),
   ];
   store.ingest(path("today-shared-source"), run(candidates));
   const today = monitoringDetail(content, new URLSearchParams(), Date.parse(at));

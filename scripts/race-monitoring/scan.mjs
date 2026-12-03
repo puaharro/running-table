@@ -25,9 +25,16 @@ import config from "./sources.json" with { type: "json" };
 import { carryRequestState, compactRequestState, shouldCheck, steadyRegistration } from "./efficiency.mjs";
 
 const hkDay = (time) => new Date(time + 8 * 3600000).toISOString().slice(0, 10);
-const registrationFields = [...Object.keys(fields), "registrationNote", "priceNote"];
+const registrationFields = [...Object.keys(fields), "registrationNote", "priceNote"].filter(
+  isMonitoredField,
+);
 const dayMs = 86400000;
 const isDocumentAsset = (url) => /\.(?:pdf|jpe?g|png|webp|svg|gpx|kml)(?:$|[?#])/i.test(url);
+
+export function isMonitoredField(field) {
+  return field !== "registrationOpensAt" && field !== "course.assembly";
+}
+
 const scheduledRaces = (catalog, date) =>
   catalog.filter(
     (race) =>
@@ -291,7 +298,6 @@ export async function scanCatalog(
       ? ["partnerLink"]
       : [
           "registrationUrl",
-          "registrationOpensAt",
           "registrationClosesAt",
           "status",
           "price",

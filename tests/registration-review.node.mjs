@@ -43,7 +43,7 @@ test("official changes need a current human decision and unresolved fields retai
       readable: 1,
       same: 2,
       change: 2,
-      pending: 6,
+      pending: 4,
       accepted: 0,
       rejected: 0,
     });
@@ -132,7 +132,7 @@ test("equivalent Hong Kong deadline is recorded with no approval task", async ()
     const summary = await service.run({ now, load: async () => page });
     assert.equal(summary.same, 2);
     assert.equal(summary.change, 0);
-    assert.equal(summary.pending, 3);
+    assert.equal(summary.pending, 2);
   } finally {
     content.close();
   }
@@ -293,7 +293,7 @@ test("an explicitly sourced sellout leaves only the affected channel out of the 
   assert.ok(registrationTargets([event], now).some((target) => target.channel.id === full.id));
 });
 
-test("official quota-only deadline and verified opening end the relevant follow-ups", async () => {
+test("official quota-only deadline is checked without a registration opening follow-up", async () => {
   const { registrationTargets } =
     await import("../scripts/content-management/registration-review.mjs");
   const feeChannel = {
@@ -320,16 +320,9 @@ test("official quota-only deadline and verified opening end the relevant follow-
     assert.equal(close.state, "same");
     assert.equal(close.suggestion, "額滿即止");
     assert.equal(rows.find((row) => row.field === "price").suggestion, 328);
-    const opening = registrationTargets([event], now, rows)[0].baseline;
-    assert.ok(Object.hasOwn(opening, "registrationOpensAt"));
-    const status = rows.find((row) => row.field === "status");
-    const verified = { ...status, state: "same", suggestion: "open", verifiedAt: now };
-    assert.ok(
-      !Object.hasOwn(
-        registrationTargets([event], now, [verified])[0].baseline,
-        "registrationOpensAt",
-      ),
-    );
+    assert.equal(rows.some((row) => row.field === "registrationOpensAt"), false);
+    const baseline = registrationTargets([event], now, rows)[0].baseline;
+    assert.equal(Object.hasOwn(baseline, "registrationOpensAt"), false);
   } finally {
     content.close();
   }
