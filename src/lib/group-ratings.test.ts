@@ -370,6 +370,21 @@ describe("race detail as the main review reading location", () => {
       expect(html).toContain("不代表 " + race.date.slice(0, 4) + " 年安排或表現");
       expect(html).not.toContain('<details class="historical-reviews"');
       expect(html).not.toContain('<details class="review-full" open');
+      if (race.id === main.id) {
+        const archive = '<details class="race-runner-copy" data-archived-accounts="true">';
+        const archiveStart = html.indexOf(archive);
+        expect(archiveStart).toBeGreaterThan(0);
+        const current = html.slice(0, archiveStart);
+        const previous = html.slice(archiveStart);
+        for (const anchor of ["scored-schkm-2027-marathon-2026", "scored-schkm-2027-half-2025"]) {
+          expect(current).toContain(`href="#${anchor}"`);
+          expect(current).toContain(`id="${anchor}"`);
+        }
+        expect(previous).toContain('id="runner-account-latest"');
+        expect(previous).toContain('id="race-confirmed-experience"');
+        expect(previous).toContain('id="ratings-schkm-2027-half"');
+        expect(previous).toContain('id="review-schkm-marathon-2026-participant-notes-evidence-participant-interview"');
+      }
     },
   );
 });
