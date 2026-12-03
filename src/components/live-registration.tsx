@@ -19,6 +19,7 @@ import { Icon } from "./ui";
 import { CharityEntry } from "./charity-entry";
 import { RegistrationChannelCard } from "./registration-channel-card";
 import { RegistrationDeadline } from "./registration-timestamp";
+import { RaceDataText } from "./race-data-text";
 
 export function PublicRegistrationCountdown({
   race,
@@ -127,6 +128,11 @@ export function PublicRegistrationCountdown({
                     />
                   </dd>
                 </dl>
+                {channel.price === null && channel.priceNote && (
+                  <p className="group-note">
+                    <RaceDataText value={channel.priceNote} english={english} />
+                  </p>
+                )}
               </li>
             );
           })}

@@ -235,9 +235,11 @@
               "mizuno-news",
               "mizuno-hk-run-fest-2026-registration-recheck-20261110",
               "mizuno-hk-run-fest-2026-recheck-20261121-news",
-              "mizuno-hk-run-fest-2026-registration-recheck-20261128-news"
+              "mizuno-hk-run-fest-2026-registration-recheck-20261128-news",
+              "mizuno-hk-run-fest-2026-cms-c154f0cbf88e36a5"
             ],
-            "registrationNote": "大會最新消息仍列6月24日全部組別額滿；本次讀取未見重開公告。"
+            "registrationNote": "大會最新消息仍列6月24日全部組別額滿；本次讀取未見重開公告。",
+            "registrationDeadlineCondition": "until-full"
           }
         ],
         "course": {
@@ -301,9 +303,11 @@
               "mizuno-news",
               "mizuno-hk-run-fest-2026-registration-recheck-20261110",
               "mizuno-hk-run-fest-2026-recheck-20261121-news",
-              "mizuno-hk-run-fest-2026-registration-recheck-20261128-news"
+              "mizuno-hk-run-fest-2026-registration-recheck-20261128-news",
+              "mizuno-hk-run-fest-2026-cms-6cb4abaa64d8484c"
             ],
-            "registrationNote": "大會最新消息仍列6月24日全部組別額滿；本次讀取未見重開公告。"
+            "registrationNote": "大會最新消息仍列6月24日全部組別額滿；本次讀取未見重開公告。",
+            "registrationDeadlineCondition": "until-full"
           }
         ],
         "course": {
@@ -379,9 +383,11 @@
               "mizuno-news",
               "mizuno-hk-run-fest-2026-registration-recheck-20261110",
               "mizuno-hk-run-fest-2026-recheck-20261121-news",
-              "mizuno-hk-run-fest-2026-registration-recheck-20261128-news"
+              "mizuno-hk-run-fest-2026-registration-recheck-20261128-news",
+              "mizuno-hk-run-fest-2026-cms-be2221a9e1a157cd"
             ],
-            "registrationNote": "大會最新消息仍列6月24日全部組別額滿；本次讀取未見重開公告。"
+            "registrationNote": "大會最新消息仍列6月24日全部組別額滿；本次讀取未見重開公告。",
+            "registrationDeadlineCondition": "until-full"
           }
         ],
         "course": {
@@ -437,7 +443,7 @@
       }
     ],
     "sourceUrl": "https://mizunohkrun.com/zh-hant/event-information",
-    "updatedAt": "2026-12-02",
+    "updatedAt": "2026-12-03",
     "verifiedAt": "2026-10-25T13:01:03+08:00",
     "verification": "verified",
     "publication": "published",
@@ -631,6 +637,33 @@
         "fields": [
           "groups.course"
         ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-c154f0cbf88e36a5",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/zh-hant/event-information",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-6cb4abaa64d8484c",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/zh-hant/event-information",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "mizuno-hk-run-fest-2026-cms-be2221a9e1a157cd",
+        "title": "官方資料覆核",
+        "url": "https://mizunohkrun.com/zh-hant/event-information",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
       }
     ],
     "changes": [
@@ -661,6 +694,10 @@
       {
         "date": "2026-12-02",
         "note": "接入已覆核官方資料。"
+      },
+      {
+        "date": "2026-12-03",
+        "note": "補登三個個人組的額滿即止報名條件。"
       }
     ]
   },
@@ -3254,7 +3291,10 @@
         "distanceKm": 21.0975,
         "date": "2026-12-13",
         "sourceIds": [
-          "asics-hk-half-2026-official"
+          "asics-hk-half-2026-official",
+          "asics-hk-half-2026-cms-c480c5bbc2df2e7d",
+          "asics-hk-half-2026-cms-664f4035420c094d",
+          "asics-hk-half-2026-20261203-runner-guide"
         ],
         "channels": [
           {
@@ -3265,14 +3305,15 @@
             "eligibility": "按出生日期及田總註冊身份分組，請查官方資格表。",
             "price": null,
             "currency": "HKD",
-            "priceNote": "按年齡及田總註冊身份分HK$150／200／300／350，沒有統一費用。",
+            "priceNote": "青年及先進 6–8 組報名費為田總註冊運動員 HK$150、非註冊運動員 HK$200；其餘組別分別為 HK$300 及 HK$350。",
             "status": "full",
             "soldOutSourceId": "asics-hk-half-2026-registration-recheck-20261110",
             "registrationUrl": "https://www.hkaaa.com/tc/comp_details.php?id=293",
-            "registrationNote": "田總當屆頁仍明確公告報名名額已滿；原定10月29日期限亦已過。",
+            "registrationNote": "報名已額滿。青年及先進 6–8 組報名費為田總註冊運動員 HK$150、非註冊運動員 HK$200；其餘組別分別為 HK$300 及 HK$350。",
             "sourceIds": [
               "asics-hk-half-2026-official",
-              "asics-hk-half-2026-registration-recheck-20261110"
+              "asics-hk-half-2026-registration-recheck-20261110",
+              "asics-hk-half-2026-cms-f6dcc2d90901518a"
             ],
             "registrationVerifiedAt": "2026-11-10T13:42:07+08:00",
             "deadline": "2026-10-29"
@@ -3281,11 +3322,47 @@
         "venue": "組別起點待核實",
         "region": "新界",
         "startTime": "2026-12-13T07:45:00+08:00",
-        "limit": "比賽時限2小時30分鐘。"
+        "limit": "比賽時限2小時30分鐘。",
+        "course": {
+          "version": "edition-2026",
+          "map": {
+            "url": "https://hkaaa.com/uploadfile/refid_15445.jpg",
+            "digest": "b50792624d374d4f3e5bcb2a0c1df2db59092d72ab975ab357e4cdb3c760f6da"
+          },
+          "elevation": {
+            "url": "https://hkaaa.com/uploadfile/refid_15445.jpg",
+            "digest": "b50792624d374d4f3e5bcb2a0c1df2db59092d72ab975ab357e4cdb3c760f6da"
+          },
+          "start": {
+            "name": "大埔大美督，近新娘潭路",
+            "englishName": "Tai Mei Tuk, near Bride’s Pool Road"
+          },
+          "finish": {
+            "name": "船灣淡水湖主壩北端附近",
+            "englishName": "Near the north end of the Plover Cove Reservoir main dam"
+          },
+          "aid": [
+            {
+              "name": "起終點水站",
+              "englishName": "Water at the start and finish"
+            },
+            {
+              "name": "沿途約每 4 公里設水站",
+              "englishName": "Water stations approximately every 4 km"
+            }
+          ],
+          "medical": {
+            "serviceAnnounced": true
+          }
+        },
+        "logistics": {
+          "racePack": "大圍圍方 3 樓 312 號 ASICS 店。12 月 9–11 日 12:30–20:30，12 日 11:30–17:00。",
+          "bagDrop": "07:15 停止收件，10:30 關閉，請於關閉前取回。"
+        }
       }
     ],
     "sourceUrl": "https://www.hkaaa.com/tc/comp_details.php?id=293",
-    "updatedAt": "2026-11-10",
+    "updatedAt": "2026-12-03",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-06T16:43:15Z",
@@ -3313,6 +3390,43 @@
           "channels.registration"
         ],
         "note": "田總當屆頁仍明確公告報名名額已滿；原定10月29日期限亦已過。"
+      },
+      {
+        "id": "asics-hk-half-2026-cms-c480c5bbc2df2e7d",
+        "title": "官方資料覆核",
+        "url": "https://hkaaa.com/uploadfile/refid_15445.jpg",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "groups.course"
+        ]
+      },
+      {
+        "id": "asics-hk-half-2026-cms-664f4035420c094d",
+        "title": "官方資料覆核",
+        "url": "https://hkaaa.com/en/comp_details.php?id=293",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "groups.logistics"
+        ]
+      },
+      {
+        "id": "asics-hk-half-2026-20261203-runner-guide",
+        "title": "田總跑手指南",
+        "url": "https://hkaaa.com/uploadfile/refid_15481.pdf",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "groups.course",
+          "groups.logistics"
+        ]
+      },
+      {
+        "id": "asics-hk-half-2026-cms-f6dcc2d90901518a",
+        "title": "官方資料覆核",
+        "url": "https://hkaaa.com/en/comp_details.php?id=293",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
       }
     ],
     "changes": [
@@ -3323,6 +3437,10 @@
       {
         "date": "2026-11-10",
         "note": "重新閱讀官方報名來源：田總當屆頁仍明確公告報名名額已滿；原定10月29日期限亦已過。"
+      },
+      {
+        "date": "2026-12-03",
+        "note": "補登官方路線、沿途設施、報名費及選手包和寄存安排。"
       }
     ]
   },
@@ -5578,7 +5696,9 @@
         "region": "港島",
         "venue": "組別起點待核實",
         "sourceIds": [
-          "ocean-park-run-for-survival-2026-official"
+          "ocean-park-run-for-survival-2026-official",
+          "ocean-park-run-for-survival-2026-cms-5e2aeec4f216cc30",
+          "ocean-park-run-for-survival-2026-20261203-bag-drop"
         ],
         "channels": [
           {
@@ -5591,21 +5711,27 @@
             "currency": "HKD",
             "priceType": "entry-fee",
             "priceNote": "每人標準價HK$798；早鳥HK$698至11月22日香港時間23:59，包活動當日參加者本人入園。",
-            "status": "open",
+            "status": "closed",
             "registrationUrl": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-5%E5%85%AC%E9%87%8C%E8%A8%88%E6%99%82%E8%B3%BD%EF%B9%99%E7%94%B7%E5%AD%90%E5%A5%B3%E5%AD%90%E5%80%8B%E4%BA%BA%E7%B5%84",
-            "registrationNote": "官方報名表仍列相關組別為可選；名額以大會確認為準。",
+            "registrationNote": "大會列明 12 月 1 日 23:59（香港時間）截止報名。",
             "sourceIds": [
               "ocean-park-run-for-survival-2026-official",
               "ocean-park-run-for-survival-2026-registration-recheck-20261110",
               "ocean-park-run-for-survival-2026-registration-browser-20261110",
               "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128",
-              "ocean-park-run-for-survival-2026-0-availability-20261128"
+              "ocean-park-run-for-survival-2026-0-availability-20261128",
+              "ocean-park-run-for-survival-2026-cms-667962f18684ca0f",
+              "ocean-park-run-for-survival-2026-cms-a8b24ecad266130f"
             ],
             "deadline": "2026-12-01",
             "registrationClosesAt": "2026-12-01T23:59:00+08:00",
-            "registrationVerifiedAt": "2026-11-28T22:41:18+08:00"
+            "registrationVerifiedAt": "2026-12-03T05:33:56.945Z"
           }
-        ]
+        ],
+        "logistics": {
+          "racePack": "12 月 4–6 日 12:00–20:00，旺角登打士街 56 號家樂坊 10 樓 1006–1013 室 CAM2。",
+          "bagDrop": "賽日 06:15–10:00，適用於跑步組別，請於 10:00 前取回。"
+        }
       },
       {
         "id": "ocean-park-run-for-survival-2026-1",
@@ -5615,7 +5741,9 @@
         "region": "港島",
         "venue": "組別起點待核實",
         "sourceIds": [
-          "ocean-park-run-for-survival-2026-official"
+          "ocean-park-run-for-survival-2026-official",
+          "ocean-park-run-for-survival-2026-cms-e20628e02380b643",
+          "ocean-park-run-for-survival-2026-20261203-bag-drop"
         ],
         "channels": [
           {
@@ -5628,21 +5756,27 @@
             "currency": "HKD",
             "priceType": "entry-fee",
             "priceNote": "每人標準價HK$798；早鳥HK$698至11月22日23:59。非計時體驗跑。",
-            "status": "open",
+            "status": "closed",
             "registrationUrl": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-4%E5%85%AC%E9%87%8C%E9%AB%94%E9%A9%97%E8%B7%91%EF%B9%99%E5%80%8B%E4%BA%BA%EF%B9%9A",
-            "registrationNote": "官方報名表仍列相關組別為可選；名額以大會確認為準。",
+            "registrationNote": "大會列明 12 月 1 日 23:59（香港時間）截止報名。",
             "sourceIds": [
               "ocean-park-run-for-survival-2026-official",
               "ocean-park-run-for-survival-2026-registration-recheck-20261110",
               "ocean-park-run-for-survival-2026-registration-browser-20261110",
               "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128",
-              "ocean-park-run-for-survival-2026-1-availability-20261128"
+              "ocean-park-run-for-survival-2026-1-availability-20261128",
+              "ocean-park-run-for-survival-2026-cms-7f37a017fefbbd6b",
+              "ocean-park-run-for-survival-2026-cms-7936a91abc70ff67"
             ],
             "deadline": "2026-12-01",
             "registrationClosesAt": "2026-12-01T23:59:00+08:00",
-            "registrationVerifiedAt": "2026-11-28T22:41:18+08:00"
+            "registrationVerifiedAt": "2026-12-03T05:33:56.945Z"
           }
-        ]
+        ],
+        "logistics": {
+          "racePack": "12 月 4–6 日 12:00–20:00，旺角登打士街 56 號家樂坊 10 樓 1006–1013 室 CAM2。",
+          "bagDrop": "賽日 06:15–10:00，適用於跑步組別，請於 10:00 前取回。"
+        }
       },
       {
         "id": "ocean-park-run-for-survival-2026-2",
@@ -5652,7 +5786,9 @@
         "region": "港島",
         "venue": "組別起點待核實",
         "sourceIds": [
-          "ocean-park-run-for-survival-2026-official"
+          "ocean-park-run-for-survival-2026-official",
+          "ocean-park-run-for-survival-2026-cms-34c0ac0d9ddb50c9",
+          "ocean-park-run-for-survival-2026-20261203-bag-drop"
         ],
         "channels": [
           {
@@ -5665,22 +5801,28 @@
             "currency": "HKD",
             "priceType": "entry-fee",
             "priceNote": "三人家庭標準價HK$1,950。11月30日覆核時，官方報名表顯示每組HK$1,800，活動頁列早鳥優惠至12月1日23:59（香港時間）。",
-            "status": "open",
+            "status": "closed",
             "registrationUrl": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-4%E5%85%AC%E9%87%8C%E9%AB%94%E9%A9%97%E7%B5%84%EF%B9%99%E5%AE%B6%E5%BA%AD3-4%E4%BA%BA%EF%B9%9A",
-            "registrationNote": "官方報名表仍列相關組別為可選；名額以大會確認為準。",
+            "registrationNote": "大會列明 12 月 1 日 23:59（香港時間）截止報名。",
             "sourceIds": [
               "ocean-park-run-for-survival-2026-official",
               "ocean-park-run-for-survival-2026-registration-recheck-20261110",
               "ocean-park-run-for-survival-2026-registration-browser-20261110",
               "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128",
               "ocean-park-run-for-survival-2026-2-availability-20261128",
-              "ocean-park-run-for-survival-2026-2-fee-20261130"
+              "ocean-park-run-for-survival-2026-2-fee-20261130",
+              "ocean-park-run-for-survival-2026-cms-90edabe0312f94de",
+              "ocean-park-run-for-survival-2026-cms-8336d68496b65ca0"
             ],
             "deadline": "2026-12-01",
             "registrationClosesAt": "2026-12-01T23:59:00+08:00",
-            "registrationVerifiedAt": "2026-11-28T22:41:18+08:00"
+            "registrationVerifiedAt": "2026-12-03T05:33:56.945Z"
           }
-        ]
+        ],
+        "logistics": {
+          "racePack": "12 月 4–6 日 12:00–20:00，旺角登打士街 56 號家樂坊 10 樓 1006–1013 室 CAM2。",
+          "bagDrop": "賽日 06:15–10:00，適用於跑步組別，請於 10:00 前取回。"
+        }
       },
       {
         "id": "ocean-park-run-for-survival-2026-3",
@@ -5690,7 +5832,9 @@
         "region": "港島",
         "venue": "組別起點待核實",
         "sourceIds": [
-          "ocean-park-run-for-survival-2026-official"
+          "ocean-park-run-for-survival-2026-official",
+          "ocean-park-run-for-survival-2026-cms-b3a7816c946b7691",
+          "ocean-park-run-for-survival-2026-20261203-bag-drop"
         ],
         "channels": [
           {
@@ -5703,26 +5847,32 @@
             "currency": "HKD",
             "priceType": "entry-fee",
             "priceNote": "三人家庭標準價HK$1,950。11月30日覆核時，官方報名表顯示三人合共HK$1,800，可加一名成員（HK$600）。活動頁列早鳥優惠至12月1日23:59（香港時間）。",
-            "status": "open",
+            "status": "closed",
             "registrationUrl": "https://www.run2gather.com/new-events/%E7%94%9F%E6%85%8B%E4%BF%9D%E8%A1%9B%E8%B3%BD2026-%E9%A6%99%E6%B8%AF%E5%BF%A0%E6%84%8F%E4%BF%9D%E9%9A%AA%E5%91%88%E7%8D%BB-1%E5%85%AC%E9%87%8C%E5%B0%8F%E8%8B%B1%E9%9B%84%E8%B7%91",
-            "registrationNote": "官方報名表仍列相關組別為可選；名額以大會確認為準。",
+            "registrationNote": "大會列明 12 月 1 日 23:59（香港時間）截止報名。",
             "sourceIds": [
               "ocean-park-run-for-survival-2026-official",
               "ocean-park-run-for-survival-2026-registration-recheck-20261110",
               "ocean-park-run-for-survival-2026-registration-browser-20261110",
               "ocean-park-run-for-survival-2026-registration-deadline-recheck-20261128",
               "ocean-park-run-for-survival-2026-3-availability-20261128",
-              "ocean-park-run-for-survival-2026-3-fee-20261130"
+              "ocean-park-run-for-survival-2026-3-fee-20261130",
+              "ocean-park-run-for-survival-2026-cms-999d0e58c6946284",
+              "ocean-park-run-for-survival-2026-cms-efaf675f27a35fca"
             ],
             "deadline": "2026-12-01",
             "registrationClosesAt": "2026-12-01T23:59:00+08:00",
-            "registrationVerifiedAt": "2026-11-28T22:41:18+08:00"
+            "registrationVerifiedAt": "2026-12-03T05:33:56.945Z"
           }
-        ]
+        ],
+        "logistics": {
+          "racePack": "12 月 4–6 日 12:00–20:00，旺角登打士街 56 號家樂坊 10 樓 1006–1013 室 CAM2。",
+          "bagDrop": "賽日 06:15–10:00，適用於跑步組別，請於 10:00 前取回。"
+        }
       }
     ],
     "sourceUrl": "https://www.run2gather.com/new-events/生態保衛賽2026",
-    "updatedAt": "2026-11-28",
+    "updatedAt": "2026-12-03",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-06T16:57:08.805Z",
@@ -5841,6 +5991,123 @@
           "channels.price"
         ],
         "note": "活動價目表列三人家庭標準價HK$1,950，早鳥價HK$1,800至12月1日23:59（香港時間）；報名表三位合計HK$1,800，一名額外成員列HK$600。"
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-667962f18684ca0f",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-a8b24ecad266130f",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-5e2aeec4f216cc30",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "groups.logistics"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-7f37a017fefbbd6b",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-7936a91abc70ff67",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-e20628e02380b643",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "groups.logistics"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-90edabe0312f94de",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-8336d68496b65ca0",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-34c0ac0d9ddb50c9",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "groups.logistics"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-999d0e58c6946284",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-efaf675f27a35fca",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-cms-b3a7816c946b7691",
+        "title": "官方資料覆核",
+        "url": "https://www.run2gather.com/new-events/生態保衛賽2026",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "groups.logistics"
+        ]
+      },
+      {
+        "id": "ocean-park-run-for-survival-2026-20261203-bag-drop",
+        "title": "大會行李寄存安排",
+        "url": "https://www.run2gather.com/new-events/run-for-survival-2026?lang=en",
+        "checkedAt": "2026-12-03T05:33:56.945Z",
+        "fields": [
+          "groups.logistics"
+        ]
       }
     ],
     "changes": [
@@ -5863,6 +6130,10 @@
       {
         "date": "2026-11-28",
         "note": "重新核對選定組別的報名狀態。"
+      },
+      {
+        "date": "2026-12-03",
+        "note": "確認四個跑步組已截止，補登選手包領取及寄存安排。"
       }
     ]
   },

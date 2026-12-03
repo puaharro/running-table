@@ -32,14 +32,26 @@ it("separates Ocean Park timed running, family fees and unknown wave times from 
   expect(race.groups.every((g) => !g.startTime && !g.name.includes("健步行"))).toBe(true);
   const beforeClose = "2026-12-01T23:58:59+08:00";
   const cutoff = "2026-12-01T23:59:00+08:00";
+  const previouslyOpenGroups = race.groups.map((group) => ({
+    ...group,
+    channels: group.channels.map((channel) => ({
+      ...channel,
+      status: "open" as const,
+      registrationVerifiedAt: "2026-11-28T22:41:18+08:00",
+    })),
+  }));
   for (const g of race.groups) {
     const [channel] = g.channels;
     expect(channel.deadline).toBe("2026-12-01");
     expect(channel.registrationClosesAt).toBe(cutoff);
-    expect(channelStatus(race, g, channel, "2026-11-28T22:50:00+08:00")).toBe("open");
+    expect(channel.status).toBe("closed");
+    expect(g.logistics?.bagDrop).toContain("06:15–10:00");
+  }
+  for (const g of previouslyOpenGroups) {
+    const [channel] = g.channels;
     expect(channelStatus(race, g, channel, beforeClose)).toBe("open");
     expect(channelStatus(race, g, channel, cutoff)).toBe("closed");
   }
-  expect(listDeadline(race, race.groups, beforeClose)?.date).toBe(cutoff);
+  expect(listDeadline(race, previouslyOpenGroups, beforeClose)?.date).toBe(cutoff);
   expect(listDeadline(race, race.groups, cutoff)).toBeNull();
 });
