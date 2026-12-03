@@ -5,6 +5,8 @@ const terms: Readonly<Record<string, string>> = {
     "The organiser lists 1 December at 23:59 HKT as the registration deadline.",
   "報名已額滿。青年及先進 6–8 組報名費為田總註冊運動員 HK$150、非註冊運動員 HK$200；其餘組別分別為 HK$300 及 HK$350。":
     "Registration is full. For Junior and Masters 6–8, entry fees were HK$150 for HKAAA-registered athletes and HK$200 for unregistered athletes. For all other categories, the respective fees were HK$300 and HK$350.",
+  "青年及先進 6–8 組報名費為田總註冊運動員 HK$150、非註冊運動員 HK$200；其餘組別分別為 HK$300 及 HK$350。":
+    "For Junior and Masters 6–8, entry fees were HK$150 for HKAAA-registered athletes and HK$200 for unregistered athletes. For other categories, the fees were HK$300 and HK$350 respectively.",
   "大圍圍方 3 樓 312 號 ASICS 店。12 月 9–11 日 12:30–20:30，12 日 11:30–17:00。":
     "ASICS, Shop 312, Level 3, The Wai, Tai Wai. 9–11 December, 12:30–20:30. 12 December, 11:30–17:00.",
   "07:15 停止收件，10:30 關閉，請於關閉前取回。":
