@@ -12,6 +12,8 @@ import {
   type RegistrationStatus,
 } from "./types";
 import { normalizeRaceSearch, raceSearchText } from "./race-search";
+import { englishDistance } from "./english-races";
+import { timedLapLabel } from "./timed-lap.mjs";
 import { registrationSoldOutSource } from "./registration-sold-out.mjs";
 import {
   registrationClosingTime as closingTime,
@@ -70,6 +72,17 @@ export function displayDate(date: string, options?: Intl.DateTimeFormatOptions) 
 }
 export function distanceLabel(km: number) {
   return Math.abs(km - 21.0975) < 0.1 ? "半馬" : Math.abs(km - 42.195) < 0.1 ? "全馬" : `${km}K`;
+}
+export function groupDistanceLabel(group: RaceGroup, english = false) {
+  if (group.timedLap) return timedLapLabel(group.timedLap, english);
+  return group.distanceKm === null ? "" : (english ? englishDistance : distanceLabel)(group.distanceKm);
+}
+
+export function compareGroupDistances(a: RaceGroup, b: RaceGroup, ascending: boolean) {
+  return (
+    Number(a.distanceKm === null) - Number(b.distanceKm === null) ||
+    ((a.distanceKm ?? 0) - (b.distanceKm ?? 0)) * (ascending ? 1 : -1)
+  );
 }
 export type Clock = string | Date;
 export function clockTime(now: Clock) {
@@ -200,8 +213,9 @@ export function statusSummary(
           : registrationLabels[key],
   };
 }
-export function distanceMatches(km: number, selection: string[]) {
+export function distanceMatches(km: number | null, selection: string[]) {
   if (!selection.length) return true;
+  if (km === null) return false;
   const label = distanceLabel(km);
   return (
     selection.includes(label) ||
@@ -254,8 +268,8 @@ export function selectRaces(races: Race[], f: Filters, now: Clock) {
       if (f.from && (g.endDate ?? g.date) < f.from) return [];
       if (f.to && g.date > f.to) return [];
       if (!distanceMatches(g.distanceKm, f.distances)) return [];
-      if (f.min && g.distanceKm < Number(f.min)) return [];
-      if (f.max && g.distanceKm > Number(f.max)) return [];
+      if (f.min && (g.distanceKm === null || g.distanceKm < Number(f.min))) return [];
+      if (f.max && (g.distanceKm === null || g.distanceKm > Number(f.max))) return [];
       const channels = g.channels.filter(
         (channel) =>
           (!f.channels.length || charityFilter || f.channels.includes(channel.type)) &&
@@ -273,13 +287,20 @@ export function selectRaces(races: Race[], f: Filters, now: Clock) {
   if (f.sort === "distance" || f.sort === "distance-desc") {
     const longestFirst = f.sort === "distance-desc";
     const distance = longestFirst ? Math.max : Math.min;
-    const sortDistance = ({ groups }: (typeof result)[number]) =>
-      distance(...groups.map((group) => group.distanceKm));
+    const sortDistance = ({ groups }: (typeof result)[number]) => {
+      const values = groups.flatMap((group) => (group.distanceKm === null ? [] : [group.distanceKm]));
+      return values.length ? distance(...values) : null;
+    };
     const direction = longestFirst ? -1 : 1;
-    return result.sort(
-      (a, b) =>
-        direction * (sortDistance(a) - sortDistance(b)) || a.race.date.localeCompare(b.race.date),
-    );
+    return result.sort((a, b) => {
+      const left = sortDistance(a);
+      const right = sortDistance(b);
+      return (
+        Number(left === null) - Number(right === null) ||
+        direction * ((left ?? 0) - (right ?? 0)) ||
+        a.race.date.localeCompare(b.race.date)
+      );
+    });
   }
   const nearestDeadline = ({ race, groups }: (typeof result)[number]) =>
     Math.min(

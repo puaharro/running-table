@@ -8197,5 +8197,252 @@
         ]
       }
     ]
+  },
+  {
+    "id": "yim-tin-tsai-charity-relay-2027",
+    "slug": "yim-tin-tsai-charity-relay-2027",
+    "name": "基甸事工「鹽」出必行 2027 結伴慈善接力跑",
+    "englishName": "Gideon Ministries Yim Tin Tsai Charity Relay 2027",
+    "date": "2027-01-09",
+    "endDate": "2027-01-09",
+    "region": "新界",
+    "country": "香港",
+    "district": "西貢",
+    "venue": "西貢鹽田梓環島徑",
+    "sport": "路跑",
+    "tags": [
+      "接力",
+      "慈善"
+    ],
+    "status": "scheduled",
+    "organizer": "基甸事工",
+    "summary": "四人一隊接力，按兩小時內完成的總圈數計算成績。",
+    "highlights": [
+      "每隊報名費 HK$800，另設每隊最低籌款 HK$2,000。",
+      "官方列 50 隊名額，額滿即止。即時名額待核實。"
+    ],
+    "transport": "官網列下午 2 時在西貢碼頭火山探知館外集合。",
+    "sourceUrl": "https://www.gideonmin.org/charity_run_togethe_2027.html",
+    "updatedAt": "2026-12-04",
+    "verification": "verified",
+    "publication": "published",
+    "verifiedAt": "2026-12-04T05:59:05.534Z",
+    "sources": [
+      {
+        "id": "yim-tin-tsai-charity-relay-2027-official",
+        "title": "主辦方本屆活動資料",
+        "url": "https://www.gideonmin.org/charity_run_togethe_2027.html",
+        "checkedAt": "2026-12-04T05:59:05.534Z",
+        "fields": [
+          "date",
+          "venue",
+          "groups.timedLap",
+          "groups.startTime",
+          "groups.price",
+          "channels.registration",
+          "transport"
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "yim-tin-tsai-charity-relay-2027-group-1",
+        "name": "學界組",
+        "distanceKm": null,
+        "timedLap": {
+          "durationMinutes": 120,
+          "lapDistanceKm": 1.5
+        },
+        "date": "2027-01-09",
+        "startTime": "2027-01-09T17:00:00+08:00",
+        "sourceIds": [
+          "yim-tin-tsai-charity-relay-2027-official"
+        ],
+        "channels": [
+          {
+            "id": "yim-tin-tsai-charity-relay-2027-group-1-general",
+            "type": "general",
+            "name": "隊際報名",
+            "price": 800,
+            "currency": "HKD",
+            "priceUnit": "每隊",
+            "priceNote": "另須每隊籌款至少 HK$2,000。",
+            "status": "unknown",
+            "registrationDeadlineCondition": "until-full",
+            "registrationMethod": "按主辦方報名安排",
+            "eligibility": "四人一隊，至少一名女性。",
+            "sourceIds": [
+              "yim-tin-tsai-charity-relay-2027-official"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "yim-tin-tsai-charity-relay-2027-group-2",
+        "name": "企業組",
+        "distanceKm": null,
+        "timedLap": {
+          "durationMinutes": 120,
+          "lapDistanceKm": 1.5
+        },
+        "date": "2027-01-09",
+        "startTime": "2027-01-09T17:00:00+08:00",
+        "sourceIds": [
+          "yim-tin-tsai-charity-relay-2027-official"
+        ],
+        "channels": [
+          {
+            "id": "yim-tin-tsai-charity-relay-2027-group-2-general",
+            "type": "general",
+            "name": "隊際報名",
+            "price": 800,
+            "currency": "HKD",
+            "priceUnit": "每隊",
+            "priceNote": "另須每隊籌款至少 HK$2,000。",
+            "status": "unknown",
+            "registrationDeadlineCondition": "until-full",
+            "registrationMethod": "按主辦方報名安排",
+            "eligibility": "四人一隊，至少一名女性。",
+            "sourceIds": [
+              "yim-tin-tsai-charity-relay-2027-official"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "yim-tin-tsai-charity-relay-2027-group-3",
+        "name": "教會組",
+        "distanceKm": null,
+        "timedLap": {
+          "durationMinutes": 120,
+          "lapDistanceKm": 1.5
+        },
+        "date": "2027-01-09",
+        "startTime": "2027-01-09T17:00:00+08:00",
+        "sourceIds": [
+          "yim-tin-tsai-charity-relay-2027-official"
+        ],
+        "channels": [
+          {
+            "id": "yim-tin-tsai-charity-relay-2027-group-3-general",
+            "type": "general",
+            "name": "隊際報名",
+            "price": 800,
+            "currency": "HKD",
+            "priceUnit": "每隊",
+            "priceNote": "另須每隊籌款至少 HK$2,000。",
+            "status": "unknown",
+            "registrationDeadlineCondition": "until-full",
+            "registrationMethod": "按主辦方報名安排",
+            "eligibility": "四人一隊，至少一名女性。",
+            "sourceIds": [
+              "yim-tin-tsai-charity-relay-2027-official"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "yim-tin-tsai-charity-relay-2027-group-4",
+        "name": "跑會組",
+        "distanceKm": null,
+        "timedLap": {
+          "durationMinutes": 120,
+          "lapDistanceKm": 1.5
+        },
+        "date": "2027-01-09",
+        "startTime": "2027-01-09T17:00:00+08:00",
+        "sourceIds": [
+          "yim-tin-tsai-charity-relay-2027-official"
+        ],
+        "channels": [
+          {
+            "id": "yim-tin-tsai-charity-relay-2027-group-4-general",
+            "type": "general",
+            "name": "隊際報名",
+            "price": 800,
+            "currency": "HKD",
+            "priceUnit": "每隊",
+            "priceNote": "另須每隊籌款至少 HK$2,000。",
+            "status": "unknown",
+            "registrationDeadlineCondition": "until-full",
+            "registrationMethod": "按主辦方報名安排",
+            "eligibility": "四人一隊，至少一名女性。",
+            "sourceIds": [
+              "yim-tin-tsai-charity-relay-2027-official"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "yim-tin-tsai-charity-relay-2027-group-5",
+        "name": "公開組",
+        "distanceKm": null,
+        "timedLap": {
+          "durationMinutes": 120,
+          "lapDistanceKm": 1.5
+        },
+        "date": "2027-01-09",
+        "startTime": "2027-01-09T17:00:00+08:00",
+        "sourceIds": [
+          "yim-tin-tsai-charity-relay-2027-official"
+        ],
+        "channels": [
+          {
+            "id": "yim-tin-tsai-charity-relay-2027-group-5-general",
+            "type": "general",
+            "name": "隊際報名",
+            "price": 800,
+            "currency": "HKD",
+            "priceUnit": "每隊",
+            "priceNote": "另須每隊籌款至少 HK$2,000。",
+            "status": "unknown",
+            "registrationDeadlineCondition": "until-full",
+            "registrationMethod": "按主辦方報名安排",
+            "eligibility": "四人一隊，至少一名女性。",
+            "sourceIds": [
+              "yim-tin-tsai-charity-relay-2027-official"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "yim-tin-tsai-charity-relay-2027-group-6",
+        "name": "家庭組",
+        "distanceKm": null,
+        "timedLap": {
+          "durationMinutes": 120,
+          "lapDistanceKm": 1.5
+        },
+        "date": "2027-01-09",
+        "startTime": "2027-01-09T17:00:00+08:00",
+        "sourceIds": [
+          "yim-tin-tsai-charity-relay-2027-official"
+        ],
+        "channels": [
+          {
+            "id": "yim-tin-tsai-charity-relay-2027-group-6-general",
+            "type": "general",
+            "name": "隊際報名",
+            "price": 800,
+            "currency": "HKD",
+            "priceUnit": "每隊",
+            "priceNote": "另須每隊籌款至少 HK$2,000。",
+            "status": "unknown",
+            "registrationDeadlineCondition": "until-full",
+            "registrationMethod": "按主辦方報名安排",
+            "eligibility": "四人一隊，至少一人為 8 至 12 歲。",
+            "sourceIds": [
+              "yim-tin-tsai-charity-relay-2027-official"
+            ]
+          }
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "date": "2026-12-04",
+        "note": "按本屆官方資料首次收錄四人接力。全程距離按隊伍完成圈數而定。"
+      }
+    ]
   }
 ]

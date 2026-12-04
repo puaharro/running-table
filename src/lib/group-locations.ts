@@ -16,8 +16,10 @@ export function groupLocations(race: Race, groups: RaceGroup[]) {
       entry = { venue, region, distances: [] };
       locations.push(entry);
     }
-    const distance = distanceLabel(group.distanceKm);
-    if (!entry.distances.includes(distance)) entry.distances.push(distance);
+    if (group.distanceKm !== null) {
+      const distance = distanceLabel(group.distanceKm);
+      if (!entry.distances.includes(distance)) entry.distances.push(distance);
+    }
   }
   return locations;
 }

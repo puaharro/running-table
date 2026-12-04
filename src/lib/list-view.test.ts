@@ -3,7 +3,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { races } from "@/data/races";
 import { RaceExplorer } from "@/components/race-explorer";
-import { defaultFilters, parseFilters, selectRaces, serializeFilters } from "./races";
+import { assertCatalog } from "./catalog";
+import { defaultFilters, groupDistanceLabel, parseFilters, selectRaces, serializeFilters } from "./races";
 import {
   calendarFilterRelaxation,
   calendarOptionCounts,
@@ -17,6 +18,31 @@ import {
 import { distanceOptions, regions, type Filters } from "./types";
 import { resultsEntry, resultsHref, safeResultsHref } from "./results-location";
 const now = "2026-11-07T02:00:00Z";
+
+it("displays lap length without using it as the race distance", () => {
+  const [fixed] = races;
+  const group = {
+    ...fixed.groups[0],
+    id: "timed-lap-fixture-group",
+    distanceKm: null,
+    timedLap: { durationMinutes: 120, lapDistanceKm: 1.5 },
+  };
+  const timed = { ...fixed, id: "timed-lap-fixture", slug: "timed-lap-fixture", groups: [group] };
+  expect(() => assertCatalog([timed])).not.toThrow();
+  expect(() => assertCatalog([{ ...timed, groups: [{ ...group, distanceKm: 1.5 }] }])).toThrow(
+    "blank total distance",
+  );
+  expect(groupDistanceLabel(group)).toBe("2 小時計圈・每圈約 1.5 公里");
+  const filters = { ...defaultFilters, view: "all" as const };
+  expect(selectRaces([timed], filters, now)).toHaveLength(1);
+  expect(selectRaces([timed], { ...filters, min: "1", max: "2" }, now)).toEqual([]);
+  for (const sort of ["distance", "distance-desc"] as const) {
+    expect(selectRaces([timed, fixed], { ...filters, sort }, now).map(({ race }) => race.id)).toEqual([
+      fixed.id,
+      timed.id,
+    ]);
+  }
+});
 
 it("sorts by the shortest or longest matching group and retains distance order in the URL", () => {
   const [base] = races;
@@ -159,7 +185,7 @@ it("keeps page and race anchor through a safe detail return while saved-list ent
 it("shows matched distances and links directly to the matched half-marathon group", () => {
   const filters = { ...defaultFilters, view: "all" as const, q: "主賽事", distances: ["半馬"] };
   const result = selectRaces(races, filters, now)[0];
-  expect(result.groups.every((g) => Math.abs(g.distanceKm - 21.0975) < 0.1)).toBe(true);
+  expect(result.groups.every((g) => g.distanceKm !== null && Math.abs(g.distanceKm - 21.0975) < 0.1)).toBe(true);
   expect(filteredRaceHref(result.race, result.groups, filters)).toContain(
     `#group-${result.groups[0].id}`,
   );

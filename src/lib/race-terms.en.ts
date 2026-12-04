@@ -1,6 +1,30 @@
 import { englishDate } from "./english-races";
 
 const terms: Readonly<Record<string, string>> = {
+  "四人一隊接力，按兩小時內完成的總圈數計算成績。":
+    "Teams of four run a relay. Results are based on the number of laps completed in two hours.",
+  "每隊報名費 HK$800，另設每隊最低籌款 HK$2,000。":
+    "The entry fee is HK$800 per team, with a separate minimum fundraising amount of HK$2,000.",
+  "官方列 50 隊名額，額滿即止。即時名額待核實。":
+    "The organiser lists 50 team places. Entry closes when full, and current availability is unconfirmed.",
+  "官網列下午 2 時在西貢碼頭火山探知館外集合。":
+    "The organiser lists a 14:00 meeting time outside the Volcano Discovery Centre at Sai Kung Pier.",
+  "西貢鹽田梓環島徑": "Yim Tin Tsai Island Trail, Sai Kung",
+  "基甸事工": "Gideon Ministries",
+  "學界組": "School teams",
+  "企業組": "Corporate teams",
+  "教會組": "Church teams",
+  "跑會組": "Running club teams",
+  "公開組": "Open teams",
+  "家庭組": "Family teams",
+  "隊際報名": "Team registration",
+  "另須每隊籌款至少 HK$2,000。": "Each team must also raise at least HK$2,000.",
+  "四人一隊，至少一人為 8 至 12 歲。": "Four per team, including at least one participant aged 8 to 12.",
+  "四人一隊，至少一名女性。": "Four per team, including at least one female participant.",
+  "按主辦方報名安排": "Follow the organiser's registration instructions",
+  "主辦方本屆活動資料": "Official event details for this edition",
+  "按本屆官方資料首次收錄四人接力。全程距離按隊伍完成圈數而定。":
+    "First listed using the official details for the four-person relay. Each team's total distance depends on the laps completed.",
   "童您跑設 1 公里歡樂跑及 3 公里障礙跑，與翌年 1 月 3 日在迪士尼舉行的超能跑為兩場獨立活動。":
     "WondeRun features a 1 km fun run and a 3 km obstacle run. It is a separate event from PoweRun at Disneyland on 3 January.",
   "香港站連續兩日舉行，設 2 公里主題趣味跑，分個人、二人及家庭二人組。":

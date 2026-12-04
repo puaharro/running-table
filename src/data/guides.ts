@@ -14,7 +14,7 @@ export interface Guide {
 export function guideMatchesRace(guide: Guide, race: Race) {
   return (
     !guide.relatedDistance ||
-    race.groups.some((group) => distanceLabel(group.distanceKm) === guide.relatedDistance)
+    race.groups.some((group) => group.distanceKm !== null && distanceLabel(group.distanceKm) === guide.relatedDistance)
   );
 }
 

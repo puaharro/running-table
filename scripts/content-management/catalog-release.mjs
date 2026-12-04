@@ -158,7 +158,7 @@ const listingKeys = new Set(
   ),
 );
 const groupKeys = new Set(
-  "id name distanceKm date endDate limit startTime region venue sourceIds channels charityEntry ratingEvidence course logistics".split(
+  "id name distanceKm timedLap date endDate limit startTime region venue sourceIds channels charityEntry ratingEvidence course logistics".split(
     " ",
   ),
 );
@@ -184,6 +184,8 @@ function checkListing(listing) {
     fail("請提供分組及官方來源。");
   for (const group of listing.groups) {
     publicObject(group, groupKeys);
+    if (group.timedLap !== undefined)
+      publicObject(group.timedLap, new Set(["durationMinutes", "lapDistanceKm"]));
     if (!Array.isArray(group.channels)) fail("請提供分組報名渠道。");
     group.channels.forEach((channel) => publicObject(channel, channelKeys));
     if (group.charityEntry) publicObject(group.charityEntry, new Set(["officialUrl"]));

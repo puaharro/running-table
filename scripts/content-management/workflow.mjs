@@ -1,4 +1,5 @@
 import { validateReviewHighlights } from "../../src/lib/cms-runtime-schema.mjs";
+import { validTimedLap } from "../../src/lib/timed-lap.mjs";
 import { assessmentMaterials, scopedMaterials, topicKeys, validateAssessment } from "./editorial-data.mjs";
 import { researchBasis, draftBasisStatus } from "./research-state.mjs";
 import { materials } from "./materials.mjs";
@@ -236,7 +237,9 @@ export class Workflow {
     const d = structuredClone(input.data);
     let basis = {};
     if (input.kind === "race") {
-      exact(d, ["name", "year", "date", "groups", "official_url", "notes"]);
+      exact(d, ["name", "year", "date", "groups", "official_url", "notes",
+        ...(Object.hasOwn(d, "timedLap") ? ["timedLap"] : []),
+      ]);
       if (
         !/^private-[a-f0-9-]{36}$/.test(input.id) ||
         !text(d.name, 160) ||
@@ -247,6 +250,8 @@ export class Workflow {
         !text(d.official_url, 2000)
       )
         fail("請檢查賽事名稱、組別及資料長度。");
+      if (d.timedLap !== undefined && (!d.groups.trim() || !validTimedLap(d.timedLap)))
+        fail("計圈賽須有組別、有效比賽分鐘及每圈公里數。");
       if (
         d.date &&
         (!/^\d{4}-\d{2}-\d{2}$/.test(d.date) ||
@@ -520,7 +525,12 @@ export function privateRaces(content) {
     groups: r.data.groups
       .split(/\n/)
       .filter(Boolean)
-      .map((name, i) => ({ id: `${r.id}-${i}`, name, channels: [] })),
+      .map((name, i) => ({
+        id: `${r.id}-${i}`,
+        name,
+        channels: [],
+        ...(r.data.timedLap && { distanceKm: null, timedLap: r.data.timedLap }),
+      })),
     venue: "未知",
     summary: r.data.notes,
     sourceUrl: r.data.official_url,

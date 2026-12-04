@@ -1,12 +1,12 @@
 "use client";
 
-import { englishDate, englishDistance, language } from "@/lib/english-races";
+import { englishDate, language } from "@/lib/english-races";
 import { englishRaceTerm } from "@/lib/race-terms.en";
 import { useEffect, useState, type ReactNode } from "react";
 import { useClock } from "@/lib/use-clock";
 import {
   displayDate,
-  distanceLabel,
+  groupDistanceLabel,
   hongKongToday,
   registrationCountdown,
   validDate,
@@ -108,6 +108,7 @@ export function PublicRegistrationCountdown({
       ) : (
         group && <p className="public-registration-group">{englishRaceTerm(group.name, english)}</p>
       )}
+      {group?.timedLap && <p>{groupDistanceLabel(group, english)}</p>}
       {group?.channels.length ? (
         <ul
           key={group.id}
@@ -223,7 +224,7 @@ export function RegistrationGroups({
           tabIndex={-1}
         >
           <div className="group-card-top">
-            <strong>{(english ? englishDistance : distanceLabel)(group.distanceKm)}</strong>
+            <strong>{groupDistanceLabel(group, english)}</strong>
           </div>
           <h3>
             {englishRaceTerm(group.name, english)}
@@ -360,11 +361,17 @@ export function RaceOverview({
           </dd>
         </div>
         <div className="race-overview-feature">
-          <dt>{t("距離", "Distances")}</dt>
+          <dt>
+            {race.groups.every((group) => group.timedLap)
+              ? t("賽制", "Format")
+              : race.groups.some((group) => group.timedLap)
+                ? t("距離／賽制", "Distance / format")
+                : t("距離", "Distances")}
+          </dt>
           <dd>
             {[
               ...new Set(
-                race.groups.map((g) => (english ? englishDistance : distanceLabel)(g.distanceKm)),
+                race.groups.map((group) => groupDistanceLabel(group, english)),
               ),
             ].join(" / ")}
           </dd>
