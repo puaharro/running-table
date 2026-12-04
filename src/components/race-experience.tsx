@@ -7,6 +7,7 @@ import { publishedRaceExperience, publishedReviewsForGroup } from "@/lib/publish
 import { runnerOpinionsForGroup, unscopedRunnerOpinionsForRace } from "@/data/runner-opinions";
 import { language } from "@/lib/english-races";
 import { localRatingAssessment } from "@/lib/local-rating-preview";
+import type { ReactNode } from "react";
 import type { Race } from "@/lib/types";
 import { RaceConfirmedExperience } from "./confirmed-race-experience";
 import { RaceRatingAssessmentPreview } from "./race-rating-assessment-preview";
@@ -14,6 +15,44 @@ import { EditorialReviewCard, GroupRatings } from "./group-ratings";
 import { RaceRunnerCopy } from "./race-runner-copy";
 import { RunnerAccountHelp } from "./runner-account-topics";
 import { UnscopedRunnerOpinions } from "./runner-opinions";
+
+function RunnerAccountGroup({
+  group,
+  editions,
+  english,
+  showSingleYear = false,
+  children,
+}: {
+  group: Race["groups"][number];
+  editions: { year: number; anchor: string }[];
+  english: boolean;
+  showSingleYear?: boolean;
+  children: ReactNode;
+}) {
+  const t = language(english);
+  return (
+    <section className="experience-compact scored-account-editions">
+      <header className="runner-account-editions-header">
+        <h3>{englishRaceTerm(group.name, english)}</h3>
+        {(showSingleYear || editions.length > 1) && (
+          <nav
+            aria-label={t(
+              `${group.name}跑手分享年份`,
+              `${englishRaceTerm(group.name, true)} runner account editions`,
+            )}
+          >
+            {editions.map(({ year, anchor }) => (
+              <a key={year} href={`#${anchor}`}>
+                {year}
+              </a>
+            ))}
+          </nav>
+        )}
+      </header>
+      {children}
+    </section>
+  );
+}
 
 export function raceExperience(race: Race) {
   const published = publishedRaceExperience(race);
@@ -69,6 +108,14 @@ export function RaceExperienceSections({
   const t = language(english);
   const latestId = combinedRunnerCopy ? "runner-copy" : "runner-account-latest";
   const archiveGroupRatings = race.id === "standard-chartered-hk-marathon-2027" && scored.length > 0;
+  const bridgeAccounts =
+    race.id === "hzmb-half-marathon-2026" &&
+    combinedRunnerCopy &&
+    confirmed &&
+    runnerCopyGroup &&
+    !scored.some((copy) => copy.groupId === runnerCopyGroup.id)
+      ? { group: runnerCopyGroup, current: combinedRunnerCopy, past: confirmed }
+      : null;
   const groupRatings = race.groups.map((group) => {
     const groupExperience = confirmed?.groupId === group.id ? confirmed : null;
     return (
@@ -166,7 +213,7 @@ export function RaceExperienceSections({
   );
   return (
     <>
-      {scored.length > 0 && (
+      {(scored.length > 0 || bridgeAccounts) && (
         <section
           id="scored-runner-accounts"
           className="race-runner-copy"
@@ -175,28 +222,56 @@ export function RaceExperienceSections({
           <h2 id="scored-accounts-title">{t("跑手評價及評分", "Runner accounts and scores")}</h2>
           <RunnerAccountHelp english={english} />
           <ScoredAccountLinks />
+          {bridgeAccounts && (
+            <RunnerAccountGroup
+              group={bridgeAccounts.group}
+              editions={[
+                { year: Number(currentYear), anchor: "runner-copy" },
+                { year: bridgeAccounts.past.year, anchor: "race-confirmed-experience" },
+              ]}
+              english={english}
+            >
+              <details open name={`scored-${bridgeAccounts.group.id}`} data-account-edition>
+                <summary>
+                  {currentYear} · {englishRaceTerm(bridgeAccounts.group.name, english)} ·{" "}
+                  {t("跑手分享", "Runner accounts")}
+                </summary>
+                <RaceRunnerCopy
+                  english={english}
+                  copy={bridgeAccounts.current}
+                  year={currentYear}
+                  group={bridgeAccounts.group.name}
+                  groupId={bridgeAccounts.group.id}
+                  embedded
+                />
+              </details>
+              <details name={`scored-${bridgeAccounts.group.id}`} data-account-edition>
+                <summary>
+                  {bridgeAccounts.past.year} · {englishRaceTerm(bridgeAccounts.group.name, english)} ·{" "}
+                  {t("跑手分享及評分", "Runner accounts and scores")}
+                </summary>
+                <RaceConfirmedExperience
+                  english={english}
+                  experience={bridgeAccounts.past}
+                  currentYear={currentYear}
+                  reviewAnchor={reviewAnchor}
+                  embedded
+                  showTopicScores
+                />
+              </details>
+            </RunnerAccountGroup>
+          )}
           {race.groups.map((group) => {
             const copies = scored.filter((copy) => copy.groupId === group.id);
             if (!copies.length) return null;
             return (
-              <section key={group.id} className="experience-compact scored-account-editions">
-                <header className="runner-account-editions-header">
-                  <h3>{englishRaceTerm(group.name, english)}</h3>
-                  {(archiveGroupRatings || copies.length > 1) && (
-                    <nav
-                      aria-label={t(
-                        `${group.name}跑手分享年份`,
-                        `${englishRaceTerm(group.name, true)} runner account editions`,
-                      )}
-                    >
-                      {copies.map(({ year }) => (
-                        <a key={year} href={`#scored-${group.id}-${year}`}>
-                          {year}
-                        </a>
-                      ))}
-                    </nav>
-                  )}
-                </header>
+              <RunnerAccountGroup
+                key={group.id}
+                group={group}
+                editions={copies.map(({ year }) => ({ year, anchor: `scored-${group.id}-${year}` }))}
+                english={english}
+                showSingleYear={archiveGroupRatings}
+              >
                 {copies.map((copy, i) => {
                   const anchor = `scored-${group.id}-${copy.year}`;
                   return (
@@ -205,6 +280,7 @@ export function RaceExperienceSections({
                       open={i === 0}
                       name={`scored-${group.id}`}
                       id={anchor}
+                      data-account-edition
                       data-race-id={race.id}
                       data-edition={copy.year}
                       data-group-id={copy.groupId}
@@ -254,17 +330,18 @@ export function RaceExperienceSections({
                     </details>
                   );
                 })}
-              </section>
+              </RunnerAccountGroup>
             );
           })}
         </section>
       )}
-      {archivedPrevious || archiveGroupRatings ? (
-        <details className="race-runner-copy" data-archived-accounts>
-          <summary>{t("先前已發布稿件", "Previously published accounts")}</summary>
+      {bridgeAccounts ? (
+        ratingAssessment && <RaceRatingAssessmentPreview draft={ratingAssessment} />
+      ) : archivedPrevious || archiveGroupRatings ? (
+        <div className="race-runner-copy" data-archived-accounts>
           {existing}
           {archiveGroupRatings && groupRatings}
-        </details>
+        </div>
       ) : (
         existing
       )}

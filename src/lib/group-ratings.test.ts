@@ -371,9 +371,10 @@ describe("race detail as the main review reading location", () => {
       expect(html).not.toContain('<details class="historical-reviews"');
       expect(html).not.toContain('<details class="review-full" open');
       if (race.id === main.id) {
-        const archive = '<details class="race-runner-copy" data-archived-accounts="true">';
+        const archive = '<div class="race-runner-copy" data-archived-accounts="true">';
         const archiveStart = html.indexOf(archive);
         expect(archiveStart).toBeGreaterThan(0);
+        expect(html).not.toContain("先前已發布稿件");
         const current = html.slice(0, archiveStart);
         const previous = html.slice(archiveStart);
         for (const anchor of ["scored-schkm-2027-marathon-2026", "scored-schkm-2027-half-2025"]) {

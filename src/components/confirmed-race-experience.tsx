@@ -14,12 +14,14 @@ export function RaceConfirmedExperience({
   reviewAnchor,
   english = false,
   embedded = false,
+  showTopicScores = false,
 }: {
   experience: ConfirmedRaceExperience;
   currentYear: string;
   reviewAnchor?: string;
   english?: boolean;
   embedded?: boolean;
+  showTopicScores?: boolean;
 }) {
   const t = language(english);
   return (
@@ -79,7 +81,21 @@ export function RaceConfirmedExperience({
             </p>
           </div>
         </details>
-        <RunnerAccountTopics sections={e.sections} english={english} />
+        <RunnerAccountTopics
+          sections={e.sections}
+          english={english}
+          summaryScores={
+            showTopicScores
+              ? {
+                  賽道: e.assessments.course.score,
+                  補給: e.assessments.aid.score,
+                  寄存: null,
+                  交通: null,
+                  大會安排: e.assessments.organization.score,
+                }
+              : undefined
+          }
+        />
       </div>
     </section>
   );

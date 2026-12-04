@@ -35,4 +35,4 @@ Reference: [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
 
 ## Runner accounts presentation
 
-For runner accounts across editions, use the [Hong Kong–Zhuhai–Macao Bridge Half Marathon layout](skills/nxtgo-site-qa/SKILL.md#跑手分享年份切換) as the format for race pages.
+For runner accounts and scores, use the [Standard Chartered Hong Kong Marathon layout](skills/nxtgo-site-qa/SKILL.md#跑手分享年份切換) as the format for race pages.
