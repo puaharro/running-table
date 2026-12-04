@@ -1418,6 +1418,9 @@
   border: 0;
   background: none;
 }
+#race-runner-accounts > [data-archived-accounts]:not(:has(:target)) {
+  display: none;
+}
 #race-runner-accounts .runner-account-editions-header {
   padding-block-end: var(--space-3);
   margin-block-end: var(--space-4);

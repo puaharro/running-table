@@ -145,7 +145,53 @@ export function contentTargets() {
   });
 }
 
-export function checkContent(html, record) {
+export function checkBridgeAccountLayout(html, record, english = false) {
+  const panel = only(
+    elements(html, "section", (tag) => tag.includes(' id="scored-runner-accounts"')),
+    "bridge runner accounts and scores",
+  );
+  assert.equal(
+    plain(only(elements(panel, "h2", (tag) => tag.includes(' id="scored-accounts-title"')), "title")),
+    english ? "Runner accounts and scores" : "跑手評價及評分",
+  );
+  const group = only(elements(panel, "section", hasClass("scored-account-editions")), "half marathon");
+  const nav = only(elements(group, "nav"), "edition navigation");
+  assert.deepEqual(
+    elements(nav, "a").map((link) => [plain(link), /href="#([^"]+)"/.exec(link)?.[1]]),
+    [["2026", "runner-copy"], [String(record.year), "race-confirmed-experience"]],
+  );
+  const editions = elements(group, "details", (tag) => tag.includes("data-account-edition"));
+  assert.equal(editions.length, 2);
+  const openTag = (edition) => edition.slice(0, edition.indexOf(">"));
+  for (const edition of editions)
+    assert.ok(openTag(edition).includes(` name="scored-${record.groupId}"`));
+  assert.match(openTag(editions[0]), /\sopen(?:[\s=]|$)/);
+  assert.doesNotMatch(openTag(editions[1]), /\sopen(?:[\s=]|$)/);
+  assert.ok(editions[0].includes(' id="runner-copy"'));
+  const past = only(
+    elements(editions[1], "section", (tag) => tag.includes(' id="race-confirmed-experience"')),
+    "2025 bridge account",
+  );
+  checkRunnerTopics(past, record.sections, english ? englishRunnerTopics : undefined, true);
+  const scores = [record.assessments.course.score, record.assessments.aid.score,
+    null, null, record.assessments.organization.score];
+  const topics = elements(past, "details", hasClass("experience-topic")).filter(
+    (topic) => !hasClass("experience-written-review")(openTag(topic)),
+  );
+  topics.forEach((topic, i) => {
+    const summary = only(elements(topic, "summary"), "topic summary");
+    const score = scores[i];
+    if (score === null) {
+      assert.equal(elements(summary, "span", hasClass("experience-topic-stars")).length, 0);
+      assert.ok(plain(summary).includes(english ? "Unrated" : "未評"));
+    } else {
+      const stars = only(elements(summary, "span", hasClass("experience-topic-stars")), "stars");
+      assert.ok(stars.includes(english ? `${score} out of 5 stars` : `${score} 星，滿分 5 星`));
+    }
+  });
+}
+
+export function checkContent(html, record, { scoredTopics = false } = {}) {
   assertConfirmedExperience(record, record.raceId);
   const root = only(
     elements(html, "section", (tag) => /\bid="race-confirmed-experience"/.test(tag)),
@@ -184,7 +230,7 @@ export function checkContent(html, record) {
     );
   });
   assert.ok(plain(details).includes(record.ruleVersion), "missing rating rule version");
-  checkRunnerTopics(root, record.sections);
+  checkRunnerTopics(root, record.sections, undefined, scoredTopics);
   assert.ok(
     !/本機預覽|候選・待覆核|未部署|待人工確認/.test(plain(root)),
     "workflow label in public content",

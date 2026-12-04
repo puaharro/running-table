@@ -71,11 +71,13 @@ export function RunnerAccountTopics({
   english,
   assessment,
   anchor,
+  summaryScores,
 }: {
   sections: RunnerCopySection[];
   english: boolean;
   assessment?: ScoredRunnerCopy["assessment"];
   anchor?: string;
+  summaryScores?: Readonly<Record<string, number | null>>;
 }) {
   const t = language(english);
   const urls = [...new Set(sections.flatMap((s) => s.urls))];
@@ -83,6 +85,7 @@ export function RunnerAccountTopics({
     <>
       {sections.map((s, index) => {
         const item = assessment?.items[index];
+        const score = item ? item.score : summaryScores?.[s.topic];
         return (
           <details
             key={s.topic}
@@ -91,16 +94,16 @@ export function RunnerAccountTopics({
           >
             <summary>
               <strong>{englishRaceTerm(s.topic, english)}</strong>
-              {item ? (
-                item.score === null ? (
+              {score !== undefined ? (
+                score === null ? (
                   <span>{t("未評", "Unrated")}</span>
                 ) : (
                   <span
                     className="experience-topic-stars"
                     role="img"
-                    aria-label={t(`${item.score} 星，滿分 5 星`, `${item.score} out of 5 stars`)}
+                    aria-label={t(`${score} 星，滿分 5 星`, `${score} out of 5 stars`)}
                   >
-                    {"★".repeat(item.score) + "☆".repeat(5 - item.score)}
+                    {"★".repeat(score) + "☆".repeat(5 - score)}
                   </span>
                 )
               ) : (

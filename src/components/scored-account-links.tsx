@@ -8,7 +8,7 @@ export function ScoredAccountLinks() {
       const id = window.location.hash.slice(1);
       const target = document.getElementById(id);
       if (!target) return;
-      const archive = target.closest<HTMLDetailsElement>("details[data-archived-accounts]");
+      const archive = target.closest("[data-archived-accounts]");
       if (archive) {
         for (let ancestor: HTMLElement | null = target; ancestor; ancestor = ancestor.parentElement) {
           if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
@@ -20,13 +20,12 @@ export function ScoredAccountLinks() {
         section.scrollIntoView({ block: "start" });
         return;
       }
-      if (!(target instanceof HTMLDetailsElement) || !target.closest("#scored-runner-accounts"))
-        return;
-
-      const edition = target.closest<HTMLDetailsElement>("[data-edition]");
-      if (edition) edition.open = true;
-      target.open = true;
-      const summary = target.querySelector("summary");
+      const edition = target.closest<HTMLDetailsElement>("details[data-account-edition]");
+      if (!edition?.closest("#scored-runner-accounts")) return;
+      edition.open = true;
+      const details = target instanceof HTMLDetailsElement ? target : edition;
+      details.open = true;
+      const summary = details.querySelector("summary");
       if (focus) summary?.focus({ preventScroll: true });
       target.scrollIntoView({ block: "start" });
     }

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  checkBridgeAccountLayout,
   checkContent,
   contentTargets,
   checkRuntimeRunnerCopy,
@@ -103,7 +104,12 @@ export async function run(args) {
   for (const target of contentTargets()) {
     try {
       const html = await loadPage(target.urlPath);
-      const result = checkContent(html, target.record);
+      const bridge = target.raceId === "hzmb-half-marathon-2026";
+      const result = checkContent(html, target.record, { scoredTopics: bridge });
+      if (bridge) {
+        checkBridgeAccountLayout(html, target.record);
+        checkBridgeAccountLayout(await loadPage("/en" + target.urlPath), target.record, true);
+      }
       console.log(
         `PASS ${result.raceId}: copy v${result.copyRevision}, review v${result.ratingRevision}; five topics, complete wording, sources and limitations match.`,
       );

@@ -2,17 +2,21 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { selectedExperiences } from "../src/lib/confirmed-race-experience-schema.mjs";
-import { contentTargets, checkContent } from "./site-qa/content.mjs";
+import { checkBridgeAccountLayout, contentTargets, checkContent } from "./site-qa/content.mjs";
 
 for (const target of contentTargets()) {
   const html = readFileSync(join("out", target.path), "utf8");
-  checkContent(html, target.record);
-  if (target.raceId === "hzmb-half-marathon-2026")
+  const bridge = target.raceId === "hzmb-half-marathon-2026";
+  checkContent(html, target.record, { scoredTopics: bridge });
+  if (bridge) {
+    checkBridgeAccountLayout(html, target.record);
+    checkBridgeAccountLayout(readFileSync(join("out", "en", target.path), "utf8"), target.record, true);
     assert.equal(
       (html.match(/id="review-hzmb-half-2025-participant-notes"/g) ?? []).length,
       1,
       "preserve one legacy review anchor without duplicating the old same-edition content",
     );
+  }
 }
 function checkTree(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
