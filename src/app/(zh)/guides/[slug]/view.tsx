@@ -1,6 +1,5 @@
 import {
   englishDate,
-  englishDistance,
   englishDistanceTag,
   language,
   localPath,
@@ -13,7 +12,7 @@ import { guideMatchesRace, guides } from "@/data/guides";
 import { publicRaces as races } from "@/data/races";
 import { AdSlot, Breadcrumb, GuideCard, Icon } from "@/components/ui";
 import { RegistrationChecklist } from "@/components/registration-checklist";
-import { displayDate, distanceLabel, hongKongToday } from "@/lib/races";
+import { displayDate, groupDistanceLabel, hongKongToday } from "@/lib/races";
 import { pageMetadata, raceHref, siteName } from "@/lib/site";
 export function generateStaticParams() {
   return guides.map((g) => ({ slug: g.slug }));
@@ -182,9 +181,7 @@ export default async function GuidePage({
                   <p>
                     {[
                       ...new Set(
-                        race.groups.map((group) =>
-                          (english ? englishDistance : distanceLabel)(group.distanceKm),
-                        ),
+                        race.groups.map((group) => groupDistanceLabel(group, english)),
                       ),
                     ].join(" · ")}
                   </p>

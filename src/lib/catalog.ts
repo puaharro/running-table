@@ -3,6 +3,7 @@ import { hongKongToday, validDate } from "./races";
 import { registrationSoldOutSource } from "./registration-sold-out.mjs";
 import { registrationFormOmissionSource } from "./registration-availability.mjs";
 import { channelTypeLabels, registrationLabels, regions, countries, type Race } from "./types";
+import { validTimedLap } from "./timed-lap.mjs";
 
 export function isHttpsUrl(value: unknown): value is string {
   if (typeof value !== "string") return false;
@@ -134,7 +135,15 @@ export function assertCatalog(input: unknown): asserts input is Race[] {
       if (!group.id || groupIds.has(group.id) || !group.name)
         fail(race.id, "invalid or duplicate group");
       groupIds.add(group.id);
-      if (!Number.isFinite(group.distanceKm) || group.distanceKm <= 0 || group.distanceKm > 1000)
+      if (group.timedLap !== undefined) {
+        if (group.distanceKm !== null || !validTimedLap(group.timedLap))
+          fail(group.id, "timed lap groups require a valid format and a blank total distance");
+      } else if (
+        group.distanceKm === null ||
+        !Number.isFinite(group.distanceKm) ||
+        group.distanceKm <= 0 ||
+        group.distanceKm > 1000
+      )
         fail(group.id, "invalid distance");
       if (
         !validDate(group.date) ||

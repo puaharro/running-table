@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { englishDistance, language } from "@/lib/english-races";
+import { language } from "@/lib/english-races";
 import { groupLocations } from "@/lib/group-locations";
 import { englishRaceTerm } from "@/lib/race-terms.en";
-import { channelStatus, distanceLabel, statusSummary } from "@/lib/races";
+import { channelStatus, compareGroupDistances, groupDistanceLabel, statusSummary } from "@/lib/races";
 import { channelPriceHeading, channelPriceLabel } from "@/lib/registration-display";
 import type { Race } from "@/lib/types";
 import { useClock } from "@/lib/use-clock";
@@ -26,12 +26,12 @@ export function RegistrationSummary({
   const now = useClock(initialNow);
   const [sort, setSort] = useState<"ascending" | "descending">();
   const groups = sort
-    ? [...race.groups].sort(
-        (a, b) => (a.distanceKm - b.distanceKm) * (sort === "ascending" ? 1 : -1),
-      )
+    ? [...race.groups].sort((a, b) => compareGroupDistances(a, b, sort === "ascending"))
     : race.groups;
   const fields = [
-    t("距離", "Distance"),
+    race.groups.some((group) => group.timedLap)
+      ? t("距離／賽制", "Distance / format")
+      : t("距離", "Distance"),
     t("起點", "Start"),
     t("資格／時限", "Eligibility / time limit"),
     t("公眾報名", "Public entry"),
@@ -41,7 +41,7 @@ export function RegistrationSummary({
     return {
       group,
       values: [
-        (english ? englishDistance : distanceLabel)(group.distanceKm),
+        groupDistanceLabel(group, english),
         englishRaceTerm(groupLocations(race, [group])[0].venue, english) ??
           t("起點待核實", "Start location unverified"),
         (group.limit && englishRaceTerm(group.limit, english)) ?? t("待核實", "Unverified"),

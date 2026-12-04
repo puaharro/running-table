@@ -13,7 +13,7 @@ import {
   type RaceResult,
 } from "@/lib/list-view";
 import { englishRaceTerm } from "@/lib/race-terms.en";
-import { clockTime, displayDate, distanceLabel, hongKongToday } from "@/lib/races";
+import { clockTime, compareGroupDistances, displayDate, distanceLabel, groupDistanceLabel, hongKongToday } from "@/lib/races";
 import type { Filters, Race } from "@/lib/types";
 import { RaceRecommendation } from "./race-recommendation";
 import { FavoriteButton } from "./race-save";
@@ -183,14 +183,16 @@ export function RaceResultsList({
             const quotaLabel = englishRaceTerm("先到先得，額滿即止", english);
             const distances = [
               ...new Set(
-                race.groups
-                  .map((group) => group.distanceKm)
-                  .sort((a, b) => (distanceAscending ? a - b : b - a))
-                  .map(distanceLabel),
+                [...race.groups]
+                  .sort((a, b) => compareGroupDistances(a, b, distanceAscending))
+                  .flatMap((group) => group.distanceKm === null ? [] : [distanceLabel(group.distanceKm)]),
               ),
             ];
+            const formats = new Set(
+              groups.filter((group) => group.timedLap).map((group) => groupDistanceLabel(group, english)),
+            );
             const matchedDistances = new Set(
-              groups.map((group) => distanceLabel(group.distanceKm)),
+              groups.flatMap((group) => group.distanceKm === null ? [] : [distanceLabel(group.distanceKm)]),
             );
             const hasDistanceFilter = Boolean(
               filters.distances.length || filters.min || filters.max,
@@ -264,6 +266,7 @@ export function RaceResultsList({
                     className="calendar-race-distances"
                     aria-label={t("比賽距離", "Race distances")}
                   >
+                    {[...formats].map((format) => <li key={format}>{format}</li>)}
                     {distances.map((distance) => {
                       const matched = matchedDistances.has(distance);
                       const label = english ? englishDistanceTag(distance) : distance;

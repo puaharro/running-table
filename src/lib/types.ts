@@ -62,10 +62,15 @@ export interface RegistrationChannel {
   registrationNote?: string;
   sourceIds: string[];
 }
+export interface TimedLap {
+  durationMinutes: number;
+  lapDistanceKm: number;
+}
 export interface RaceGroup {
   id: string;
   name: string;
-  distanceKm: number;
+  distanceKm: number | null;
+  timedLap?: TimedLap;
   date: string;
   endDate?: string;
   limit?: string;

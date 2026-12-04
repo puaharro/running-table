@@ -4,10 +4,11 @@ import {
   hongKongToday,
   displayDate,
   formatTimestamp,
+  groupDistanceLabel,
   individualCharityEntryClosed,
   type Clock,
 } from "./races";
-import { englishChannels, englishStatus, englishDistance, language } from "./english-races";
+import { englishChannels, englishStatus, language } from "./english-races";
 import { registrationSources, verifiedRegistrationDeadline } from "./registration-deadline";
 import {
   channelTypeLabels,
@@ -75,7 +76,7 @@ export function listDeadline(race: Race, groups: RaceGroup[], now: Clock, englis
       (item) => item.channel.registrationMethod === "先到先得，額滿即止",
     ),
     scope: english
-      ? `${englishChannels[next.channel.type]} · ${matchingGroups.size > 1 ? `${matchingGroups.size} categories` : englishDistance(next.group.distanceKm)}`
+      ? `${englishChannels[next.channel.type]} · ${matchingGroups.size > 1 ? `${matchingGroups.size} categories` : groupDistanceLabel(next.group, true)}`
       : `${next.channel.name} · ${matchingGroups.size > 1 ? `${matchingGroups.size} 個組別` : next.group.name}`,
   };
 }

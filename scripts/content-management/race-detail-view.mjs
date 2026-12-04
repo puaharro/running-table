@@ -2,6 +2,7 @@ import { monitoringLabel, monitoringSummary } from "../race-monitoring/view.mjs"
 import { observedValue } from "../race-monitoring/scan.mjs";
 import { escapeHtml as e } from "./handoff.mjs";
 import { fields } from "./registration-review.mjs";
+import { timedLapLabel } from "../../src/lib/timed-lap.mjs";
 import { safeLink, shell } from "./views.mjs";
 
 const localTime = new Intl.DateTimeFormat("sv-SE", {
@@ -105,7 +106,7 @@ export function renderRaceDetail(content, token, race) {
     .map(
       ({ group, anchor }) =>
         `<li><a href="#${anchor}">${e(group.name)}</a>
-      <span class="meta">${group.distanceKm != null ? e(group.distanceKm) + " 公里 · " : ""}${group.channels?.length ?? 0} 個報名渠道</span></li>`,
+      <span class="meta">${group.timedLap ? e(timedLapLabel(group.timedLap)) + " · " : group.distanceKm != null ? e(group.distanceKm) + " 公里 · " : ""}${group.channels?.length ?? 0} 個報名渠道</span></li>`,
     )
     .join("");
   const registration = groups
@@ -113,6 +114,7 @@ export function renderRaceDetail(content, token, race) {
       ({ group, anchor, rows }) =>
         `<section class="panel race-detail-group" id="${anchor}">
       <h3>${e(group.name)}</h3>
+      ${group.timedLap ? `<dl><div><dt>賽制</dt><dd>${e(timedLapLabel(group.timedLap))}</dd></div><div><dt>全程距離（公里）</dt><dd></dd></div></dl>` : ""}
       ${group.startTime ? `<p class="meta">起跑時間 · ${e(displayTime(group.startTime))}</p>` : ""}
       ${
         group.channels?.length
