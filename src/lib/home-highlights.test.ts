@@ -63,8 +63,12 @@ it("uses Hong Kong midnight for date-only deadlines and drops timed entries at c
   ).toBe(false);
 });
 
-it("shows an explicitly verified course map and removes expired news", () => {
+it("shows new races for seven Hong Kong calendar days and ignores course-map updates", () => {
   const race = structuredClone(races.find((item) => item.id === "schkm-youth-2027")!);
+  race.changes = [
+    { date: "2026-11-16", note: "首次收錄" },
+    { date: "2026-11-22", note: "核對路線圖" },
+  ];
   race.sources!.push({
     id: "test-course-map",
     title: "Test organiser course map",
@@ -73,12 +77,16 @@ it("shows an explicitly verified course map and removes expired news", () => {
     fields: ["courseMap"],
   });
   const fullCatalog = [race, ...races.filter((entry) => entry.id !== race.id)];
-  const candidates = homeNewsCandidates(fullCatalog);
+  const candidates = homeNewsCandidates(fullCatalog, initialNow);
   expect(candidates.length).toBeLessThan(fullCatalog.length);
+  expect(
+    candidates.find(({ id }) => id === race.id)?.sources?.some((s) => s.id === "test-course-map"),
+  ).toBe(false);
   for (const clock of [
-    "2026-11-16T11:59:00+08:00",
     initialNow,
     "2026-11-18T16:00:00Z",
+    "2026-11-22T15:59:59Z",
+    "2026-11-22T16:00:00Z",
     "2026-11-27T23:59:00+08:00",
     "2026-12-17T12:00:00+08:00",
   ]) {
@@ -88,17 +96,15 @@ it("shows an explicitly verified course map and removes expired news", () => {
       );
     }
   }
-  expect(
-    homeRaceNews([race], "2026-11-16T11:59:00+08:00").some((item) =>
-      item.href.includes("test-course-map"),
-    ),
-  ).toBe(false);
-  expect(
-    homeRaceNews([race], initialNow, true).find((item) => item.category === "Course map"),
-  ).toMatchObject({
-    category: "Course map",
-    href: "/en/races/2027/schkm-youth-2027/#source-test-course-map",
+  const newRaceAt = (clock: string, english = false) =>
+    homeRaceNews([race], clock, english).find(({ kind }) => kind === "new-race");
+  expect(newRaceAt("2026-11-15T15:59:59Z")).toBeUndefined();
+  expect(newRaceAt("2026-11-15T16:00:00Z", true)).toMatchObject({
+    category: "New race",
+    href: "/en/races/2027/schkm-youth-2027/",
   });
+  expect(newRaceAt("2026-11-22T15:59:59Z")?.category).toBe("新增賽事");
+  expect(newRaceAt("2026-11-22T16:00:00Z")).toBeUndefined();
   expect(homeRaceNews([race], "2026-12-17T12:00:00+08:00")).toEqual([]);
 
   const afterSeason = renderToStaticMarkup(
@@ -106,4 +112,20 @@ it("shows an explicitly verified course map and removes expired news", () => {
   );
   expect(afterSeason).toContain("暫無已核實的最新消息");
   expect(afterSeason).toMatch(/href="\/races\/?"/);
+});
+
+it("lets more recent additions replace older news before the seven days expire", () => {
+  const base = races.find((item) => item.id === "schkm-youth-2027")!;
+  const additions = ["14", "16", "12", "15", "16"].map((day, index) => ({
+    ...base,
+    id: `new-${index}`,
+    groups: [],
+    changes: [{ date: `2026-11-${day}`, note: "首次收錄" }],
+  }));
+  expect(homeRaceNews(additions, initialNow).map(({ id }) => id)).toEqual([
+    "new-4-new-race",
+    "new-1-new-race",
+    "new-3-new-race",
+    "new-0-new-race",
+  ]);
 });

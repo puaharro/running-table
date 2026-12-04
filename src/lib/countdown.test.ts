@@ -14,6 +14,15 @@ function event(overrides: Partial<RegistrationChannel> = {}): Race {
     verification: "verified",
     date: "2026-11-15",
     endDate: "2026-11-15",
+    sources: [
+      {
+        id: "test-registration-source",
+        title: "Fictional registration source",
+        url: "https://example.com/registration",
+        fields: ["channels.registration"],
+        checkedAt: now,
+      },
+    ],
     groups: [
       {
         ...races[0].groups[0],
@@ -27,6 +36,7 @@ function event(overrides: Partial<RegistrationChannel> = {}): Race {
             registrationVerifiedAt: "2026-10-24T11:00:00+08:00",
             registrationClosesAt: "2026-10-27T12:00:00+08:00",
             deadline: "2026-10-27",
+            sourceIds: ["test-registration-source"],
             ...overrides,
           },
         ],
@@ -54,6 +64,7 @@ it("counts down only a confirmed public channel and keeps date-only deadlines da
       type: "charity",
       name: "慈善測試",
       registrationClosesAt: "2026-10-25T12:00:00+08:00",
+      deadline: "2026-10-25",
     }).groups[0].channels,
   );
   const render = () =>
@@ -74,6 +85,7 @@ it("shows the earliest available category without linking to entry channels", ()
     id: "earlier-public",
     type: "general",
     registrationClosesAt: "2026-10-25T12:00:00+08:00",
+    deadline: "2026-10-25",
     registrationUrl: "https://example.com/early",
   }).groups[0];
   race.groups.push({ ...earlier, id: "earlier-category", name: "較早截止組別" });

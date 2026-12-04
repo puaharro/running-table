@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { races } from "@/data/races";
-import { RegistrationGroups } from "@/components/live-registration";
+import { PublicRegistrationCountdown, RegistrationGroups } from "@/components/live-registration";
 import { RegistrationSummary } from "@/components/registration-summary";
 import { defaultFilters, parseFilters, selectRaces } from "./races";
 import { normalizeRaceSearch, raceSearchText } from "./race-search";
@@ -73,6 +73,23 @@ describe("mobile list and registration journey", () => {
       "/races/?channel=charity#race-list",
     );
     expect(resultsHref(defaultFilters)).toBe("/races/#race-list");
+  });
+  it("uses the calendar's verified registration wording and deadline in the detail page", () => {
+    const global6k = structuredClone(races.find(({ id }) => id === "world-vision-global-6k-2027")!);
+    const initialNow = "2026-12-04T04:00:00Z";
+    const render = () =>
+      renderToStaticMarkup(
+        createElement(PublicRegistrationCountdown, { race: global6k, initialNow }),
+      );
+    const verified = render();
+    expect(verified).toContain("接受報名");
+    expect(verified).toContain('data-entry-status="open"><time dateTime="2026-12-15">');
+
+    global6k.sources = [];
+    const unverified = render();
+    expect(unverified).toContain('data-entry-status="unknown"');
+    expect(unverified).not.toContain("接受報名");
+    expect(unverified).not.toContain('<time dateTime="2026-12-15">');
   });
   it("makes each multi-channel distance collapsible while showing price, deadline and qualification together", () => {
     const html = renderToStaticMarkup(

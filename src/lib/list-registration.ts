@@ -7,19 +7,30 @@ import {
   individualCharityEntryClosed,
   type Clock,
 } from "./races";
-import { validTimestamp } from "./catalog";
 import { englishChannels, englishStatus, englishDistance, language } from "./english-races";
-import { verifiedRegistrationDeadline } from "./registration-deadline";
+import { registrationSources, verifiedRegistrationDeadline } from "./registration-deadline";
 import {
   channelTypeLabels,
   registrationLabels,
   type Race,
   type RaceGroup,
+  type RegistrationChannel,
   type RegistrationStatus,
 } from "./types";
 
 export const calendarRegistrationLabels = { ...registrationLabels, open: "接受報名" };
 const calendarChannelLabels = { ...channelTypeLabels, general: "一般公眾報名" };
+
+export function listedRegistrationStatus(
+  race: Race,
+  group: RaceGroup,
+  channel: RegistrationChannel,
+  now: Clock,
+): RegistrationStatus {
+  return registrationSources(race, channel, now).length
+    ? channelStatus(race, group, channel, now)
+    : "unknown";
+}
 
 export function listDeadline(race: Race, groups: RaceGroup[], now: Clock, english = false) {
   const candidates = groups.flatMap((group) =>
@@ -87,23 +98,10 @@ export function listRegistration(
   if (race.status === "completed" || race.endDate < hongKongToday(clockTime(now)))
     return { primary: t("賽事已完成", "Race completed") };
   const entries = groups.flatMap((group) =>
-    group.channels.map((channel) => {
-      const sourced =
-        race.verification !== "demo" &&
-        race.sources?.some(
-          (source) =>
-            channel.sourceIds.includes(source.id) &&
-            source.fields.includes("channels.registration") &&
-            validTimestamp(source.checkedAt) &&
-            Date.parse(source.checkedAt) <= clockTime(now).getTime(),
-        );
-      return {
-        type: channel.type,
-        status: sourced
-          ? channelStatus(race, group, channel, now)
-          : ("unknown" as RegistrationStatus),
-      };
-    }),
+    group.channels.map((channel) => ({
+      type: channel.type,
+      status: listedRegistrationStatus(race, group, channel, now),
+    })),
   );
   if (!entries.length && race.charityEntry?.available) {
     if (individualCharityEntryClosed(race, now))

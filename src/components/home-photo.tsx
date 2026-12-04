@@ -12,6 +12,27 @@ interface HomePhotoProps {
   mobileAvif?: string;
 }
 
+export const guidePhotos: Partial<
+  Record<string, { file: string; alt: string; englishAlt: string; height?: number }>
+> = {
+  "choose-your-first-10k": {
+    file: "first-10k.webp",
+    alt: "三位跑手沿海旁並排慢跑",
+    englishAlt: "Three runners jogging side by side along the waterfront",
+  },
+  "race-registration-checklist": {
+    file: "registration-gear.webp",
+    alt: "跑鞋、號碼布同扣針",
+    englishAlt: "Running shoes, a race bib and safety pins",
+  },
+  "compare-half-marathons": {
+    file: "half-marathon.webp",
+    alt: "兩位跑手攤開示意路線圖，比較路線同起伏",
+    englishAlt: "Two runners comparing a route and its elevation on an illustrative course map",
+    height: 384,
+  },
+};
+
 export const runnerAccountPhotos: Partial<
   Record<
     string,

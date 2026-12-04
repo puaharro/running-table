@@ -3,6 +3,7 @@ import { englishGuides } from "@/data/guides.en";
 import Link from "next/link";
 import type { Guide } from "@/data/guides";
 import { siteName } from "@/lib/site";
+import { guidePhotos, HomePhoto } from "./home-photo";
 
 export function Icon({
   name,
@@ -128,33 +129,55 @@ export function AdSlot({
     </aside>
   );
 }
-export function GuideCard({ guide, english = false }: { guide: Guide; english?: boolean }) {
+export function GuideCard({
+  guide,
+  english = false,
+  showCover = false,
+}: {
+  guide: Guide;
+  english?: boolean;
+  showCover?: boolean;
+}) {
   const translation = english ? englishGuides.find((item) => item.slug === guide.slug) : undefined;
+  const photo = showCover ? guidePhotos[guide.slug] : undefined;
   return (
     <Link
       className={`guide-card ${guide.accent}`}
       href={localPath(`/guides/${guide.slug}/`, english)}
     >
-      <div className="guide-graphic" aria-hidden="true">
-        <span>
-          {guide.category === "報名指南"
-            ? "READY."
-            : guide.relatedDistance === "半馬"
-              ? "21.1"
-              : "10K"}
-        </span>
-        <i />
-        <i />
-        <i />
-      </div>
+      {photo ? (
+        <div className="guide-card-cover">
+          <HomePhoto
+            file={photo.file}
+            alt={english ? photo.englishAlt : photo.alt}
+            width={768}
+            height={photo.height ?? 512}
+            sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1280px) 46vw, 588px"
+          />
+        </div>
+      ) : (
+        <div className="guide-graphic" aria-hidden="true">
+          <span>
+            {guide.category === "報名指南"
+              ? "READY."
+              : guide.relatedDistance === "半馬"
+                ? "21.1"
+                : "10K"}
+          </span>
+          <i />
+          <i />
+          <i />
+        </div>
+      )}
       <div className="guide-card-body">
         <h3>{translation?.title ?? guide.title}</h3>
         <div className="eyebrow">
-          {english
-            ? guide.category === "報名指南"
-              ? "Registration guide"
-              : "Race selection guide"
-            : guide.category}
+          {!showCover &&
+            (english
+              ? guide.category === "報名指南"
+                ? "Registration guide"
+                : "Race selection guide"
+              : guide.category)}
           <span>
             {guide.readMinutes} {english ? "min read" : "分鐘閱讀"}
           </span>

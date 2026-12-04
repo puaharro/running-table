@@ -15,10 +15,12 @@ export function CalendarActiveFilters({
   english,
   filters,
   onRemove,
+  onClear,
 }: {
   english: boolean;
   filters: Filters;
   onRemove: (patch: Partial<Filters>) => void;
+  onClear: () => void;
 }) {
   const t = language(english);
   const chips: { key: string; label: string; patch: Partial<Filters> }[] = [];
@@ -26,6 +28,9 @@ export function CalendarActiveFilters({
     chips.push({ key, label, patch });
   const date = (value: string) =>
     english ? englishDate(value) : displayDate(value, { year: "numeric" });
+  if (filters.q.trim()) {
+    add("query", t(`搜尋：${filters.q}`, `Search: ${filters.q}`), { q: "" });
+  }
   if (filters.from || filters.to) {
     const { from, to } = filters;
     const label =
@@ -88,12 +93,12 @@ export function CalendarActiveFilters({
   if (filters.themed) add("themed", t("主題跑", "Themed races"), { themed: false });
   if (filters.family) add("family", t("親子組", "Family categories"), { family: false });
   if (filters.youth) add("youth", t("青少年組", "Youth categories"), { youth: false });
+  if (!chips.length) return null;
   return (
-    <ul
-      className="calendar-active-filters"
-      aria-label={t("已選篩選條件", "Active filters")}
-      aria-hidden={chips.length === 0 || undefined}
-    >
+    <ul className="calendar-active-filters" aria-label={t("已選篩選條件", "Active filters")}>
+      <li className="calendar-active-label" aria-hidden="true">
+        {t("已選條件", "Active filters")}
+      </li>
       {chips.map(({ key, label, patch }) => (
         <li key={key}>
           <button
@@ -106,6 +111,11 @@ export function CalendarActiveFilters({
           </button>
         </li>
       ))}
+      <li>
+        <button className="calendar-clear-filters" type="button" onClick={onClear}>
+          {t("清除全部", "Clear all")}
+        </button>
+      </li>
     </ul>
   );
 }

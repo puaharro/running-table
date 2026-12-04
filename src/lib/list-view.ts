@@ -15,13 +15,13 @@ export type RaceResult = { race: Race; groups: RaceGroup[] };
 const racesPerPage = 10;
 const newListingDays = 14;
 
-export function isNewRaceListing(race: Race, today: string) {
+export function isNewRaceListing(race: Race, today: string, days = newListingDays) {
   if (race.status !== "scheduled" || race.endDate < today) return false;
   // The earliest catalogue entry records the addition. Later edits append to this history.
   const addedOn = race.changes?.[0]?.date;
   if (!addedOn || !validDate(addedOn)) return false;
   const age = Date.parse(today) - Date.parse(addedOn);
-  return age >= 0 && age < newListingDays * 86_400_000;
+  return age >= 0 && age < days * 86_400_000;
 }
 
 function firstResultDate({ race, groups }: RaceResult) {

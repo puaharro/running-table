@@ -1,16 +1,17 @@
 import { englishDate, englishTimestamp, language, localPath } from "./english-races";
 import { listDeadline } from "./list-registration";
-import { hongKongToday } from "./races";
+import { isNewRaceListing } from "./list-view";
+import { displayDate, hongKongToday } from "./races";
 import { raceHref } from "./site";
 import type { Race, RegistrationChannel } from "./types";
 
 const dayMs = 86_400_000;
 const deadlineWindow = 14;
-const courseMapWindow = 30;
+const newRaceWindow = 7;
 
 type NewsItem = {
   id: string;
-  kind: "deadline" | "course-map";
+  kind: "deadline" | "new-race";
   href: string;
   category: string;
   headline: string;
@@ -31,7 +32,8 @@ function hasPossibleDeadline(channel: RegistrationChannel) {
   return channel.status === "open" && !!(channel.deadline || channel.registrationClosesAt);
 }
 
-export function homeNewsCandidates(races: readonly Race[]): Race[] {
+export function homeNewsCandidates(races: readonly Race[], now: string): Race[] {
+  const today = hongKongToday(new Date(now));
   return races.filter(eligibleNewsRace).flatMap((race) => {
     const groups = race.groups.flatMap((group) => {
       const channels = group.channels.filter(hasPossibleDeadline);
@@ -41,11 +43,15 @@ export function homeNewsCandidates(races: readonly Race[]): Race[] {
       groups.flatMap(({ channels }) => channels.flatMap((channel) => channel.sourceIds)),
     );
     const sources = race.sources?.filter(
-      (source) =>
-        source.fields.includes("courseMap") ||
-        (sourceIds.has(source.id) && source.fields.includes("channels.registration")),
+      (source) => sourceIds.has(source.id) && source.fields.includes("channels.registration"),
     );
-    return groups.length || sources?.length ? [{ ...race, groups, sources }] : [];
+    const addedOn = race.changes?.[0]?.date;
+    // Keep future-dated listings so the static homepage can show them on the right day.
+    const listingDay = addedOn && addedOn > today ? addedOn : today;
+    const canAppearAsNew = isNewRaceListing(race, listingDay, newRaceWindow);
+    return groups.length || canAppearAsNew
+      ? [{ ...race, groups, sources, changes: race.changes?.slice(0, 1) }]
+      : [];
   });
 }
 
@@ -54,7 +60,7 @@ export function homeRaceNews(races: Race[], now: string, english = false) {
   const today = hongKongToday(new Date(now));
   const t = language(english);
   const deadlines: NewsItem[] = [];
-  const courseMaps: NewsItem[] = [];
+  const newRaces: NewsItem[] = [];
 
   for (const race of races) {
     if (!eligibleNewsRace(race) || race.endDate < today) continue;
@@ -102,28 +108,24 @@ export function homeRaceNews(races: Race[], now: string, english = false) {
       }
     }
 
-    const map = race.sources
-      ?.filter((source) => source.fields.includes("courseMap"))
-      .sort((a, b) => Date.parse(b.checkedAt) - Date.parse(a.checkedAt))
-      .find((source) => Date.parse(source.checkedAt) <= current);
-    if (map && current - Date.parse(map.checkedAt) <= courseMapWindow * dayMs) {
-      courseMaps.push({
-        id: `${race.id}-course-map`,
-        kind: "course-map",
-        href: `${href}#source-${map.id}`,
-        category: t("路線圖", "Course map"),
-        headline: t(`${name}公布官方路線圖`, `${name}: official course map available`),
-        summary: t(
-          "可在賽事內頁查閱大會發布的路線圖。",
-          "Find the organiser’s course map on the race page.",
-        ),
-        order: Date.parse(map.checkedAt),
+    const addedOn = race.changes?.[0]?.date;
+    if (addedOn && isNewRaceListing(race, today, newRaceWindow)) {
+      const raceDate = english ? englishDate(race.date) : displayDate(race.date, { year: "numeric" });
+      newRaces.push({
+        id: `${race.id}-new-race`,
+        kind: "new-race",
+        href,
+        category: t("新增賽事", "New race"),
+        headline: name,
+        summary: t(`比賽日期 ${raceDate}`, `Race date · ${raceDate}`),
+        order: Date.parse(addedOn),
       });
     }
   }
 
   return [
-    ...deadlines.sort((a, b) => a.order - b.order).slice(0, courseMaps.length ? 3 : 4),
-    ...courseMaps.sort((a, b) => b.order - a.order),
+    ...deadlines.sort((a, b) => a.order - b.order).slice(0, newRaces.length ? 3 : 4),
+    // The catalog appends new races, so later entries win ties on the same day.
+    ...newRaces.reverse().sort((a, b) => b.order - a.order),
   ].slice(0, 4);
 }

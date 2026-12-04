@@ -4,7 +4,7 @@ import { englishGuides } from "@/data/guides.en";
 import { HomeFocusBanner } from "@/components/home-focus-banner";
 import { homeFocusSlides } from "@/data/home-focus";
 import { HomeHighlights } from "@/components/home-highlights";
-import { HomePhoto, runnerAccountPhotos } from "@/components/home-photo";
+import { guidePhotos, HomePhoto, runnerAccountPhotos } from "@/components/home-photo";
 import { LegacySearchRedirect } from "@/components/legacy-search-redirect";
 import { Icon } from "@/components/ui";
 import { publicRaces as races } from "@/data/races";
@@ -14,28 +14,6 @@ import { homeNewsCandidates } from "@/lib/home-race-news";
 import { reviewTargets } from "@/lib/rating-policy";
 import { raceHref } from "@/lib/site";
 import "../homepage.css";
-
-const guidePhotos: Record<
-  string,
-  { file: string; alt: string; englishAlt: string; height?: number }
-> = {
-  "choose-your-first-10k": {
-    file: "first-10k.webp",
-    alt: "三位跑手沿海旁並排慢跑",
-    englishAlt: "Three runners jogging side by side along the waterfront",
-  },
-  "race-registration-checklist": {
-    file: "registration-gear.webp",
-    alt: "跑鞋、號碼布同扣針",
-    englishAlt: "Running shoes, a race bib and safety pins",
-  },
-  "compare-half-marathons": {
-    file: "half-marathon.webp",
-    alt: "兩位跑手攤開示意路線圖，比較路線同起伏",
-    englishAlt: "Two runners comparing a route and its elevation on an illustrative course map",
-    height: 384,
-  },
-};
 
 export function HomeView({ english = false }: { english?: boolean }) {
   const t = language(english);
@@ -84,7 +62,11 @@ export function HomeView({ english = false }: { english?: boolean }) {
         </nav>
       </header>
       <HomeFocusBanner english={english} slides={slides} initialNow={initialNow} />
-      <HomeHighlights english={english} races={homeNewsCandidates(races)} initialNow={initialNow} />
+      <HomeHighlights
+        english={english}
+        races={homeNewsCandidates(races, initialNow)}
+        initialNow={initialNow}
+      />
       <section className="home-reviews" aria-labelledby="home-review-heading">
         <div className="shell home-block">
           <div className="home-section-head">
@@ -109,12 +91,6 @@ export function HomeView({ english = false }: { english?: boolean }) {
               const photo = runnerAccountPhotos[race.id];
               return (
                 <article className="home-review-card" key={review.id}>
-                  <h3>
-                    <Link href={localPath(`${raceHref(race)}#review-${review.id}`, english)}>
-                      {english ? race.englishName : target.name}
-                      <Icon name="arrow" size={23} />
-                    </Link>
-                  </h3>
                   <div className="home-review-meta">
                     <span>{t("跑手訪談", "Runner interview")}</span>
                     <span>
@@ -127,6 +103,11 @@ export function HomeView({ english = false }: { english?: boolean }) {
                         : target.group}
                     </span>
                   </div>
+                  <h3>
+                    <Link href={localPath(`${raceHref(race)}#review-${review.id}`, english)}>
+                      {english ? race.englishName : target.name}
+                    </Link>
+                  </h3>
                   {photo && (
                     <div className="home-photo home-review-photo">
                       <HomePhoto
@@ -208,7 +189,6 @@ export function HomeView({ english = false }: { english?: boolean }) {
                   </span>
                 </div>
                 <h3>{translated?.title ?? guide.title}</h3>
-                <p>{translated?.description ?? guide.description}</p>
                 {photo && (
                   <span className="home-photo">
                     <HomePhoto
@@ -220,6 +200,7 @@ export function HomeView({ english = false }: { english?: boolean }) {
                     />
                   </span>
                 )}
+                <p>{translated?.description ?? guide.description}</p>
                 <span className="home-guide-read">
                   {t("閱讀指南", "Read the guide")} <Icon name="arrow" size={18} />
                 </span>

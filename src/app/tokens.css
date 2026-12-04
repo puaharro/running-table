@@ -22,8 +22,8 @@ body:has(main:is(.search-page, .race-detail-page, .guides-page, .content-main)) 
   --brand-emphasis: var(--text-primary);
   --action-primary: #226749;
   --action-primary-hover: #174b35;
-  --surface-page: #fafcfa;
-  --surface-card: #fff;
+  --surface-page: #fff;
+  --surface-card: #fafcfa;
   --surface-brand: #eaf4ed;
   --surface-muted: #eff3ef;
   --surface-dark: #1b332a;

@@ -2,6 +2,20 @@ import { validTimestamp } from "./catalog";
 import { clockTime, hongKongToday, validDate, type Clock } from "./races";
 import type { Race, RaceGroup, RegistrationChannel } from "./types";
 
+export function registrationSources(race: Race, channel: RegistrationChannel, now: Clock) {
+  if (race.verification === "demo") return [];
+  const current = clockTime(now).getTime();
+  return (
+    race.sources?.filter(
+      (source) =>
+        channel.sourceIds.includes(source.id) &&
+        source.fields.includes("channels.registration") &&
+        validTimestamp(source.checkedAt) &&
+        Date.parse(source.checkedAt) <= current,
+    ) ?? []
+  );
+}
+
 // A fixed deadline can be verified even when live availability is unknown.
 export function verifiedRegistrationDeadline(
   race: Race,
@@ -13,14 +27,7 @@ export function verifiedRegistrationDeadline(
   const current = clockTime(now).getTime();
   if (!Number.isFinite(current)) return null;
   const today = hongKongToday(clockTime(now));
-  const sources =
-    race.sources?.filter(
-      (source) =>
-        channel.sourceIds.includes(source.id) &&
-        source.fields.includes("channels.registration") &&
-        validTimestamp(source.checkedAt) &&
-        Date.parse(source.checkedAt) <= current,
-    ) ?? [];
+  const sources = registrationSources(race, channel, now);
   if (!sources.length) return null;
   const exact = channel.registrationClosesAt;
   if (

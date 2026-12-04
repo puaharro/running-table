@@ -434,6 +434,9 @@
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
+.public-registration-deadline dd[data-entry-status="open"] > time {
+  color: var(--registration-deadline-text);
+}
 .race-detail-page .race-primary-cta {
   display: flex;
   align-items: center;

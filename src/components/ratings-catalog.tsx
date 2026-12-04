@@ -118,21 +118,21 @@ export function RunnerAccountsCatalog({
               groupId,
               scored,
             }: (typeof editions)[number]) => {
-              const label = scored
-                ? t(`閱讀 ${year} 分享及評分`, `Read ${year} account and scores`)
-                : year === latestYear
-                  ? t("閱讀分享", "Read account")
-                  : t(`閱讀 ${year} 分享`, `Read ${year} account`);
+              const isLatest = year === latestYear;
+              const label = isLatest
+                ? t("閱讀分享", "Read account")
+                : t(`閱讀 ${year} 分享`, `Read ${year} account`);
+              const linkText = scored ? label + t("及評分", " and scores") : label;
               return (
                 <li key={groupId + "/" + anchor}>
                   <span className="ratings-account-category">{category}</span>
                   <a
                     href={localPath(raceHref(race) + "#" + anchor, english)}
-                    aria-label={[label, name, category, year === latestYear ? year : null]
+                    aria-label={[linkText, name, category, isLatest ? year : null]
                       .filter(Boolean)
                       .join(" · ")}
                   >
-                    {label} <Icon name="arrow" size={16} />
+                    {linkText} <Icon name="arrow" size={16} />
                   </a>
                 </li>
               );
@@ -160,7 +160,7 @@ export function RunnerAccountsCatalog({
                 <div className="ratings-account-content">
                   <div className="ratings-account-title">
                     <h3>{name}</h3>
-                    <span className="ratings-account-year" aria-hidden="true">
+                    <span className="ratings-account-year">
                       {latestYear}
                     </span>
                   </div>

@@ -72,7 +72,7 @@ export default function GuidesPage({ english = false }: { english?: boolean }) {
               <p>{category.description}</p>
               <div className="guide-grid">
                 {articles.map((guide) => (
-                  <GuideCard english={english} key={guide.slug} guide={guide} />
+                  <GuideCard english={english} key={guide.slug} guide={guide} showCover />
                 ))}
               </div>
             </section>

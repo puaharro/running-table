@@ -962,7 +962,7 @@ time,
   padding: var(--space-4);
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  background: var(--surface, var(--surface-page));
+  background: var(--surface, var(--surface-card));
   min-width: 0;
 }
 .group-ratings h4 {
@@ -1132,7 +1132,7 @@ time,
   border-radius: 4px;
   padding: var(--space-3) var(--space-4);
   min-height: 44px;
-  background: var(--surface, var(--surface-page));
+  background: var(--surface, var(--surface-card));
   font: inherit;
   cursor: pointer;
 }

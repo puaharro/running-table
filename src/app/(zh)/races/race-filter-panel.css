@@ -9,6 +9,7 @@
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--home-line);
   border-radius: 10px;
+  background: var(--home-card);
 }
 .calendar-filter-heading {
   display: flex;
@@ -371,7 +372,7 @@
     overflow-y: auto;
     padding: var(--space-3);
     border-radius: 12px;
-    background: var(--home-card);
+    background: var(--surface-page);
     box-shadow: var(--elevation-overlay);
   }
   .search-page aside #calendar-category-options[data-category="date"] {

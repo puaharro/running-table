@@ -265,10 +265,11 @@ body:has(main.homepage) {
   flex-direction: column;
   align-items: flex-start;
   padding: var(--space-7);
-  background: var(--home-tint);
+  background: var(--home-card);
   color: var(--home-ink);
   border: 1px solid var(--home-line);
   border-radius: var(--radius-card);
+  box-shadow: var(--elevation-raised);
 }
 .home-calendar-focus h2 {
   margin: 0 0 var(--space-5);
@@ -328,6 +329,45 @@ body:has(main.homepage) {
   object-fit: cover;
   border-radius: 6px;
 }
+@media (min-width: 768px) {
+  .home-calendar-section {
+    padding-block-end: var(--space-14);
+  }
+  .home-calendar-layout:has(.home-news-list > :nth-child(4)) {
+    .home-calendar-focus {
+      /* Only the news column determines the shared grid row height. */
+      contain: size;
+      align-self: stretch;
+      gap: var(--space-3);
+      overflow: auto;
+    }
+    .home-calendar-focus > :not(.home-photo) {
+      flex: none;
+      margin-block: 0;
+    }
+    .home-calendar-focus h2 {
+      font-size: clamp(22px, 2.4vw, 29px);
+      line-height: 1.25;
+    }
+    .home-calendar-focus > p {
+      line-height: 1.55;
+    }
+    .home-calendar-focus li {
+      padding-block: var(--space-1);
+    }
+    .home-calendar-focus .home-photo {
+      position: relative;
+      flex: 1 1 0;
+      min-block-size: 0;
+      margin: 0;
+    }
+    .home-calendar-focus .home-photo img {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+    }
+  }
+}
 .home-review-photo {
   margin-top: var(--space-4);
 }
@@ -385,32 +425,43 @@ body:has(main.homepage) {
   background: var(--home-card);
   padding: var(--space-7);
   border: 1px solid var(--home-line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-raised);
 }
 .home-review-meta {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   flex-wrap: wrap;
   width: 100%;
   color: var(--home-muted);
   font-size: 13px;
+  margin-block-end: var(--space-3);
 }
 .home-review-meta > span:first-child {
-  font-weight: 600;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-badge);
+  color: var(--review-text);
+  background: var(--review-surface);
+  font-weight: 650;
 }
 .home-review-card h3 {
   width: 100%;
   font-size: 24px;
   margin: 0 0 var(--space-2);
-  line-height: 1.5;
+  line-height: 1.35;
 }
 .home-review-card h3 a {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   min-height: 44px;
-  gap: var(--space-5);
+}
+.home-review-card h3 a:is(:hover, :focus-visible),
+.home-review-read:is(:hover, :focus-visible),
+.home-guide:is(:hover, :focus-visible) .home-guide-read {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .home-review-summary {
   margin: 0 0 var(--space-5);
@@ -426,10 +477,13 @@ body:has(main.homepage) {
   border-top: 1px solid var(--home-line);
   margin-bottom: var(--space-3);
 }
-.home-review-read {
+.home-review-read,
+.home-guide-read {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+  width: 100%;
   margin-top: auto;
   font-size: 14px;
   min-height: 44px;
@@ -474,10 +528,11 @@ body:has(main.homepage) {
   align-items: center;
   gap: var(--space-5);
   width: 100%;
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-3);
 }
 .home-guide-top > span {
   font-size: 13px;
+  font-weight: 650;
   color: var(--guide-text);
   background: var(--guide-surface);
   padding: 2px var(--space-2);
@@ -489,7 +544,7 @@ body:has(main.homepage) {
 }
 .home-guide h3 {
   font-size: 21px;
-  line-height: 1.6;
+  line-height: 1.4;
   margin-bottom: var(--space-3);
 }
 .home-guide p {
@@ -498,14 +553,25 @@ body:has(main.homepage) {
   color: var(--home-muted);
   margin-bottom: var(--space-5);
 }
-.home-guide-read {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 44px;
-  margin-top: auto;
-  font-size: 14px;
-  font-weight: 600;
+@media (min-width: 768px) {
+  @supports (grid-template-rows: subgrid) {
+    .home-guide {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      align-items: start;
+    }
+    .home-guide .home-photo {
+      grid-row: 3;
+    }
+    .home-guide p {
+      grid-row: 4;
+    }
+    .home-guide-read {
+      grid-row: 5;
+    }
+  }
 }
 .home-help {
   display: flex;
@@ -673,9 +739,6 @@ body:has(main.homepage) {
   }
   .home-guide {
     padding-top: var(--space-5);
-  }
-  .home-guide-top {
-    margin-bottom: var(--space-4);
   }
   .home-guide h3 {
     font-size: 21px;
@@ -1184,10 +1247,16 @@ body:has(main.homepage) {
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .homepage :is(.home-focus-banner, .home-news-list a, .home-review-card, .home-guide) {
+  .homepage :is(.home-focus-banner, .home-news-list a, .home-calendar-focus, .home-review-card, .home-guide) {
     transition: scale var(--motion-hover-scale);
   }
-  .homepage :is(.home-focus-banner, .home-news-list a, .home-review-card, .home-guide):hover {
+  .homepage :is(.home-focus-banner, .home-news-list a, .home-calendar-focus, .home-review-card, .home-guide):hover {
     scale: 1.01;
+  }
+  .homepage :is(.home-review-read, .home-guide-read) > svg {
+    transition: translate var(--motion-fast) var(--motion-ease);
+  }
+  .homepage :is(.home-review-read:hover, .home-guide:hover .home-guide-read) > svg {
+    translate: 3px 0;
   }
 }

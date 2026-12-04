@@ -5,7 +5,6 @@ import { englishRaceTerm } from "@/lib/race-terms.en";
 import { useEffect, useState, type ReactNode } from "react";
 import { useClock } from "@/lib/use-clock";
 import {
-  channelStatus,
   displayDate,
   distanceLabel,
   hongKongToday,
@@ -13,6 +12,8 @@ import {
   validDate,
 } from "@/lib/races";
 import { groupLocations } from "@/lib/group-locations";
+import { calendarRegistrationLabels, listedRegistrationStatus } from "@/lib/list-registration";
+import { verifiedRegistrationDeadline } from "@/lib/registration-deadline";
 import type { Race } from "@/lib/types";
 import { StatusBadge } from "./status-badge";
 import { Icon } from "./ui";
@@ -57,16 +58,28 @@ export function PublicRegistrationCountdown({
     ...group,
     channels: group.channels.filter((channel) => channel.type === "general"),
   }));
-  const firstDeadline = registrationCountdown(race, groups, now);
+  const groupsWithVerifiedDeadlines = groups.map((group) => ({
+    ...group,
+    channels: group.channels.filter((channel) =>
+      verifiedRegistrationDeadline(race, group, channel, now),
+    ),
+  }));
+  const firstDeadline = registrationCountdown(race, groupsWithVerifiedDeadlines, now);
   const group =
     groups.find(({ id }) => id === selectedGroup) ??
     groups.find(({ channels }) => channels.some(({ id }) => id === firstDeadline?.channelId)) ??
     groups.find((item) =>
-      item.channels.some((channel) => channelStatus(race, item, channel, now) === "open"),
+      item.channels.some(
+        (channel) => listedRegistrationStatus(race, item, channel, now) === "open",
+      ),
     ) ??
     groups.find(({ channels }) => channels.length) ??
     groups[0];
-  const countdown = group ? registrationCountdown(race, [group], now) : null;
+  const countdown = registrationCountdown(
+    race,
+    groupsWithVerifiedDeadlines.filter(({ id }) => id === group?.id),
+    now,
+  );
 
   return (
     <section
@@ -103,13 +116,25 @@ export function PublicRegistrationCountdown({
           role="list"
         >
           {group.channels.map((channel) => {
-            const status = channelStatus(race, group, channel, now);
-            const timed = countdown?.channelId === channel.id && countdown.deadline.includes("T");
+            const status = listedRegistrationStatus(race, group, channel, now);
+            const deadline = verifiedRegistrationDeadline(race, group, channel, now);
+            const showDeadline =
+              deadline ||
+              !(channel.registrationClosesAt ?? channel.deadline) ||
+              status === "full" ||
+              status === "closed";
+            const timed =
+              status === "open" && deadline?.timed && countdown?.channelId === channel.id;
+            const unverified = (
+              <StatusBadge status="unknown">{t("待核實", "Unverified")}</StatusBadge>
+            );
             return (
               <li key={channel.id}>
                 <div className="public-registration-option-heading">
                   <strong>{englishRaceTerm(channel.name, english)}</strong>
-                  <StatusBadge status={status} english={english} />
+                  <StatusBadge status={status} english={english}>
+                    {english ? undefined : calendarRegistrationLabels[status]}
+                  </StatusBadge>
                 </div>
                 {timed && (
                   <p className="public-registration-remaining" data-urgent={countdown.urgent}>
@@ -118,14 +143,16 @@ export function PublicRegistrationCountdown({
                 )}
                 <dl className="public-registration-deadline">
                   <dt>{t("報名截止", "Entry deadline")}</dt>
-                  <dd>
-                    <RegistrationDeadline
-                      channel={channel}
-                      english={english}
-                      fallback={
-                        <StatusBadge status="unknown">{t("待核實", "Unverified")}</StatusBadge>
-                      }
-                    />
+                  <dd data-entry-status={status}>
+                    {showDeadline ? (
+                      <RegistrationDeadline
+                        channel={channel}
+                        english={english}
+                        fallback={unverified}
+                      />
+                    ) : (
+                      unverified
+                    )}
                   </dd>
                 </dl>
                 {channel.price === null && channel.priceNote && (
@@ -296,7 +323,9 @@ export function RaceDayCountdown({
     <div className="race-day-countdown" role="timer" aria-label={label}>
       <span aria-hidden="true">{english ? "Countdown" : "倒數"}</span>
       <strong aria-hidden="true">{days}</strong>
-      <span aria-hidden="true" lang="en">DAYS</span>
+      <span aria-hidden="true" lang="en">
+        DAYS
+      </span>
     </div>
   );
 }

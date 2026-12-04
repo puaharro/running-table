@@ -185,6 +185,17 @@ export function RaceFilterPanel({
       <div
         className="filter-card search-engine"
         ref={filterCard}
+        onBlur={(event) => {
+          if (
+            filtersExpanded ||
+            !filterCategory ||
+            event.currentTarget.contains(event.relatedTarget)
+          )
+            return;
+          cancelHoverClose();
+          openedByHover.current = false;
+          setFilterCategory(null);
+        }}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || filtersExpanded || !filterCategory) return;
           event.preventDefault();
@@ -230,7 +241,7 @@ export function RaceFilterPanel({
                     cancelHoverClose();
                     const wasHovered = openedByHover.current && filterCategory === key;
                     const next = filterCategory !== key || wasHovered ? key : null;
-                    if (event.detail === 0 || !wasHovered) openedByHover.current = false;
+                    openedByHover.current = false;
                     setFilterCategory(next);
                     if (next && event.detail === 0) {
                       window.requestAnimationFrame(() => categoryOptions.current?.focus());
@@ -249,9 +260,11 @@ export function RaceFilterPanel({
               ))}
             </div>
           )}
-          <button type="button" className="calendar-reset-filters" onClick={onReset}>
-            {t("重置條件", "Reset filters")}
-          </button>
+          {filtersExpanded && (
+            <button type="button" className="calendar-reset-filters" onClick={onReset}>
+              {t("清除全部", "Clear all")}
+            </button>
+          )}
         </div>
         <div
           className="engine-options"

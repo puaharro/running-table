@@ -108,6 +108,7 @@ export function RaceExplorer({
     const href = resultsHref(filters);
     sheetFilters.current = { initial: href, current: href };
     setFilterConfirmed(false);
+    setFilterCategory(null);
     setFiltersExpanded(true);
   }
   const dismissFilters = useCallback(() => {
@@ -171,6 +172,11 @@ export function RaceExplorer({
   function changeSort(sort: Filters["sort"]) {
     if (sort !== filters.sort) setSortCue(sort);
     field("sort", sort);
+  }
+  function clearFilters() {
+    setFilterCategory(null);
+    setCustomDates(false);
+    update({ ...defaultFilters, sort: filters.sort, view: filters.view });
   }
   function toggle(key: "distances" | "regions", value: string) {
     const values: string[] = filters[key];
@@ -329,11 +335,7 @@ export function RaceExplorer({
             toggle={toggle}
             quickDate={quickDate}
             onDismiss={dismissFilters}
-            onReset={() => {
-              setFilterCategory(null);
-              setCustomDates(false);
-              changeSavedOnly(false, defaultFilters);
-            }}
+            onReset={clearFilters}
             onShowResults={() => {
               window.requestAnimationFrame(() => {
                 resultsCount.current?.focus({ preventScroll: true });
@@ -392,54 +394,22 @@ export function RaceExplorer({
                   ))}
                 </LayoutGroup>
               </div>
-              <span
-                ref={resultsCount}
-                className="calendar-result-count"
-                tabIndex={-1}
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
+              <button
+                type="button"
+                className="share-button"
+                onClick={share}
+                data-copied={copyState === "copied"}
               >
-                {t("共 ", "")}
-                <strong>{results.length}</strong> {t("場", results.length === 1 ? "race" : "races")}
-              </span>
-              <div className="results-actions">
-                <label className="calendar-sort">
-                  <span>{t("排序", "Sort")}</span>
-                  <select
-                    aria-label={t("排序方式", "Sort order")}
-                    value={filters.sort}
-                    onChange={(e) => changeSort(e.target.value as Filters["sort"])}
-                  >
-                    <option value="date">{t("按比賽日期", "Race date")}</option>
-                    <option value="distance">{t("按距離（短至長）", "Distance (shortest first)")}</option>
-                    <option value="distance-desc">
-                      {t("按距離（長至短）", "Distance (longest first)")}
-                    </option>
-                    <option value="deadline">{t("按報名截止", "Entry deadline")}</option>
-                    <option value="recent">{t("按最近更新", "Recently updated")}</option>
-                  </select>
-                  {sortCue === filters.sort && (
-                    <span key={sortCue} className="calendar-sort-cue" aria-hidden="true" />
-                  )}
-                </label>
-                <button
-                  type="button"
-                  className="share-button"
-                  onClick={share}
-                  data-copied={copyState === "copied"}
-                >
-                  {copyState === "copied" ? (
-                    <>
-                      {t("已複製", "Copied")} <Icon name="check" size={16} />
-                    </>
-                  ) : copyState === "manual" ? (
-                    t("請複製網址", "Copy the URL")
-                  ) : (
-                    t("分享篩選 ↗", "Share filters ↗")
-                  )}
-                </button>
-              </div>
+                {copyState === "copied" ? (
+                  <>
+                    {t("已複製", "Copied")} <Icon name="check" size={16} />
+                  </>
+                ) : copyState === "manual" ? (
+                  t("請複製網址", "Copy the URL")
+                ) : (
+                  t("分享篩選 ↗", "Share filters ↗")
+                )}
+              </button>
               {favorites.message && (
                 <p className="saved-note" role="status">
                   {favorites.message}
@@ -454,7 +424,44 @@ export function RaceExplorer({
                 update({ ...filters, ...patch });
                 resultsCount.current?.focus({ preventScroll: true });
               }}
+              onClear={() => {
+                clearFilters();
+                resultsCount.current?.focus({ preventScroll: true });
+              }}
             />
+            <div className="calendar-results-summary">
+              <span
+                ref={resultsCount}
+                className="calendar-result-count"
+                tabIndex={-1}
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                {t("共 ", "")}
+                <strong>{results.length}</strong>{" "}
+                {t("場賽事", results.length === 1 ? "race" : "races")}
+              </span>
+              <label className="calendar-sort">
+                <span>{t("排序", "Sort")}</span>
+                <select
+                  aria-label={t("排序方式", "Sort order")}
+                  value={filters.sort}
+                  onChange={(e) => changeSort(e.target.value as Filters["sort"])}
+                >
+                  <option value="date">{t("按比賽日期", "Race date")}</option>
+                  <option value="distance">{t("距離由短至長", "Distance (shortest first)")}</option>
+                  <option value="distance-desc">
+                    {t("距離由長至短", "Distance (longest first)")}
+                  </option>
+                  <option value="deadline">{t("按報名截止", "Entry deadline")}</option>
+                  <option value="recent">{t("按最近更新", "Recently updated")}</option>
+                </select>
+                {sortCue === filters.sort && (
+                  <span key={sortCue} className="calendar-sort-cue" aria-hidden="true" />
+                )}
+              </label>
+            </div>
             <span className="sr-only" role="status">
               {copyState === "copied"
                 ? t("已複製篩選連結", "Filter link copied")
