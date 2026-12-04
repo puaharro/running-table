@@ -16,7 +16,6 @@ const terms: Readonly<Record<string, string>> = {
   "粉錦公路以東的公園": "Park east of Fan Kam Road",
   "中環添馬公園": "Tamar Park, Central",
   "將藍公路單車徑（近將藍公路花園）": "Cross Bay Link cycle track (near Cross Bay Link Garden)",
-  "香港科學園高錕會議中心廣場": "Charles K. Kao Auditorium Plaza, Hong Kong Science Park",
   "中西區海濱長廊（中環段）": "Central and Western District Promenade (Central Section)",
   "1 公里歡樂跑": "1 km fun run",
   "3 公里障礙跑": "3 km obstacle run",
