@@ -1263,13 +1263,13 @@
         "channels": [
           {
             "price": 200,
-            "status": "open",
+            "status": "closed",
             "registrationStart": "2026-10-20",
             "deadline": "2026-11-27",
             "registrationUrl": "https://hkmarathon.fringebackerevents.com/events/standard-chartered-hong-kong-marathon-2027/register/select-type/",
             "registrationOpensAt": "2026-10-20T12:00:00+08:00",
             "registrationClosesAt": "2026-11-27T23:59:00+08:00",
-            "registrationVerifiedAt": "2026-11-21T13:02:00+08:00",
+            "registrationVerifiedAt": "2026-11-29T10:54:50.379Z",
             "registrationMethod": "先到先得",
             "registrationNote": "大會列11月27日23:59截止；已另開指定平台少年跑表格，可見四個場次及參賽者欄位。只讀未提交，不保證即時名額。",
             "id": "schkm-2027-youth2-general",
@@ -1283,7 +1283,8 @@
               "schkm-youth-2027-registration-recheck-20261110",
               "schkm-youth-2027-recheck-20261121-info",
               "schkm-youth-2027-recheck-20261121-entry",
-              "schkm-youth-2027-registration-registrationurl-20261126"
+              "schkm-youth-2027-registration-registrationurl-20261126",
+              "schkm-youth-2027-cms-e149a6b05c89c4cc"
             ]
           }
         ],
@@ -1309,7 +1310,7 @@
       }
     ],
     "sourceUrl": "https://www.hkmarathon.com/youth-run",
-    "updatedAt": "2026-12-01",
+    "updatedAt": "2026-12-04",
     "verifiedAt": "2026-10-26T13:03:31+08:00",
     "verification": "verified",
     "publication": "published",
@@ -1393,6 +1394,15 @@
         "fields": [
           "groups.course"
         ]
+      },
+      {
+        "id": "schkm-youth-2027-cms-e149a6b05c89c4cc",
+        "title": "官方資料覆核",
+        "url": "https://www.hkmarathon.com/youth-run",
+        "checkedAt": "2026-11-29T10:54:50.379Z",
+        "fields": [
+          "channels.registration"
+        ]
       }
     ],
     "changes": [
@@ -1426,6 +1436,10 @@
       },
       {
         "date": "2026-12-01",
+        "note": "接入已覆核官方資料。"
+      },
+      {
+        "date": "2026-12-04",
         "note": "接入已覆核官方資料。"
       }
     ]
@@ -4995,17 +5009,18 @@
             "price": 200,
             "currency": "HKD",
             "priceNote": "HK$200 適用於 20 至 59 歲。19 歲或以下、60 歲或以上及殘疾人士為 HK$160。",
-            "status": "open",
+            "status": "closed",
             "registrationUrl": "https://in.njuko.com/saikung2026",
             "registrationNote": "大會指定Njuko平台成功載入10公里、5公里及兩個2公里親子組報名選項；10公里及5公里可進入個人資料表，親子組列有團隊報名入口。未填資料、建立隊伍、同意條款或提交，不保證名額。原大會頁11月18日截止仍為依據。",
             "sourceIds": [
               "sai-kung-official",
               "sai-kung-district-run-2026-registration-recheck-20261110",
               "sai-kung-district-run-2026-registration-browser-20261110",
-              "sai-kung-district-run-2026-registration-price-20261126"
+              "sai-kung-district-run-2026-registration-price-20261126",
+              "sai-kung-district-run-2026-cms-b0b2fc2d20019f60"
             ],
             "deadline": "2026-11-18",
-            "registrationVerifiedAt": "2026-11-10T13:52:28+08:00"
+            "registrationVerifiedAt": "2026-11-29T10:54:50.379Z"
           }
         ]
       },
@@ -5028,17 +5043,18 @@
             "price": 200,
             "currency": "HKD",
             "priceNote": "HK$200 適用於 20 至 59 歲。19 歲或以下、60 歲或以上及殘疾人士為 HK$160。",
-            "status": "open",
+            "status": "closed",
             "registrationUrl": "https://in.njuko.com/saikung2026",
             "registrationNote": "大會指定Njuko平台成功載入10公里、5公里及兩個2公里親子組報名選項；10公里及5公里可進入個人資料表，親子組列有團隊報名入口。未填資料、建立隊伍、同意條款或提交，不保證名額。原大會頁11月18日截止仍為依據。",
             "sourceIds": [
               "sai-kung-official",
               "sai-kung-district-run-2026-registration-recheck-20261110",
               "sai-kung-district-run-2026-registration-browser-20261110",
-              "sai-kung-district-run-2026-registration-price-20261126"
+              "sai-kung-district-run-2026-registration-price-20261126",
+              "sai-kung-district-run-2026-cms-174441399e274d7f"
             ],
             "deadline": "2026-11-18",
-            "registrationVerifiedAt": "2026-11-10T13:52:28+08:00"
+            "registrationVerifiedAt": "2026-11-29T10:54:50.379Z"
           }
         ]
       },
@@ -5061,16 +5077,17 @@
             "price": 160,
             "currency": "HKD",
             "priceNote": "每位費用，並非每對親子費用。",
-            "status": "open",
+            "status": "closed",
             "registrationUrl": "https://in.njuko.com/saikung2026",
             "registrationNote": "大會指定Njuko平台成功載入10公里、5公里及兩個2公里親子組報名選項；10公里及5公里可進入個人資料表，親子組列有團隊報名入口。未填資料、建立隊伍、同意條款或提交，不保證名額。原大會頁11月18日截止仍為依據。",
             "sourceIds": [
               "sai-kung-official",
               "sai-kung-district-run-2026-registration-recheck-20261110",
-              "sai-kung-district-run-2026-registration-browser-20261110"
+              "sai-kung-district-run-2026-registration-browser-20261110",
+              "sai-kung-district-run-2026-cms-5f985a6b8539016a"
             ],
             "deadline": "2026-11-18",
-            "registrationVerifiedAt": "2026-11-10T13:52:28+08:00"
+            "registrationVerifiedAt": "2026-11-29T10:54:50.379Z"
           }
         ]
       },
@@ -5093,22 +5110,23 @@
             "price": 100,
             "currency": "HKD",
             "priceNote": "每位費用，並非每對親子費用。",
-            "status": "open",
+            "status": "closed",
             "registrationUrl": "https://in.njuko.com/saikung2026",
             "registrationNote": "大會指定Njuko平台成功載入10公里、5公里及兩個2公里親子組報名選項；10公里及5公里可進入個人資料表，親子組列有團隊報名入口。未填資料、建立隊伍、同意條款或提交，不保證名額。原大會頁11月18日截止仍為依據。",
             "sourceIds": [
               "sai-kung-official",
               "sai-kung-district-run-2026-registration-recheck-20261110",
-              "sai-kung-district-run-2026-registration-browser-20261110"
+              "sai-kung-district-run-2026-registration-browser-20261110",
+              "sai-kung-district-run-2026-cms-c64bb22d0285998d"
             ],
             "deadline": "2026-11-18",
-            "registrationVerifiedAt": "2026-11-10T13:52:28+08:00"
+            "registrationVerifiedAt": "2026-11-29T10:54:50.379Z"
           }
         ]
       }
     ],
     "sourceUrl": "https://www.sksa.com.hk/5544/",
-    "updatedAt": "2026-11-26",
+    "updatedAt": "2026-12-04",
     "verification": "verified",
     "publication": "published",
     "verifiedAt": "2026-11-06T16:43:15Z",
@@ -5155,6 +5173,42 @@
           "channels.registration"
         ],
         "note": "當屆主辦方列標準 HK$200（20 至 59 歲）；19 歲或以下、60 歲或以上及殘疾人士 HK$160。"
+      },
+      {
+        "id": "sai-kung-district-run-2026-cms-b0b2fc2d20019f60",
+        "title": "官方資料覆核",
+        "url": "https://www.sksa.com.hk/5544/",
+        "checkedAt": "2026-11-29T10:54:50.379Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "sai-kung-district-run-2026-cms-174441399e274d7f",
+        "title": "官方資料覆核",
+        "url": "https://www.sksa.com.hk/5544/",
+        "checkedAt": "2026-11-29T10:54:50.379Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "sai-kung-district-run-2026-cms-5f985a6b8539016a",
+        "title": "官方資料覆核",
+        "url": "https://www.sksa.com.hk/5544/",
+        "checkedAt": "2026-11-29T10:54:50.379Z",
+        "fields": [
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "sai-kung-district-run-2026-cms-c64bb22d0285998d",
+        "title": "官方資料覆核",
+        "url": "https://www.sksa.com.hk/5544/",
+        "checkedAt": "2026-11-29T10:54:50.379Z",
+        "fields": [
+          "channels.registration"
+        ]
       }
     ],
     "changes": [
@@ -5173,6 +5227,10 @@
       {
         "date": "2026-11-26",
         "note": "接入已批准的官方報名覆核（2 項）。"
+      },
+      {
+        "date": "2026-12-04",
+        "note": "接入已覆核官方資料。"
       }
     ]
   },
@@ -7122,6 +7180,1021 @@
       {
         "date": "2026-12-02",
         "note": "按本屆官方資料首次收錄全馬及半馬。報名截止及剩餘名額待核實。"
+      }
+    ]
+  },
+  {
+    "id": "unicef-wonderun-2026",
+    "name": "UNICEF HERO RUN 童您跑 WondeRun 2026/27",
+    "englishName": "UNICEF HERO RUN WondeRun 2026/27",
+    "date": "2026-12-13",
+    "region": "新界",
+    "district": "北區",
+    "venue": "粉錦公路以東的公園",
+    "organizer": "聯合國兒童基金香港委員會",
+    "summary": "童您跑設 1 公里歡樂跑及 3 公里障礙跑，與翌年 1 月 3 日在迪士尼舉行的超能跑為兩場獨立活動。",
+    "highlights": [
+      "一般報名已於 2026 年 10 月 30 日中午 12 時截止。",
+      "活動分三個入場時段，以大會分配為準。"
+    ],
+    "slug": "unicef-wonderun-2026",
+    "endDate": "2026-12-13",
+    "country": "香港",
+    "sport": "路跑",
+    "tags": [
+      "短途"
+    ],
+    "status": "scheduled",
+    "transport": "交通及賽日到場安排請以主辦方公布為準。",
+    "sourceUrl": "https://run.unicef.org.hk/",
+    "updatedAt": "2026-12-04",
+    "verifiedAt": "2026-12-04T05:13:18.782Z",
+    "verification": "verified",
+    "publication": "published",
+    "changes": [
+      {
+        "date": "2026-12-04",
+        "note": "按本屆官方日期、地點及組別資料首次收錄。"
+      }
+    ],
+    "sources": [
+      {
+        "id": "unicef-wonderun-2026-official-1",
+        "title": "已接納日期來源",
+        "url": "https://run.unicef.org.hk/",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "venue",
+          "groups.distanceKm"
+        ]
+      },
+      {
+        "id": "unicef-wonderun-2026-official-2",
+        "title": "本屆官方資料／指定平台",
+        "url": "https://run.unicef.org.hk/wonderun/zh",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "venue",
+          "channels.registration"
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "unicef-wonderun-2026-fun",
+        "name": "1 公里歡樂跑",
+        "distanceKm": 1,
+        "date": "2026-12-13",
+        "sourceIds": [
+          "unicef-wonderun-2026-official-1",
+          "unicef-wonderun-2026-official-2"
+        ],
+        "channels": [
+          {
+            "id": "unicef-wonderun-2026-fun-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": null,
+            "currency": "HKD",
+            "status": "closed",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "按本屆大會報名安排。",
+            "deadline": "2026-10-30",
+            "registrationClosesAt": "2026-10-30T12:00:00+08:00",
+            "sourceIds": [
+              "unicef-wonderun-2026-official-1",
+              "unicef-wonderun-2026-official-2"
+            ],
+            "registrationVerifiedAt": "2026-12-04T05:13:18.782Z"
+          }
+        ]
+      },
+      {
+        "id": "unicef-wonderun-2026-obstacle",
+        "name": "3 公里障礙跑",
+        "distanceKm": 3,
+        "date": "2026-12-13",
+        "sourceIds": [
+          "unicef-wonderun-2026-official-1",
+          "unicef-wonderun-2026-official-2"
+        ],
+        "channels": [
+          {
+            "id": "unicef-wonderun-2026-obstacle-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": null,
+            "currency": "HKD",
+            "status": "closed",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "按本屆大會報名安排。",
+            "deadline": "2026-10-30",
+            "registrationClosesAt": "2026-10-30T12:00:00+08:00",
+            "sourceIds": [
+              "unicef-wonderun-2026-official-1",
+              "unicef-wonderun-2026-official-2"
+            ],
+            "registrationVerifiedAt": "2026-12-04T05:13:18.782Z"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pokemon-run-30-hong-kong-2027",
+    "name": "Pokémon RUN 30 香港站 2027",
+    "englishName": "Pokémon RUN 30 Hong Kong 2027",
+    "date": "2027-01-23",
+    "endDate": "2027-01-24",
+    "region": "新界",
+    "district": "沙田",
+    "venue": "香港科學園",
+    "organizer": "Pokémon RUN 30 香港站大會",
+    "summary": "香港站連續兩日舉行，設 2 公里主題趣味跑，分個人、二人及家庭二人組。",
+    "highlights": [
+      "參加趣味跑須登記，免費入場的嘉年華另有安排。",
+      "官方列明額滿即止，即時名額待核實。"
+    ],
+    "slug": "pokemon-run-30-hong-kong-2027",
+    "country": "香港",
+    "sport": "路跑",
+    "tags": [
+      "短途"
+    ],
+    "status": "scheduled",
+    "transport": "交通及賽日到場安排請以主辦方公布為準。",
+    "sourceUrl": "https://hk.portal-pokemon.com/30th/topics/20260603_01/?lang=en",
+    "updatedAt": "2026-12-04",
+    "verifiedAt": "2026-12-04T05:13:18.782Z",
+    "verification": "verified",
+    "publication": "published",
+    "changes": [
+      {
+        "date": "2026-12-04",
+        "note": "按本屆官方日期、地點及組別資料首次收錄。"
+      }
+    ],
+    "sources": [
+      {
+        "id": "pokemon-run-30-hong-kong-2027-official-1",
+        "title": "已接納日期來源",
+        "url": "https://hk.portal-pokemon.com/30th/topics/20260603_01/?lang=en",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "venue",
+          "groups.distanceKm",
+          "groups.price",
+          "channels.registration",
+          "channels.eligibility"
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "pokemon-run-30-hong-kong-2027-individual",
+        "name": "2 公里個人組",
+        "distanceKm": 2,
+        "date": "2027-01-23",
+        "sourceIds": [
+          "pokemon-run-30-hong-kong-2027-official-1"
+        ],
+        "channels": [
+          {
+            "id": "pokemon-run-30-hong-kong-2027-individual-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 600,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "須年滿 16 歲。",
+            "registrationMethod": "按本屆大會報名安排。",
+            "registrationUrl": "https://r-aces.hk/pokemon-run-30/",
+            "registrationDeadlineCondition": "until-full",
+            "registrationStart": "2026-09-01",
+            "registrationOpensAt": "2026-09-01T15:00:00+08:00",
+            "sourceIds": [
+              "pokemon-run-30-hong-kong-2027-official-1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pokemon-run-30-hong-kong-2027-dual",
+        "name": "2 公里二人組",
+        "distanceKm": 2,
+        "date": "2027-01-23",
+        "sourceIds": [
+          "pokemon-run-30-hong-kong-2027-official-1"
+        ],
+        "channels": [
+          {
+            "id": "pokemon-run-30-hong-kong-2027-dual-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 1150,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "兩名參加者均須年滿 16 歲。",
+            "registrationMethod": "按本屆大會報名安排。",
+            "registrationUrl": "https://r-aces.hk/pokemon-run-30/",
+            "registrationDeadlineCondition": "until-full",
+            "registrationStart": "2026-09-01",
+            "registrationOpensAt": "2026-09-01T15:00:00+08:00",
+            "priceUnit": "每組",
+            "sourceIds": [
+              "pokemon-run-30-hong-kong-2027-official-1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pokemon-run-30-hong-kong-2027-family",
+        "name": "2 公里家庭二人組",
+        "distanceKm": 2,
+        "date": "2027-01-23",
+        "sourceIds": [
+          "pokemon-run-30-hong-kong-2027-official-1"
+        ],
+        "channels": [
+          {
+            "id": "pokemon-run-30-hong-kong-2027-family-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 1150,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "一名 18 歲或以上成人陪同一名 3 至 15 歲兒童。",
+            "registrationMethod": "按本屆大會報名安排。",
+            "registrationUrl": "https://r-aces.hk/pokemon-run-30/",
+            "registrationDeadlineCondition": "until-full",
+            "registrationStart": "2026-09-01",
+            "registrationOpensAt": "2026-09-01T15:00:00+08:00",
+            "priceUnit": "每組",
+            "sourceIds": [
+              "pokemon-run-30-hong-kong-2027-official-1"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pok-oi-central-charity-run-2027",
+    "name": "恒基 x 博愛中環慈善跑 2027",
+    "englishName": "Henderson Land x Pok Oi Central Charity Run 2027",
+    "date": "2027-02-14",
+    "region": "港島",
+    "district": "中西區",
+    "venue": "中環添馬公園",
+    "organizer": "博愛醫院",
+    "summary": "添馬公園舉行的慈善活動，設 10 公里、3 公里、1 公里及 1.8 公里輪椅體驗。",
+    "highlights": [
+      "大會列 6,000 個活動名額，先到先得，額滿即止。",
+      "各組起步時間為暫定，按大會最後分配。"
+    ],
+    "slug": "pok-oi-central-charity-run-2027",
+    "endDate": "2027-02-14",
+    "country": "香港",
+    "sport": "路跑",
+    "tags": [
+      "短途"
+    ],
+    "status": "scheduled",
+    "transport": "交通及賽日到場安排請以主辦方公布為準。",
+    "sourceUrl": "https://pokoirun.hk/zh-hant/event-details",
+    "updatedAt": "2026-12-04",
+    "verifiedAt": "2026-12-04T05:13:18.782Z",
+    "verification": "verified",
+    "publication": "published",
+    "changes": [
+      {
+        "date": "2026-12-04",
+        "note": "按本屆官方日期、地點及組別資料首次收錄。"
+      }
+    ],
+    "sources": [
+      {
+        "id": "pok-oi-central-charity-run-2027-official-1",
+        "title": "已接納日期來源",
+        "url": "https://pokoirun.hk/zh-hant/event-details",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "venue",
+          "groups.distanceKm",
+          "groups.price",
+          "groups.startTime",
+          "groups.limit",
+          "channels.registration"
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "pok-oi-central-charity-run-2027-10k",
+        "name": "10 公里個人賽",
+        "distanceKm": 10,
+        "date": "2027-02-14",
+        "startTime": "2027-02-14T07:20:00+08:00",
+        "limit": "90 分鐘",
+        "sourceIds": [
+          "pok-oi-central-charity-run-2027-official-1"
+        ],
+        "channels": [
+          {
+            "id": "pok-oi-central-charity-run-2027-10k-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 350,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "先到先得",
+            "registrationDeadlineCondition": "until-full",
+            "sourceIds": [
+              "pok-oi-central-charity-run-2027-official-1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pok-oi-central-charity-run-2027-10k-team",
+        "name": "10 公里企業及團體組",
+        "distanceKm": 10,
+        "date": "2027-02-14",
+        "startTime": "2027-02-14T07:20:00+08:00",
+        "limit": "90 分鐘",
+        "sourceIds": [
+          "pok-oi-central-charity-run-2027-official-1"
+        ],
+        "channels": [
+          {
+            "id": "pok-oi-central-charity-run-2027-10k-team-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 13800,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "先到先得",
+            "registrationDeadlineCondition": "until-full",
+            "priceUnit": "每隊",
+            "sourceIds": [
+              "pok-oi-central-charity-run-2027-official-1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pok-oi-central-charity-run-2027-3k",
+        "name": "3 公里個人賽",
+        "distanceKm": 3,
+        "date": "2027-02-14",
+        "startTime": "2027-02-14T09:15:00+08:00",
+        "limit": "30 分鐘",
+        "sourceIds": [
+          "pok-oi-central-charity-run-2027-official-1"
+        ],
+        "channels": [
+          {
+            "id": "pok-oi-central-charity-run-2027-3k-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 350,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "先到先得",
+            "registrationDeadlineCondition": "until-full",
+            "sourceIds": [
+              "pok-oi-central-charity-run-2027-official-1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pok-oi-central-charity-run-2027-3k-team",
+        "name": "3 公里企業及團體組",
+        "distanceKm": 3,
+        "date": "2027-02-14",
+        "startTime": "2027-02-14T09:15:00+08:00",
+        "sourceIds": [
+          "pok-oi-central-charity-run-2027-official-1"
+        ],
+        "channels": [
+          {
+            "id": "pok-oi-central-charity-run-2027-3k-team-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 13800,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "先到先得",
+            "registrationDeadlineCondition": "until-full",
+            "priceUnit": "每隊",
+            "sourceIds": [
+              "pok-oi-central-charity-run-2027-official-1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pok-oi-central-charity-run-2027-1k",
+        "name": "1 公里個人繽紛跑",
+        "distanceKm": 1,
+        "date": "2027-02-14",
+        "startTime": "2027-02-14T10:15:00+08:00",
+        "sourceIds": [
+          "pok-oi-central-charity-run-2027-official-1"
+        ],
+        "channels": [
+          {
+            "id": "pok-oi-central-charity-run-2027-1k-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 350,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "先到先得",
+            "registrationDeadlineCondition": "until-full",
+            "sourceIds": [
+              "pok-oi-central-charity-run-2027-official-1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pok-oi-central-charity-run-2027-1k-family",
+        "name": "1 公里親子繽紛跑",
+        "distanceKm": 1,
+        "date": "2027-02-14",
+        "startTime": "2027-02-14T10:30:00+08:00",
+        "sourceIds": [
+          "pok-oi-central-charity-run-2027-official-1"
+        ],
+        "channels": [
+          {
+            "id": "pok-oi-central-charity-run-2027-1k-family-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 600,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "先到先得",
+            "registrationDeadlineCondition": "until-full",
+            "priceUnit": "每組",
+            "sourceIds": [
+              "pok-oi-central-charity-run-2027-official-1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pok-oi-central-charity-run-2027-wheelchair",
+        "name": "1.8 公里輪椅體驗組",
+        "distanceKm": 1.8,
+        "date": "2027-02-14",
+        "startTime": "2027-02-14T10:30:00+08:00",
+        "sourceIds": [
+          "pok-oi-central-charity-run-2027-official-1"
+        ],
+        "channels": [
+          {
+            "id": "pok-oi-central-charity-run-2027-wheelchair-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": null,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "先到先得",
+            "registrationNote": "官方活動資料未列此體驗組費用及公開報名安排。",
+            "sourceIds": [
+              "pok-oi-central-charity-run-2027-official-1"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "streetathon-community-run-2027",
+    "name": "街馬－社區跑 2027",
+    "englishName": "STREETATHON Community Run 2027",
+    "date": "2027-02-14",
+    "region": "新界",
+    "district": "西貢",
+    "venue": "將藍公路單車徑（近將藍公路花園）",
+    "organizer": "全城街馬",
+    "summary": "5 公里及 10 公里計時賽，各設個人及雙人組，起點及終點均在將藍公路單車徑。",
+    "highlights": [
+      "5 公里上午 9:30 起跑，10 公里上午 10:45 起跑。",
+      "本地跑手兩個距離均為每位 HK$350；實際報名名額待核實。"
+    ],
+    "slug": "streetathon-community-run-2027",
+    "endDate": "2027-02-14",
+    "country": "香港",
+    "sport": "路跑",
+    "tags": [
+      "短途"
+    ],
+    "status": "scheduled",
+    "transport": "交通及賽日到場安排請以主辦方公布為準。",
+    "sourceUrl": "https://streetathon.com/tc/nr_eventinfo.php",
+    "updatedAt": "2026-12-04",
+    "verifiedAt": "2026-12-04T05:13:18.782Z",
+    "verification": "verified",
+    "publication": "published",
+    "changes": [
+      {
+        "date": "2026-12-04",
+        "note": "按本屆官方日期、地點及組別資料首次收錄。"
+      }
+    ],
+    "sources": [
+      {
+        "id": "streetathon-community-run-2027-official-1",
+        "title": "已接納日期來源",
+        "url": "https://streetathon.com/tc/nr_eventinfo.php",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "venue",
+          "groups.distanceKm",
+          "groups.startTime",
+          "groups.limit"
+        ]
+      },
+      {
+        "id": "streetathon-community-run-2027-official-2",
+        "title": "本屆官方資料／指定平台",
+        "url": "https://streetathon.com/tc/registration.php",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "groups.price",
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "streetathon-community-run-2027-official-3",
+        "title": "本屆官方資料／指定平台",
+        "url": "https://streetathon.com/tc/",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "channels.registration"
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "streetathon-community-run-2027-5k",
+        "name": "5 公里（個人／雙人）",
+        "distanceKm": 5,
+        "date": "2027-02-14",
+        "startTime": "2027-02-14T09:30:00+08:00",
+        "limit": "1 小時",
+        "sourceIds": [
+          "streetathon-community-run-2027-official-1",
+          "streetathon-community-run-2027-official-2",
+          "streetathon-community-run-2027-official-3"
+        ],
+        "channels": [
+          {
+            "id": "streetathon-community-run-2027-5k-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 350,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "按本屆大會報名安排。",
+            "registrationUrl": "https://werun.hk/race/HKS27-NR",
+            "registrationStart": "2026-11-19",
+            "registrationOpensAt": "2026-11-19T12:00:00+08:00",
+            "priceUnit": "每人",
+            "registrationNote": "所列為本地跑手每人費用。",
+            "sourceIds": [
+              "streetathon-community-run-2027-official-1",
+              "streetathon-community-run-2027-official-2",
+              "streetathon-community-run-2027-official-3"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "streetathon-community-run-2027-10k",
+        "name": "10 公里（個人／雙人）",
+        "distanceKm": 10,
+        "date": "2027-02-14",
+        "startTime": "2027-02-14T10:45:00+08:00",
+        "limit": "1 小時 45 分鐘",
+        "sourceIds": [
+          "streetathon-community-run-2027-official-1",
+          "streetathon-community-run-2027-official-2",
+          "streetathon-community-run-2027-official-3"
+        ],
+        "channels": [
+          {
+            "id": "streetathon-community-run-2027-10k-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 350,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "按本屆大會報名安排。",
+            "registrationUrl": "https://werun.hk/race/HKS27-NR",
+            "registrationStart": "2026-11-19",
+            "registrationOpensAt": "2026-11-19T12:00:00+08:00",
+            "priceUnit": "每人",
+            "registrationNote": "所列為本地跑手每人費用。",
+            "sourceIds": [
+              "streetathon-community-run-2027-official-1",
+              "streetathon-community-run-2027-official-2",
+              "streetathon-community-run-2027-official-3"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "run-for-life-2027",
+    "name": "Run For Life 撒記慈善陪你跑 2027",
+    "englishName": "SBHK Run For Life Charity Run 2027",
+    "date": "2027-03-21",
+    "region": "新界",
+    "district": "沙田",
+    "venue": "香港科學園高錕會議中心廣場",
+    "organizer": "香港撒瑪利亞防止自殺會",
+    "summary": "設 10 公里、3 公里個人賽及 1 公里親子體驗，並於同日舉行一齊趁墟郁動嘉年華。",
+    "highlights": [
+      "每位跑手最低捐款 HK$350。",
+      "起步時間為暫定。報名先到先得，額滿即止。"
+    ],
+    "slug": "run-for-life-2027",
+    "endDate": "2027-03-21",
+    "country": "香港",
+    "sport": "路跑",
+    "tags": [
+      "短途"
+    ],
+    "status": "scheduled",
+    "transport": "交通及賽日到場安排請以主辦方公布為準。",
+    "sourceUrl": "https://www.sportsoho.com/events",
+    "updatedAt": "2026-12-04",
+    "verifiedAt": "2026-12-04T05:13:18.782Z",
+    "verification": "verified",
+    "publication": "published",
+    "changes": [
+      {
+        "date": "2026-12-04",
+        "note": "按本屆官方日期、地點及組別資料首次收錄。"
+      }
+    ],
+    "sources": [
+      {
+        "id": "run-for-life-2027-official-1",
+        "title": "已接納日期來源",
+        "url": "https://www.sportsoho.com/events",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date"
+        ]
+      },
+      {
+        "id": "run-for-life-2027-official-2",
+        "title": "本屆官方資料／指定平台",
+        "url": "https://runforlife2027.sportsoho.com/zh-hant/event-details/event-details",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "venue",
+          "groups.distanceKm",
+          "groups.startTime",
+          "groups.price",
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "run-for-life-2027-official-3",
+        "title": "本屆官方資料／指定平台",
+        "url": "https://runforlife2027.sportsoho.com/zh-hant/event-details/important-date",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "channels.registration"
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "run-for-life-2027-10k",
+        "name": "10 公里個人賽",
+        "distanceKm": 10,
+        "date": "2027-03-21",
+        "startTime": "2027-03-21T08:00:00+08:00",
+        "sourceIds": [
+          "run-for-life-2027-official-1",
+          "run-for-life-2027-official-2",
+          "run-for-life-2027-official-3"
+        ],
+        "channels": [
+          {
+            "id": "run-for-life-2027-10k-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 350,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "網上報名，先到先得",
+            "registrationDeadlineCondition": "until-full",
+            "priceUnit": "每人",
+            "priceType": "minimum-donation",
+            "registrationStart": "2026-10-05",
+            "sourceIds": [
+              "run-for-life-2027-official-1",
+              "run-for-life-2027-official-2",
+              "run-for-life-2027-official-3"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "run-for-life-2027-3k",
+        "name": "3 公里個人賽",
+        "distanceKm": 3,
+        "date": "2027-03-21",
+        "startTime": "2027-03-21T08:10:00+08:00",
+        "sourceIds": [
+          "run-for-life-2027-official-1",
+          "run-for-life-2027-official-2",
+          "run-for-life-2027-official-3"
+        ],
+        "channels": [
+          {
+            "id": "run-for-life-2027-3k-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 350,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "網上報名，先到先得",
+            "registrationDeadlineCondition": "until-full",
+            "priceUnit": "每人",
+            "priceType": "minimum-donation",
+            "registrationStart": "2026-10-05",
+            "sourceIds": [
+              "run-for-life-2027-official-1",
+              "run-for-life-2027-official-2",
+              "run-for-life-2027-official-3"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "run-for-life-2027-family",
+        "name": "1 公里親子體驗組",
+        "distanceKm": 1,
+        "date": "2027-03-21",
+        "startTime": "2027-03-21T09:00:00+08:00",
+        "sourceIds": [
+          "run-for-life-2027-official-1",
+          "run-for-life-2027-official-2",
+          "run-for-life-2027-official-3"
+        ],
+        "channels": [
+          {
+            "id": "run-for-life-2027-family-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 350,
+            "currency": "HKD",
+            "status": "unknown",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "網上報名，先到先得",
+            "registrationDeadlineCondition": "until-full",
+            "priceUnit": "每人",
+            "priceType": "minimum-donation",
+            "registrationStart": "2026-10-05",
+            "sourceIds": [
+              "run-for-life-2027-official-1",
+              "run-for-life-2027-official-2",
+              "run-for-life-2027-official-3"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "streetathon-inclusion-run-2027",
+    "name": "街馬－共融跑 2027",
+    "englishName": "STREETATHON Inclusion Run 2027",
+    "date": "2027-04-18",
+    "region": "港島",
+    "district": "中西區",
+    "venue": "中西區海濱長廊（中環段）",
+    "organizer": "全城街馬",
+    "summary": "龍和道起步及終點，設 7 公里精英、7 公里挑戰及 3 公里，各有個人、雙人和傷健共融組。",
+    "highlights": [
+      "7 公里精英組 08:00、挑戰組 09:00、3 公里 10:30 起跑。",
+      "指定報名平台列各組於 2027 年 3 月 18 日截止。"
+    ],
+    "slug": "streetathon-inclusion-run-2027",
+    "endDate": "2027-04-18",
+    "country": "香港",
+    "sport": "路跑",
+    "tags": [
+      "短途"
+    ],
+    "status": "scheduled",
+    "transport": "交通及賽日到場安排請以主辦方公布為準。",
+    "sourceUrl": "https://streetathon.com/tc/",
+    "updatedAt": "2026-12-04",
+    "verifiedAt": "2026-12-04T05:13:18.782Z",
+    "verification": "verified",
+    "publication": "published",
+    "changes": [
+      {
+        "date": "2026-12-04",
+        "note": "按本屆官方日期、地點及組別資料首次收錄。"
+      }
+    ],
+    "sources": [
+      {
+        "id": "streetathon-inclusion-run-2027-official-1",
+        "title": "已接納日期來源",
+        "url": "https://streetathon.com/tc/",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "streetathon-inclusion-run-2027-official-2",
+        "title": "本屆官方資料／指定平台",
+        "url": "https://www.streetathon.com/tc/ir_eventinfo.php",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "venue",
+          "groups.distanceKm",
+          "groups.startTime",
+          "groups.limit"
+        ]
+      },
+      {
+        "id": "streetathon-inclusion-run-2027-official-3",
+        "title": "本屆官方資料／指定平台",
+        "url": "https://streetathon.com/tc/registration.php",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "groups.price",
+          "channels.registration"
+        ]
+      },
+      {
+        "id": "streetathon-inclusion-run-2027-official-4",
+        "title": "本屆官方資料／指定平台",
+        "url": "https://werun.hk/race/HKS27-IR",
+        "checkedAt": "2026-12-04T05:13:18.782Z",
+        "fields": [
+          "date",
+          "groups.price",
+          "channels.registration"
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "streetathon-inclusion-run-2027-elite",
+        "name": "7 公里精英組",
+        "distanceKm": 7,
+        "date": "2027-04-18",
+        "startTime": "2027-04-18T08:00:00+08:00",
+        "limit": "1 小時 15 分鐘",
+        "sourceIds": [
+          "streetathon-inclusion-run-2027-official-1",
+          "streetathon-inclusion-run-2027-official-2",
+          "streetathon-inclusion-run-2027-official-3",
+          "streetathon-inclusion-run-2027-official-4"
+        ],
+        "channels": [
+          {
+            "id": "streetathon-inclusion-run-2027-elite-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 350,
+            "currency": "HKD",
+            "status": "open",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "按本屆大會報名安排。",
+            "registrationUrl": "https://werun.hk/race/HKS27-IR",
+            "registrationStart": "2026-11-19",
+            "registrationOpensAt": "2026-11-19T12:00:00+08:00",
+            "priceUnit": "每人",
+            "deadline": "2027-03-18",
+            "registrationNote": "本地每人 HK$350，海外每人 HK$390。",
+            "sourceIds": [
+              "streetathon-inclusion-run-2027-official-1",
+              "streetathon-inclusion-run-2027-official-2",
+              "streetathon-inclusion-run-2027-official-3",
+              "streetathon-inclusion-run-2027-official-4"
+            ],
+            "registrationVerifiedAt": "2026-12-04T05:13:18.782Z"
+          }
+        ]
+      },
+      {
+        "id": "streetathon-inclusion-run-2027-challenge",
+        "name": "7 公里挑戰組",
+        "distanceKm": 7,
+        "date": "2027-04-18",
+        "startTime": "2027-04-18T09:00:00+08:00",
+        "limit": "1 小時 15 分鐘",
+        "sourceIds": [
+          "streetathon-inclusion-run-2027-official-1",
+          "streetathon-inclusion-run-2027-official-2",
+          "streetathon-inclusion-run-2027-official-3",
+          "streetathon-inclusion-run-2027-official-4"
+        ],
+        "channels": [
+          {
+            "id": "streetathon-inclusion-run-2027-challenge-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 350,
+            "currency": "HKD",
+            "status": "open",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "按本屆大會報名安排。",
+            "registrationUrl": "https://werun.hk/race/HKS27-IR",
+            "registrationStart": "2026-11-19",
+            "registrationOpensAt": "2026-11-19T12:00:00+08:00",
+            "priceUnit": "每人",
+            "deadline": "2027-03-18",
+            "registrationNote": "本地每人 HK$350，海外每人 HK$390。",
+            "sourceIds": [
+              "streetathon-inclusion-run-2027-official-1",
+              "streetathon-inclusion-run-2027-official-2",
+              "streetathon-inclusion-run-2027-official-3",
+              "streetathon-inclusion-run-2027-official-4"
+            ],
+            "registrationVerifiedAt": "2026-12-04T05:13:18.782Z"
+          }
+        ]
+      },
+      {
+        "id": "streetathon-inclusion-run-2027-3k",
+        "name": "3 公里",
+        "distanceKm": 3,
+        "date": "2027-04-18",
+        "startTime": "2027-04-18T10:30:00+08:00",
+        "limit": "45 分鐘",
+        "sourceIds": [
+          "streetathon-inclusion-run-2027-official-1",
+          "streetathon-inclusion-run-2027-official-2",
+          "streetathon-inclusion-run-2027-official-3",
+          "streetathon-inclusion-run-2027-official-4"
+        ],
+        "channels": [
+          {
+            "id": "streetathon-inclusion-run-2027-3k-general",
+            "type": "general",
+            "name": "一般報名",
+            "price": 298,
+            "currency": "HKD",
+            "status": "open",
+            "eligibility": "按大會所列組別資格。",
+            "registrationMethod": "按本屆大會報名安排。",
+            "registrationUrl": "https://werun.hk/race/HKS27-IR",
+            "registrationStart": "2026-11-19",
+            "registrationOpensAt": "2026-11-19T12:00:00+08:00",
+            "priceUnit": "每人",
+            "deadline": "2027-03-18",
+            "registrationNote": "本地每人 HK$298，海外每人 HK$338。",
+            "sourceIds": [
+              "streetathon-inclusion-run-2027-official-1",
+              "streetathon-inclusion-run-2027-official-2",
+              "streetathon-inclusion-run-2027-official-3",
+              "streetathon-inclusion-run-2027-official-4"
+            ],
+            "registrationVerifiedAt": "2026-12-04T05:13:18.782Z"
+          }
+        ]
       }
     ]
   }
