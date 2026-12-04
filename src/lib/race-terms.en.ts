@@ -1,6 +1,67 @@
 import { englishDate } from "./english-races";
 
 const terms: Readonly<Record<string, string>> = {
+  "童您跑設 1 公里歡樂跑及 3 公里障礙跑，與翌年 1 月 3 日在迪士尼舉行的超能跑為兩場獨立活動。":
+    "WondeRun features a 1 km fun run and a 3 km obstacle run. It is a separate event from PoweRun at Disneyland on 3 January.",
+  "香港站連續兩日舉行，設 2 公里主題趣味跑，分個人、二人及家庭二人組。":
+    "The two-day Hong Kong event features a 2 km themed fun run for individual, duo and family duo entrants.",
+  "添馬公園舉行的慈善活動，設 10 公里、3 公里、1 公里及 1.8 公里輪椅體驗。":
+    "The charity event at Tamar Park offers 10 km, 3 km and 1 km runs and a 1.8 km wheelchair experience.",
+  "5 公里及 10 公里計時賽，各設個人及雙人組，起點及終點均在將藍公路單車徑。":
+    "The timed 5 km and 10 km races offer individual and duo entries. Both start and finish on the Cross Bay Link cycle track.",
+  "設 10 公里、3 公里個人賽及 1 公里親子體驗，並於同日舉行一齊趁墟郁動嘉年華。":
+    "The event offers 10 km and 3 km individual races and a 1 km family run alongside the Let's Move Together Carnival.",
+  "龍和道起步及終點，設 7 公里精英、7 公里挑戰及 3 公里，各有個人、雙人和傷健共融組。":
+    "The event starts and finishes on Lung Wo Road. The 7 km elite, 7 km challenge and 3 km races have individual, duo and inclusion categories.",
+  "粉錦公路以東的公園": "Park east of Fan Kam Road",
+  "中環添馬公園": "Tamar Park, Central",
+  "將藍公路單車徑（近將藍公路花園）": "Cross Bay Link cycle track (near Cross Bay Link Garden)",
+  "香港科學園高錕會議中心廣場": "Charles K. Kao Auditorium Plaza, Hong Kong Science Park",
+  "中西區海濱長廊（中環段）": "Central and Western District Promenade (Central Section)",
+  "1 公里歡樂跑": "1 km fun run",
+  "3 公里障礙跑": "3 km obstacle run",
+  "2 公里個人組": "2 km individual",
+  "2 公里二人組": "2 km duo",
+  "2 公里家庭二人組": "2 km family duo",
+  "10 公里個人賽": "10 km individual",
+  "10 公里企業及團體組": "10 km corporate and team",
+  "3 公里個人賽": "3 km individual",
+  "3 公里企業及團體組": "3 km corporate and team",
+  "1 公里個人繽紛跑": "1 km individual fun run",
+  "1 公里親子繽紛跑": "1 km family fun run",
+  "1.8 公里輪椅體驗組": "1.8 km wheelchair experience",
+  "1 公里親子體驗組": "1 km family experience",
+  "5 公里（個人／雙人）": "5 km individual or duo",
+  "10 公里（個人／雙人）": "10 km individual or duo",
+  "7 公里精英組": "7 km elite",
+  "7 公里挑戰組": "7 km challenge",
+  "一般報名已於 2026 年 10 月 30 日中午 12 時截止。":
+    "General entry closed at noon HKT on 30 October 2026.",
+  "活動分三個入場時段，以大會分配為準。":
+    "The event has three admission slots. Follow the time assigned by the organiser.",
+  "參加趣味跑須登記，免費入場的嘉年華另有安排。":
+    "The fun run requires registration. The festival has separate free admission.",
+  "官方列明額滿即止，即時名額待核實。":
+    "Entry closes when full. Current availability is unconfirmed.",
+  "大會列 6,000 個活動名額，先到先得，額滿即止。":
+    "The organiser lists 6,000 places on a first-come, first-served basis.",
+  "各組起步時間為暫定，按大會最後分配。":
+    "Start times are provisional and subject to the organiser's final allocation.",
+  "5 公里上午 9:30 起跑，10 公里上午 10:45 起跑。":
+    "The 5 km starts at 09:30 and the 10 km starts at 10:45.",
+  "本地跑手兩個距離均為每位 HK$350；實際報名名額待核實。":
+    "Both distances cost HK$350 per local runner. Current availability is unconfirmed.",
+  "每位跑手最低捐款 HK$350。": "The minimum donation is HK$350 per runner.",
+  "起步時間為暫定。報名先到先得，額滿即止。":
+    "Start times are provisional. Places are first come, first served until full.",
+  "7 公里精英組 08:00、挑戰組 09:00、3 公里 10:30 起跑。":
+    "The 7 km elite starts at 08:00, the challenge at 09:00 and the 3 km at 10:30.",
+  "指定報名平台列各組於 2027 年 3 月 18 日截止。":
+    "The official registration platform lists 18 March 2027 as the cutoff for all categories.",
+  "交通及賽日到場安排請以主辦方公布為準。":
+    "Check the organiser's announcements for transport and arrival arrangements.",
+  "按本屆官方日期、地點及組別資料首次收錄。":
+    "First listed with the official date, venue and categories for this edition.",
   "大會列明 12 月 1 日 23:59（香港時間）截止報名。":
     "The organiser lists 1 December at 23:59 HKT as the registration deadline.",
   "報名已額滿。青年及先進 6–8 組報名費為田總註冊運動員 HK$150、非註冊運動員 HK$200；其餘組別分別為 HK$300 及 HK$350。":

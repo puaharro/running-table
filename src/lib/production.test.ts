@@ -116,6 +116,7 @@ describe("exact deadlines, freshness and truthful channel statuses", () => {
     const r = catalog().find((r) => r.id === "schkm-youth-2027")!;
     const group = {
       ...r.groups[0].channels[0],
+      status: "open" as const,
       registrationVerifiedAt: "2026-10-21T13:22:07+08:00",
     };
     expect(channelStatus(r, r.groups[0], group, "2026-10-24T13:22:07+08:00")).toBe("open");

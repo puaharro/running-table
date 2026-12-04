@@ -7,6 +7,17 @@ import { publicRaces as races } from "@/data/races";
 import { homeNewsCandidates, homeRaceNews } from "@/lib/home-race-news";
 
 const initialNow = "2026-11-16T12:00:00+08:00";
+const historicalRaces = races.map((race) => {
+  if (race.id !== "sai-kung-district-run-2026" && race.id !== "schkm-youth-2027") return race;
+  const historical = structuredClone(race);
+  for (const group of historical.groups) {
+    for (const channel of group.channels) {
+      channel.status = "open";
+      channel.registrationVerifiedAt = initialNow;
+    }
+  }
+  return historical;
+});
 
 it("places the localised calendar link before the banner and links deadlines to registration details", () => {
   for (const english of [false, true]) {
@@ -19,7 +30,9 @@ it("places the localised calendar link before the banner and links deadlines to 
     expect(home.indexOf("home-intro-links")).toBeLessThan(home.indexOf("home-focus-banner"));
   }
 
-  const html = renderToStaticMarkup(createElement(HomeHighlights, { races, initialNow }));
+  const html = renderToStaticMarkup(
+    createElement(HomeHighlights, { races: historicalRaces, initialNow }),
+  );
   expect(html).toContain("最新消息");
   const news = html.split('class="home-news-sheet"')[1].split("<aside")[0];
   expect(news).toMatch(/sai-kung-district-run-2026\/?#registration-groups/);
@@ -27,7 +40,7 @@ it("places the localised calendar link before the banner and links deadlines to 
   expect(news).not.toContain("ocean-park-run-for-survival-2026");
 
   const english = renderToStaticMarkup(
-    createElement(HomeHighlights, { races, initialNow, english: true }),
+    createElement(HomeHighlights, { races: historicalRaces, initialNow, english: true }),
   );
   expect(english).toContain("Latest news");
   expect(english).toMatch(/sai-kung-district-run-2026\/?#registration-groups/);
@@ -37,7 +50,7 @@ it("places the localised calendar link before the banner and links deadlines to 
 
 it("uses Hong Kong midnight for date-only deadlines and drops timed entries at cutoff", () => {
   const id = "sai-kung-district-run-2026-deadline";
-  const itemsAt = (now: string) => homeRaceNews(races, now);
+  const itemsAt = (now: string) => homeRaceNews(historicalRaces, now);
   expect(itemsAt("2026-11-18T15:59:00Z").find((item) => item.id === id)?.headline).toContain(
     "今日截止",
   );
