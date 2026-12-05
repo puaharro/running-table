@@ -25,7 +25,11 @@ export function isNewRaceListing(race: Race, today: string, days = newListingDay
 }
 
 function firstResultDate({ race, groups }: RaceResult) {
-  return groups.map((group) => group.date).sort()[0] ?? race.date;
+  let first = groups[0]?.date ?? race.date;
+  for (const group of groups) {
+    if (group.date < first) first = group.date;
+  }
+  return first;
 }
 export function pastResult(result: RaceResult, now: Clock) {
   const today = hongKongToday(clockTime(now));
@@ -65,9 +69,11 @@ export function calendarResults(races: Race[], filters: Filters, now: Clock, sav
   }
   const results = selectRaces(races, filters, now);
   if (filters.sort !== "date") return results;
-  return savedOnly
-    ? orderSavedResults(results, now)
-    : results.sort((a, b) => firstResultDate(a).localeCompare(firstResultDate(b)));
+  if (savedOnly) return orderSavedResults(results, now);
+  return results
+    .map((result) => ({ result, date: firstResultDate(result) }))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map(({ result }) => result);
 }
 
 export function calendarOptionCounts(races: Race[], filters: Filters, now: Clock) {

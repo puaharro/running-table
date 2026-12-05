@@ -8,6 +8,13 @@ import { distanceOptions, regions, type Filters } from "@/lib/types";
 import { CalendarSheetDismiss } from "./calendar-sheet-dismiss";
 import { Icon } from "./ui";
 
+const monthFormatter = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" });
+const monthOptions = Array.from({ length: 12 }, (_, index) => ({
+  value: String(index + 1),
+  english: monthFormatter.format(new Date(Date.UTC(2026, index, 1))),
+  chinese: `${index + 1}月`,
+}));
+
 const filterCategories = (t: ReturnType<typeof language>) =>
   [
     ["date", t("比賽日期", "Race date")],
@@ -313,14 +320,9 @@ export function RaceFilterPanel({
                     onChange={(e) => field("month", e.target.value)}
                   >
                     <option value="">{t("月份", "Month")}</option>
-                    {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => (
-                      <option key={month} value={String(month)}>
-                        {english
-                          ? new Intl.DateTimeFormat("en", {
-                              month: "short",
-                              timeZone: "UTC",
-                            }).format(new Date(Date.UTC(2026, Number(month) - 1, 1)))
-                          : `${month}月`}
+                    {monthOptions.map(({ value, english: englishLabel, chinese }) => (
+                      <option key={value} value={value}>
+                        {t(chinese, englishLabel)}
                       </option>
                     ))}
                   </select>

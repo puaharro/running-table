@@ -33,13 +33,15 @@ export const englishStatus: Record<RegistrationStatus, string> = {
   unknown: "Not verified",
 };
 
+const englishDateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Hong_Kong",
+});
+
 export function englishDate(date: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Hong_Kong",
-  }).format(new Date(date));
+  return englishDateFormatter.format(new Date(date));
 }
 
 export function englishTimestamp(date: string) {
