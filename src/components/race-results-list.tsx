@@ -1,6 +1,6 @@
-import { Fragment, type ReactNode, type RefObject } from "react";
+import { Fragment, useState, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
 import { englishDate, englishDistanceTag, language, localPath } from "@/lib/english-races";
 import { calendarDistrictLabel } from "@/lib/calendar-district";
 import { distanceTagIsActive } from "@/lib/filter-shortcuts";
@@ -19,6 +19,23 @@ import { RaceRecommendation } from "./race-recommendation";
 import { FavoriteButton } from "./race-save";
 import { StatusBadge } from "./status-badge";
 import { AdSlot, Icon } from "./ui";
+
+function CalendarResultCard({
+  animateLayout,
+  ...props
+}: HTMLMotionProps<"article"> & { animateLayout: boolean }) {
+  const [nearViewport, setNearViewport] = useState(false);
+  return (
+    <motion.article
+      {...props}
+      layout={animateLayout && nearViewport ? "position" : false}
+      viewport={{ margin: "160px 0px" }}
+      onViewportEnter={animateLayout ? () => setNearViewport(true) : undefined}
+      onViewportLeave={animateLayout ? () => setNearViewport(false) : undefined}
+      transition={{ layout: { duration: 0.22, ease: "easeOut" } }}
+    />
+  );
+}
 
 function highlightMatch(text: string, query: string) {
   const term = query.trim();
@@ -207,10 +224,9 @@ export function RaceResultsList({
                 {firstPast && (
                   <h2 className="past-saved-heading">{t("過往收藏", "Past saved races")}</h2>
                 )}
-                <motion.article
-                  layout={ready && !reduceMotion ? "position" : false}
+                <CalendarResultCard
+                  animateLayout={ready && !reduceMotion}
                   layoutDependency={resultKey}
-                  transition={{ layout: { duration: 0.22, ease: "easeOut" } }}
                   className="calendar-race-card"
                   id={`race-${race.id}`}
                   tabIndex={-1}
@@ -349,7 +365,7 @@ export function RaceResultsList({
                     }
                   />
                   <RaceRecommendation race={race} groups={groups} english={english} compact />
-                </motion.article>
+                </CalendarResultCard>
                 {index === 5 && visibleResults.length > 7 && <AdSlot />}
               </Fragment>
             );
